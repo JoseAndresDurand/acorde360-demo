@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Escenario ficticio de la demo. Todos los nombres son inventados. -->
+<odoo>
+    <!-- Monedas: USD y EUR vienen desactivadas en una base nueva de Perú. -->
+    <record id="base.USD" model="res.currency">
+        <field name="active" eval="True"/>
+    </record>
+    <record id="base.EUR" model="res.currency">
+        <field name="active" eval="True"/>
+    </record>
+
+    <!-- noupdate: si en la demo editas estos registros, actualizar el módulo no los pisa. -->
+    <data noupdate="1">
+        <!-- Donantes -->
+        <record id="donante_aurora" model="res.partner">
+            <field name="name">Fundación Aurora del Sur</field>
+            <field name="is_company" eval="True"/>
+            <field name="country_id" ref="base.es"/>
+        </record>
+        <record id="donante_boreal" model="res.partner">
+            <field name="name">Agencia Boreal de Cooperación</field>
+            <field name="is_company" eval="True"/>
+            <field name="country_id" ref="base.no"/>
+        </record>
+
+        <!-- Fondos: uno por estado, para mostrar el ciclo completo. -->
+        <record id="fondo_educacion_rural" model="ong.fondo">
+            <field name="name">Educación Rural 2026-2027</field>
+            <field name="donante_id" ref="donante_boreal"/>
+            <field name="currency_id" ref="base.USD"/>
+            <field name="monto">100000</field>
+            <field name="fecha_inicio">2026-03-01</field>
+            <field name="fecha_fin">2027-02-28</field>
+            <field name="estado">vigente</field>
+            <field name="restricciones">Solo para pago de docentes, materiales educativos y refrigerios. Rendición trimestral con evidencias.</field>
+        </record>
+        <record id="fondo_agua_segura" model="ong.fondo">
+            <field name="name">Agua Segura en Escuelas</field>
+            <field name="donante_id" ref="donante_aurora"/>
+            <field name="currency_id" ref="base.EUR"/>
+            <field name="monto">45000</field>
+            <field name="fecha_inicio">2027-01-01</field>
+            <field name="fecha_fin">2027-12-31</field>
+            <field name="estado">borrador</field>
+            <field name="restricciones">Infraestructura de agua y capacitación en higiene. No cubre sueldos.</field>
+        </record>
+        <record id="fondo_lectura_2025" model="ong.fondo">
+            <field name="name">Lectura Comunitaria 2025</field>
+            <field name="donante_id" ref="donante_aurora"/>
+            <field name="currency_id" ref="base.EUR"/>
+            <field name="monto">20000</field>
+            <field name="fecha_inicio">2025-01-01</field>
+            <field name="fecha_fin">2025-12-31</field>
+            <field name="estado">cerrado</field>
+        </record>
+    </data>
+</odoo>

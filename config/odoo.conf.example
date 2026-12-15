@@ -1,0 +1,18 @@
+; Copiar a config/odoo.conf (fuera de git) y reemplazar CAMBIAR con:
+;   sed -i "s/CAMBIAR/$(openssl rand -hex 24)/" config/odoo.conf
+; La contraseña de PostgreSQL NO va aquí: llega por secrets/db_password.txt.
+
+[options]
+addons_path = /mnt/extra-addons
+data_dir = /var/lib/odoo
+
+; Contraseña maestra del gestor de bases (/web/database/manager).
+admin_passwd = CAMBIAR
+
+; Desarrollo: gestor de bases visible para crear y borrar bases de prueba.
+; En cualquier servidor real: list_db = False.
+list_db = True
+
+; Un solo proceso en desarrollo (más fácil de depurar).
+workers = 0
+log_level = info

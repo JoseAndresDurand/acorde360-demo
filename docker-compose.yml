@@ -1,0 +1,66 @@
+# Odoo 19 Community + PostgreSQL 16 para desarrollo local.
+#
+# Reglas de este archivo:
+#   - Imágenes fijadas por etiqueta con fecha Y digest (actualizar ambas a la vez).
+#   - Puerto de Odoo solo en 127.0.0.1 (Docker se salta el firewall del sistema).
+#   - PostgreSQL sin puerto publicado y en una red interna sin salida a internet.
+#   - Contraseñas desde secrets/ y config/odoo.conf, ambos fuera de git.
+#   - Código montado en solo lectura.
+
+name: odoo-ong-demo
+
+services:
+  db:
+    image: postgres:16@sha256:e8a7960781a4aeb21928aa4565124f0e469bd27e0bcc4321d8b9102145312f84
+    environment:
+      POSTGRES_DB: postgres
+      POSTGRES_USER: odoo
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+    secrets:
+      - db_password
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    networks:
+      - interna
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U odoo -d postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  odoo:
+    image: odoo:19.0-20261203@sha256:bbd1adfd309c51fe0f37bb5393cd7af7daf4b0618abffefea7809659a33d73a0
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      HOST: db
+      USER: odoo
+      PASSWORD_FILE: /run/secrets/db_password
+    secrets:
+      - db_password
+    # --dev: recarga Python al guardar (watchdog viene en la imagen) y relee XML/QWeb sin reiniciar.
+    command: ["odoo", "--dev=reload,qweb,xml"]
+    ports:
+      - "127.0.0.1:8069:8069"
+    volumes:
+      - odoo-data:/var/lib/odoo
+      # :ro = Odoo solo lee el código; si el contenedor fuera comprometido, no puede modificarlo.
+      - ./addons:/mnt/extra-addons:ro
+      - ./config:/etc/odoo:ro
+    networks:
+      - interna
+      - salida
+
+secrets:
+  db_password:
+    file: ./secrets/db_password.txt
+
+volumes:
+  db-data:
+  odoo-data:
+
+networks:
+  interna:
+    internal: true
+  salida:

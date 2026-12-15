@@ -1,0 +1,297 @@
+# Odoo 19 · Gestión de fondos y proyectos para ONG
+
+Módulos para **Odoo 19.0 Community** que modelan el ciclo de una organización sin fines de lucro que
+recibe fondos de cooperación internacional y los distribuye a proyectos locales ("células"): desde el
+registro del fondo del donante hasta la rendición de cuentas.
+
+Todo el proyecto corre en local con Docker, se instala con unos pocos comandos y trae un escenario de
+datos **ficticio** para recorrerlo de inmediato.
+
+- [Estado del proyecto](#estado-del-proyecto)
+- [Stack](#stack)
+- [Instalación](#instalación)
+- [Recorrido por la aplicación](#recorrido-por-la-aplicación)
+- [Recorridos de usuario](#recorridos-de-usuario)
+- [Desarrollo](#desarrollo)
+- [Estructura del repositorio](#estructura-del-repositorio)
+- [Licencia](#licencia)
+
+## Estado del proyecto
+
+| Área | Módulo | Estado |
+|---|---|---|
+| Fondos de donantes (multimoneda, vigencia, estados, historial de cambios) | `ong_fondos` | ✅ Disponible |
+| Escenario de demostración con datos ficticios | `ong_demo_datos` | ✅ Disponible |
+| Asignación de fondos a proyectos ("células") y saldo por fondo | — | 🔜 Planificado |
+| Beneficiarios (datos mínimos) | — | 🔜 Planificado |
+| Verificaciones y monitoreo con evidencias | — | 🔜 Planificado |
+| Cronograma de pagos: programado → aprobado → pagado → justificado, con alertas | — | 🔜 Planificado |
+| Trazabilidad contable de cada gasto hasta su fondo (analítica multiplan) | — | 🔜 Planificado |
+| Rendición al donante en PDF | — | 🔜 Planificado |
+
+El diseño de datos y las decisiones pendientes están en [`docs/modelo-datos.md`](docs/modelo-datos.md).
+
+## Stack
+
+| Pieza | Versión | Para qué |
+|---|---|---|
+| [Odoo Community](https://github.com/odoo/odoo) | 19.0 (imagen oficial, fijada por fecha y digest) | ERP: ORM en Python, vistas en XML, interfaz web |
+| PostgreSQL | 16 (imagen oficial, fijada por digest) | Base de datos |
+| Docker Engine + Docker Compose | Compose v2 | Levanta los dos servicios sin instalar nada más |
+
+```
+Navegador ──► 127.0.0.1:8069 ──► contenedor odoo ──► contenedor db (PostgreSQL)
+                                   │                   red interna, sin salida a internet
+                                   └─ ./addons montado en solo lectura
+```
+
+Medidas de seguridad del entorno local:
+
+- Odoo publicado solo en `127.0.0.1`: no es accesible desde otras máquinas de la red.
+- PostgreSQL sin puerto publicado.
+- Contraseñas generadas en cada máquina y fuera de git (`secrets/`, `config/odoo.conf`).
+- Código de los módulos montado en solo lectura dentro del contenedor.
+
+## Instalación
+
+### Requisitos
+
+- **Docker Engine y Docker Compose v2.** En Linux, desde el gestor de paquetes de tu distribución. En
+  macOS o Windows, Docker Desktop.
+- **git** y **openssl**. En Windows, usa WSL o Git Bash para los comandos de abajo.
+- Unos **2,5 GB** de disco para las imágenes.
+
+> Los comandos usan `docker compose`. Si tu usuario no tiene permiso sobre Docker, antepón `sudo`.
+>
+> Recomendación de seguridad en Linux: no agregues tu usuario al grupo `docker` (equivale a darle
+> permisos de root); usa `sudo`. Si solo usas Docker para este proyecto, no lo habilites al arranque:
+> actívalo al empezar (`sudo systemctl start docker`) y apágalo al terminar
+> (`sudo systemctl stop docker.socket docker containerd`).
+
+### 1. Clonar
+
+```bash
+git clone https://github.com/JoseAndresDurand/odoo-ong-demo.git
+cd odoo-ong-demo
+```
+
+### 2. Generar las contraseñas locales
+
+```bash
+openssl rand -hex 24 > secrets/db_password.txt
+cp config/odoo.conf.example config/odoo.conf
+sed -i "s/CAMBIAR/$(openssl rand -hex 24)/" config/odoo.conf
+```
+
+- `secrets/db_password.txt`: contraseña de PostgreSQL. Nunca se sube a git.
+- `config/odoo.conf`: configuración de Odoo con la **contraseña maestra** del gestor de bases.
+  Para verla: `grep admin_passwd config/odoo.conf`.
+
+> En macOS, `sed -i` necesita un argumento vacío: `sed -i '' "s/CAMBIAR/..."`.
+
+### 3. Levantar los servicios
+
+```bash
+docker compose up -d
+docker compose ps
+```
+
+Espera a que `db` aparezca como `healthy` y `odoo` como `Up`.
+
+### 4. Crear la base de datos
+
+1. Abre <http://127.0.0.1:8069/web/database/manager>.
+2. Completa el formulario:
+   - **Master Password:** la contraseña maestra del paso 2.
+   - **Database Name:** `demo`.
+   - **Email:** el usuario con el que entrarás, por ejemplo `admin@example.com`. No dejes espacios
+     antes ni después.
+   - **Password:** la contraseña de ese usuario.
+   - **Language:** Español (PE) u otro. **Country:** Perú u otro.
+   - **Demo data:** sin marcar. El escenario del proyecto se carga en el paso 5.
+3. Pulsa **Create**.
+
+### 5. Instalar los módulos
+
+```bash
+docker compose run --rm odoo odoo -d demo -i ong_demo_datos --stop-after-init
+```
+
+`ong_demo_datos` depende de `ong_fondos`, así que este comando instala los dos y carga el escenario
+ficticio.
+
+### 6. Entrar
+
+Abre <http://127.0.0.1:8069/web/login?db=demo> e ingresa con el email y la contraseña del paso 4.
+
+### Apagar y volver a levantar
+
+```bash
+docker compose down     # apaga los contenedores; la base de datos se conserva
+docker compose up -d    # los vuelve a levantar
+```
+
+Para borrar todo, incluidas las bases de datos: `docker compose down -v`.
+
+## Recorrido por la aplicación
+
+Desde el menú de aplicaciones (la cuadrícula arriba a la izquierda), entra a **ONG**.
+
+| Menú | Qué hay |
+|---|---|
+| **ONG → Fondos → Fondos** | La lista de fondos con donante, monto, moneda, vigencia y estado |
+
+**En la lista:**
+
+- Los colores indican el estado: azul para borrador, verde para vigente, gris para cerrado.
+- **Filtros:** *Vigentes* y *Archivados*.
+- **Agrupar por:** *Donante* y *Estado*. Para comparar montos, agrupa también por moneda: cada grupo
+  muestra su subtotal y no se mezclan monedas distintas.
+- La búsqueda encuentra por nombre del fondo o por donante.
+
+**En el formulario de un fondo:**
+
+- **Encabezado:** los botones **Activar** y **Cerrar**, más la barra de estado.
+- **Cuerpo:** donante, monto y moneda, inicio y fin de vigencia.
+- **Pestaña "Restricciones de uso":** condiciones del donante, como rubros permitidos o plazos de rendición.
+- **Panel derecho (chatter):** historial de cambios, mensajes y actividades.
+
+**Escenario incluido** (todo ficticio):
+
+| Fondo | Donante | Monto | Estado |
+|---|---|---|---|
+| Educación Rural 2026-2027 | Agencia Boreal de Cooperación | 100 000 USD | Vigente |
+| Agua Segura en Escuelas | Fundación Aurora del Sur | 45 000 EUR | Borrador |
+| Lectura Comunitaria 2025 | Fundación Aurora del Sur | 20 000 EUR | Cerrado |
+
+## Recorridos de usuario
+
+Cada recorrido se puede seguir paso a paso en la aplicación con el escenario incluido.
+
+### 1. Registrar el fondo de un nuevo donante
+
+*Como responsable de finanzas, quiero registrar el fondo comprometido por un donante para tener una
+única fuente de verdad sobre cuánto dinero llega, en qué moneda y para qué.*
+
+1. **ONG → Fondos → Nuevo.**
+2. Escribe el nombre del fondo. En **Donante**, escribe un nombre nuevo y elige *Crear*.
+3. Indica el monto, la moneda y la vigencia. En **Restricciones de uso**, anota las condiciones del donante.
+4. Guarda. El fondo queda en **Borrador**.
+
+**Validaciones:** el monto debe ser mayor que cero y el fin de vigencia no puede ser anterior al inicio.
+Si no se cumplen, el fondo no se guarda.
+
+### 2. Activar un fondo cuando se firma el convenio
+
+*Como responsable de finanzas, quiero marcar el fondo como vigente para que el equipo sepa que ya puede
+asignarse.*
+
+1. Abre **Agua Segura en Escuelas**, que está en borrador.
+2. Pulsa **Activar**. El estado pasa a **Vigente** y el chatter registra quién lo hizo y cuándo.
+
+Solo un fondo en borrador puede activarse. La regla se valida en el servidor, no solo ocultando el botón.
+
+### 3. Consultar los fondos disponibles
+
+*Como dirección, quiero ver de un vistazo cuánto tenemos vigente por donante y por moneda.*
+
+1. **ONG → Fondos**, filtro **Vigentes**.
+2. **Agrupar por → Donante**, y luego por moneda, para ver los subtotales.
+
+### 4. Cerrar un fondo al terminar su vigencia
+
+*Como responsable de finanzas, quiero cerrar un fondo ya rendido para que nadie lo use por error.*
+
+1. Abre un fondo **Vigente** y pulsa **Cerrar**.
+2. Un fondo cerrado no puede volver a activarse.
+
+### 5. Auditar quién cambió qué
+
+*Como auditor o donante, quiero saber quién modificó el monto o el estado de un fondo y cuándo.*
+
+1. Abre cualquier fondo y cambia su monto.
+2. En el chatter queda el registro con autor, fecha, valor anterior y valor nuevo. Lo mismo ocurre con
+   el nombre, el donante y el estado.
+
+### 6. Archivar un fondo
+
+*Como administrador, quiero sacar de la vista un fondo registrado por error sin perder su historial.*
+
+1. En el formulario, menú **⚙ Acciones → Archivar**.
+2. El fondo deja de aparecer en la lista. Con el filtro **Archivados** se puede ver y restaurar.
+
+## Desarrollo
+
+### Aplicar cambios
+
+El contenedor corre con `--dev=reload,qweb,xml`: Odoo recarga Python al guardar y relee las vistas XML.
+Al **agregar archivos** o **cambiar un `__manifest__.py`**, reinicia y actualiza el módulo:
+
+```bash
+docker compose restart odoo
+docker compose run --rm odoo odoo -d demo -u ong_fondos --stop-after-init
+```
+
+`-i` instala un módulo por primera vez; `-u` actualiza uno ya instalado.
+
+### Pruebas
+
+Las pruebas corren en una base desechable (`test_ong`), sin tocar `demo`:
+
+```bash
+docker compose run --rm odoo odoo -d test_ong -i ong_fondos --test-enable --test-tags /ong_fondos --stop-after-init 2>&1 | grep -E "ong_fondos|ERROR|FAIL|tests"
+```
+
+- `--test-tags /ong_fondos` limita la ejecución a las pruebas de ese módulo. Sin esa opción corren
+  también las de sus dependencias, y las pruebas de navegador del núcleo fallan porque la imagen no trae
+  un navegador.
+- Si el módulo ya está instalado en `test_ong`, usa `-u` en vez de `-i`. Con `-i` sobre un módulo
+  instalado no corre ninguna prueba y el resultado dice `of 0 tests`.
+
+### Una base para experimentar
+
+Para probar sin tocar `demo`, crea una segunda base (por ejemplo `practica`) **con** los datos de
+demostración de Odoo marcados. Para tener las dos abiertas a la vez en el navegador, usa
+`127.0.0.1:8069` para una y `localhost:8069` para la otra: cada nombre guarda su propia sesión.
+
+### Código de Odoo para consulta
+
+Una copia local del núcleo sirve para buscar cómo resuelve Odoo un problema. Queda fuera de git
+(`.odoo-src/` está en `.gitignore`):
+
+```bash
+docker compose cp odoo:/usr/lib/python3/dist-packages/odoo .odoo-src
+```
+
+### Logs
+
+```bash
+docker compose logs -f odoo
+```
+
+### Convenciones
+
+- Solo **Odoo Community**: sin código ni dependencias de Odoo Enterprise.
+- **No se modifica el núcleo:** todo cambio va por herencia (`_inherit`, `xpath`).
+- Orden de decisión: configuración estándar → módulo [OCA](https://github.com/OCA) maduro → desarrollo
+  propio mínimo.
+- Un módulo por carpeta en `addons/`, con prefijo `ong_`, `security/ir.model.access.csv` para todo modelo
+  y pruebas en `tests/`.
+- Los datos de demostración son código (XML), nunca se cargan a mano, y son siempre ficticios.
+
+## Estructura del repositorio
+
+```
+addons/
+  ong_fondos/        modelo de fondos, vistas, menús, permisos y pruebas
+  ong_demo_datos/    escenario ficticio de demostración
+config/              odoo.conf.example (odoo.conf real: fuera de git)
+secrets/             contraseña de PostgreSQL (fuera de git)
+docs/
+  modelo-datos.md    diseño de datos y preguntas abiertas
+docker-compose.yml   servicios odoo y db
+```
+
+## Licencia
+
+[LGPL-3.0](LICENSE), la misma licencia de los módulos de Odoo Community.

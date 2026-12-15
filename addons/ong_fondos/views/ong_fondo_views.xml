@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="ong_fondo_view_list" model="ir.ui.view">
+        <field name="name">ong.fondo.list</field>
+        <field name="model">ong.fondo</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="estado == 'cerrado'" decoration-info="estado == 'borrador'">
+                <field name="name"/>
+                <field name="donante_id"/>
+                <field name="monto"/>
+                <field name="currency_id" optional="hide"/>
+                <field name="fecha_inicio"/>
+                <field name="fecha_fin"/>
+                <field name="estado" widget="badge"
+                       decoration-success="estado == 'vigente'"
+                       decoration-info="estado == 'borrador'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="ong_fondo_view_form" model="ir.ui.view">
+        <field name="name">ong.fondo.form</field>
+        <field name="model">ong.fondo</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_activar" type="object" string="Activar"
+                            class="oe_highlight" invisible="estado != 'borrador'"/>
+                    <button name="action_cerrar" type="object" string="Cerrar"
+                            invisible="estado != 'vigente'"/>
+                    <field name="estado" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Archivado" bg_color="text-bg-danger"
+                            invisible="active"/>
+                    <field name="active" invisible="1"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="p. ej. Fondo Educación Rural 2027"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="donante_id"/>
+                            <field name="monto"/>
+                            <field name="currency_id"/>
+                        </group>
+                        <group>
+                            <field name="fecha_inicio"/>
+                            <field name="fecha_fin"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Restricciones de uso" name="restricciones">
+                            <field name="restricciones"
+                                   placeholder="Condiciones del donante: rubros permitidos, plazos de rendición…"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="ong_fondo_view_search" model="ir.ui.view">
+        <field name="name">ong.fondo.search</field>
+        <field name="model">ong.fondo</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="donante_id"/>
+                <filter name="vigentes" string="Vigentes" domain="[('estado', '=', 'vigente')]"/>
+                <separator/>
+                <filter name="archivados" string="Archivados" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="por_donante" string="Donante" context="{'group_by': 'donante_id'}"/>
+                    <filter name="por_estado" string="Estado" context="{'group_by': 'estado'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="ong_fondo_action" model="ir.actions.act_window">
+        <field name="name">Fondos</field>
+        <field name="res_model">ong.fondo</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Registra el primer fondo de un donante</p>
+            <p>Cada fondo es el origen del dinero que luego se asigna a las células.</p>
+        </field>
+    </record>
+</odoo>

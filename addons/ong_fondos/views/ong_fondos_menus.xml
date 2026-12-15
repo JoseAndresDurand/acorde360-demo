@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="ong_menu_root" name="ONG" sequence="20">
+        <menuitem id="ong_menu_fondos" name="Fondos" sequence="10">
+            <menuitem id="ong_fondo_menu" action="ong_fondo_action" sequence="10"/>
+        </menuitem>
+    </menuitem>
+</odoo>

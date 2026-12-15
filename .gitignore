@@ -1,0 +1,26 @@
+# Secretos: nunca a git
+secrets/*
+!secrets/.gitkeep
+config/odoo.conf
+.env*
+
+# Copia local del código de Odoo (solo para consulta)
+.odoo-src/
+
+# Python
+__pycache__/
+*.pyc
+
+# Respaldos de bases de datos
+*.dump
+*.sql
+*.zip
+
+# Local de Claude Code
+.claude/settings.local.json
+
+# Notas personales de trabajo (no se publican)
+CLAUDE.md
+CLAUDE.local.md
+docs/bitacora.md
+docs/nueva-maquina.md
