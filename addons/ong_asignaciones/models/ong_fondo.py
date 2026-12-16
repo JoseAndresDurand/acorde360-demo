@@ -1,4 +1,5 @@
 from odoo import api, fields, models
+from odoo.tools import format_amount
 from odoo.exceptions import UserError, ValidationError
 
 
@@ -38,8 +39,8 @@ class OngFondo(models.Model):
                 raise ValidationError(
                     self.env._(
                         "Lo asignado (%(asignado)s) supera el monto del fondo %(fondo)s (%(monto)s).",
-                        asignado=fondo.monto_asignado,
+                        asignado=format_amount(self.env, fondo.monto_asignado, fondo.currency_id),
                         fondo=fondo.name,
-                        monto=fondo.monto,
+                        monto=format_amount(self.env, fondo.monto, fondo.currency_id),
                     )
                 )

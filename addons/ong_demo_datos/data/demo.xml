@@ -54,15 +54,18 @@
             <field name="estado">cerrado</field>
         </record>
 
-        <!-- Células: proyectos nativos de Odoo. -->
+        <!-- Células: proyectos nativos de Odoo. Responsable: el administrador (si no, quedaría OdooBot). -->
         <record id="celula_rio_claro" model="project.project">
             <field name="name">Célula Río Claro</field>
+            <field name="user_id" ref="base.user_admin"/>
         </record>
         <record id="celula_valle_alto" model="project.project">
             <field name="name">Célula Valle Alto</field>
+            <field name="user_id" ref="base.user_admin"/>
         </record>
         <record id="celula_las_lomas" model="project.project">
             <field name="name">Célula Las Lomas</field>
+            <field name="user_id" ref="base.user_admin"/>
         </record>
 
         <!-- Asignaciones del fondo vigente: 85 000 de 100 000 USD, saldo 15 000. -->
@@ -86,6 +89,71 @@
             <field name="monto">20000</field>
             <field name="fecha">2026-04-01</field>
             <field name="concepto">Materiales educativos</field>
+        </record>
+
+        <!-- Cronograma de pagos: un pago en cada estado, y uno con la justificación vencida. -->
+        <record id="pago_rio_claro_1" model="ong.pago">
+            <field name="asignacion_id" ref="asignacion_rio_claro"/>
+            <field name="monto">15000</field>
+            <field name="fecha_programada">2026-04-01</field>
+            <field name="fecha_pago">2026-04-02</field>
+            <field name="estado">justificado</field>
+            <field name="justificacion">Honorarios de 3 docentes (abril-junio) y compra de cuadernos y libros de texto.</field>
+        </record>
+        <record id="pago_rio_claro_2" model="ong.pago">
+            <field name="asignacion_id" ref="asignacion_rio_claro"/>
+            <field name="monto">10000</field>
+            <field name="fecha_programada">2026-10-01</field>
+            <field name="fecha_pago">2026-10-02</field>
+            <field name="estado">pagado</field>
+        </record>
+        <record id="pago_rio_claro_3" model="ong.pago">
+            <field name="asignacion_id" ref="asignacion_rio_claro"/>
+            <field name="monto">10000</field>
+            <field name="fecha_programada">2027-01-15</field>
+        </record>
+        <record id="pago_valle_alto_1" model="ong.pago">
+            <field name="asignacion_id" ref="asignacion_valle_alto"/>
+            <field name="monto">15000</field>
+            <field name="fecha_programada">2026-12-01</field>
+            <field name="estado">aprobado</field>
+        </record>
+        <record id="pago_valle_alto_2" model="ong.pago">
+            <field name="asignacion_id" ref="asignacion_valle_alto"/>
+            <field name="monto">15000</field>
+            <field name="fecha_programada">2027-02-01</field>
+        </record>
+        <record id="pago_las_lomas_1" model="ong.pago">
+            <field name="asignacion_id" ref="asignacion_las_lomas"/>
+            <field name="monto">10000</field>
+            <field name="fecha_programada">2026-12-01</field>
+            <field name="fecha_pago">2026-12-02</field>
+            <field name="estado">pagado</field>
+        </record>
+        <record id="pago_las_lomas_2" model="ong.pago">
+            <field name="asignacion_id" ref="asignacion_las_lomas"/>
+            <field name="monto">10000</field>
+            <field name="fecha_programada">2027-03-01</field>
+        </record>
+
+        <!-- Alertas de los pagos ya hechos: la de Río Claro está vencida (aparece en rojo). -->
+        <record id="actividad_pago_rio_claro_2" model="mail.activity">
+            <field name="res_model_id" ref="ong_pagos.model_ong_pago"/>
+            <field name="res_id" eval="ref('pago_rio_claro_2')"/>
+            <field name="activity_type_id" ref="mail.mail_activity_data_todo"/>
+            <field name="summary">Justificar pago</field>
+            <field name="date_deadline">2026-11-01</field>
+            <field name="user_id" ref="base.user_admin"/>
+            <field name="automated" eval="True"/>
+        </record>
+        <record id="actividad_pago_las_lomas_1" model="mail.activity">
+            <field name="res_model_id" ref="ong_pagos.model_ong_pago"/>
+            <field name="res_id" eval="ref('pago_las_lomas_1')"/>
+            <field name="activity_type_id" ref="mail.mail_activity_data_todo"/>
+            <field name="summary">Justificar pago</field>
+            <field name="date_deadline">2027-01-01</field>
+            <field name="user_id" ref="base.user_admin"/>
+            <field name="automated" eval="True"/>
         </record>
     </data>
 </odoo>

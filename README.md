@@ -25,7 +25,7 @@ datos **ficticio** para recorrerlo de inmediato.
 | Asignación de fondos a proyectos ("células") y saldo por fondo | `ong_asignaciones` | ✅ Disponible |
 | Beneficiarios (datos mínimos) | — | 🔜 Planificado |
 | Verificaciones y monitoreo con evidencias | — | 🔜 Planificado |
-| Cronograma de pagos: programado → aprobado → pagado → justificado, con alertas | — | 🔜 Planificado |
+| Cronograma de pagos: programado → aprobado → pagado → justificado, con alertas | `ong_pagos` | ✅ Disponible |
 | Trazabilidad contable de cada gasto hasta su fondo (analítica multiplan) | — | 🔜 Planificado |
 | Rendición al donante en PDF | — | 🔜 Planificado |
 
@@ -117,8 +117,8 @@ Espera a que `db` aparezca como `healthy` y `odoo` como `Up`.
 docker compose run --rm odoo odoo -d demo -i ong_demo_datos --stop-after-init
 ```
 
-`ong_demo_datos` depende de `ong_fondos` y `ong_asignaciones` (que a su vez instala Proyecto), así que
-este comando instala todo y carga el escenario ficticio.
+`ong_demo_datos` depende de `ong_fondos`, `ong_asignaciones` (que a su vez instala Proyecto) y `ong_pagos`,
+así que este comando instala todo y carga el escenario ficticio.
 
 ### 6. Entrar
 
@@ -141,6 +141,7 @@ Desde el menú de aplicaciones (la cuadrícula arriba a la izquierda), entra a *
 |---|---|
 | **ONG → Fondos → Fondos** | La lista de fondos con donante, monto, moneda, vigencia, estado y saldo |
 | **ONG → Fondos → Asignaciones** | Todas las asignaciones de fondos a células, agrupadas por fondo |
+| **ONG → Pagos → Cronograma de pagos** | Los pagos a las células, agrupados por célula, con su estado y plazo de justificación |
 | **Proyecto** | Las células: cada proyecto es una célula que recibe fondos |
 
 **En la lista:**
@@ -175,6 +176,9 @@ Desde el menú de aplicaciones (la cuadrícula arriba a la izquierda), entra a *
 | Célula Las Lomas | 20 000 USD |
 
 Del fondo vigente quedan 15 000 USD de saldo por asignar.
+
+Cada asignación tiene su cronograma de pagos: hay al menos un pago en cada estado, y uno de *Célula Río
+Claro* tiene la justificación vencida.
 
 ## Recorridos de usuario
 
@@ -264,6 +268,41 @@ cuánto queda por asignar.*
 
 1. **ONG → Fondos → Asignaciones.** La lista viene agrupada por fondo.
 2. **Agrupar por → Célula** para verlo desde el lado de los proyectos.
+
+### 10. Pagar a una célula por cuotas
+
+*Como responsable de finanzas, quiero programar los pagos de cada asignación y registrar cuándo se
+aprueban y se pagan.*
+
+1. **ONG → Fondos → Asignaciones**, abre la de *Célula Valle Alto*.
+2. Pestaña **Cronograma de pagos**: dos cuotas de 15 000, una aprobada y otra programada.
+3. Abre la cuota aprobada y pulsa **Registrar pago**. Queda la fecha de pago y la fecha límite para
+   justificar (30 días después).
+4. En el reloj de la barra superior aparece la actividad **Justificar pago**.
+
+**Validaciones:**
+
+- Las cuotas no pueden sumar más que lo asignado, y la asignación no puede bajar de lo programado.
+- No se paga sin aprobar, y solo se aprueba o paga con cargo a un fondo vigente.
+- Un pago aprobado ya no cambia de monto ni de asignación, y no se puede eliminar.
+- Al agregar cuotas que superan lo asignado, el aviso aparece de inmediato y *Por programar* se pone en rojo.
+
+### 11. Justificar un pago
+
+*Como responsable de una célula, quiero rendir cuentas de un pago recibido con un texto y sus evidencias.*
+
+1. Abre el pago recién registrado, pestaña **Justificación**: describe en qué se usó.
+2. Adjunta las evidencias con el clip del chatter (boletas, fotos de entregas; sin fotos de menores).
+3. Pulsa **Marcar justificado**. La actividad se cierra y queda en el historial.
+
+Sin texto de justificación, el pago no puede marcarse como justificado.
+
+### 12. Perseguir las justificaciones vencidas
+
+*Como dirección, quiero saber qué células no han rendido cuentas a tiempo antes de aprobar un nuevo pago.*
+
+1. **ONG → Pagos → Cronograma de pagos**, filtro **Justificación vencida**.
+2. El pago de octubre de *Célula Río Claro* aparece en rojo. Su actividad también está en rojo en el reloj.
 
 ## Desarrollo
 

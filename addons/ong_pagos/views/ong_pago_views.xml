@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="ong_pago_view_list" model="ir.ui.view">
+        <field name="name">ong.pago.list</field>
+        <field name="model">ong.pago</field>
+        <field name="arch" type="xml">
+            <!-- Rojo: pagado y con el plazo de justificación vencido. -->
+            <list decoration-danger="estado == 'pagado' and fecha_limite_justificacion and fecha_limite_justificacion &lt; current_date"
+                  decoration-muted="estado == 'justificado'">
+                <field name="fecha_programada"/>
+                <field name="proyecto_id"/>
+                <field name="fondo_id" optional="show"/>
+                <field name="monto" sum="Total"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="fecha_pago" optional="show"/>
+                <field name="fecha_limite_justificacion" optional="show"/>
+                <field name="estado" widget="badge"
+                       decoration-info="estado == 'programado'"
+                       decoration-warning="estado == 'aprobado'"
+                       decoration-primary="estado == 'pagado'"
+                       decoration-success="estado == 'justificado'"/>
+                <field name="activity_ids" widget="list_activity" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="ong_pago_view_form" model="ir.ui.view">
+        <field name="name">ong.pago.form</field>
+        <field name="model">ong.pago</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_aprobar" string="Aprobar" type="object" class="oe_highlight"
+                            invisible="estado != 'programado'"/>
+                    <button name="action_pagar" string="Registrar pago" type="object" class="oe_highlight"
+                            invisible="estado != 'aprobado'"/>
+                    <button name="action_justificar" string="Marcar justificado" type="object" class="oe_highlight"
+                            invisible="estado != 'pagado'"/>
+                    <field name="estado" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="asignacion_id" options="{'no_create': True}"
+                                   readonly="estado != 'programado'"/>
+                            <field name="proyecto_id"/>
+                            <field name="fondo_id"/>
+                        </group>
+                        <group>
+                            <field name="monto" readonly="estado != 'programado'"/>
+                            <field name="currency_id"/>
+                            <field name="fecha_programada"/>
+                            <field name="fecha_pago" invisible="not fecha_pago"/>
+                            <field name="fecha_limite_justificacion" invisible="not fecha_limite_justificacion"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Justificación" name="justificacion">
+                            <field name="justificacion" readonly="estado == 'justificado'"
+                                   placeholder="En qué se usó el pago. Adjunta las evidencias en el chatter (clip)."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="ong_pago_view_search" model="ir.ui.view">
+        <field name="name">ong.pago.search</field>
+        <field name="model">ong.pago</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="proyecto_id"/>
+                <field name="fondo_id"/>
+                <filter name="por_aprobar" string="Por aprobar" domain="[('estado', '=', 'programado')]"/>
+                <filter name="por_pagar" string="Por pagar" domain="[('estado', '=', 'aprobado')]"/>
+                <filter name="por_justificar" string="Por justificar" domain="[('estado', '=', 'pagado')]"/>
+                <separator/>
+                <!-- 'today' en un dominio: fecha relativa que Odoo 19 resuelve al momento de buscar. -->
+                <filter name="justificacion_vencida" string="Justificación vencida"
+                        domain="[('estado', '=', 'pagado'), ('fecha_limite_justificacion', '&lt;', 'today')]"/>
+                <group>
+                    <filter name="por_celula" string="Célula" context="{'group_by': 'proyecto_id'}"/>
+                    <filter name="por_fondo" string="Fondo" context="{'group_by': 'fondo_id'}"/>
+                    <filter name="por_estado" string="Estado" context="{'group_by': 'estado'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="ong_pago_action" model="ir.actions.act_window">
+        <field name="name">Cronograma de pagos</field>
+        <field name="res_model">ong.pago</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_por_celula': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Programa los pagos de cada asignación</p>
+            <p>Cada pago pasa por programado → aprobado → pagado → justificado.</p>
+        </field>
+    </record>
+</odoo>

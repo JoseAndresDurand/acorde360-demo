@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- La asignación muestra su cronograma: herencia de la vista de ong_asignaciones. -->
+    <record id="ong_asignacion_view_form_pagos" model="ir.ui.view">
+        <field name="name">ong.asignacion.form.pagos</field>
+        <field name="model">ong.asignacion</field>
+        <field name="inherit_id" ref="ong_asignaciones.ong_asignacion_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='monto']" position="after">
+                <field name="monto_programado" decoration-danger="monto_por_programar &lt; 0"/>
+                <field name="monto_por_programar" decoration-danger="monto_por_programar &lt; 0"
+                       decoration-bf="1"/>
+                <field name="monto_pagado"/>
+            </xpath>
+            <xpath expr="//sheet" position="inside">
+                <notebook>
+                    <page string="Cronograma de pagos" name="pagos">
+                        <field name="pago_ids" context="{'default_asignacion_id': id}">
+                            <list>
+                                <field name="fecha_programada"/>
+                                <field name="monto" sum="Total programado"/>
+                                <field name="currency_id" column_invisible="True"/>
+                                <field name="fecha_pago"/>
+                                <field name="fecha_limite_justificacion"/>
+                                <field name="estado" widget="badge"
+                                       decoration-info="estado == 'programado'"
+                                       decoration-warning="estado == 'aprobado'"
+                                       decoration-primary="estado == 'pagado'"
+                                       decoration-success="estado == 'justificado'"/>
+                            </list>
+                        </field>
+                    </page>
+                </notebook>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="ong_asignacion_view_list_pagos" model="ir.ui.view">
+        <field name="name">ong.asignacion.list.pagos</field>
+        <field name="model">ong.asignacion</field>
+        <field name="inherit_id" ref="ong_asignaciones.ong_asignacion_view_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='monto']" position="after">
+                <field name="monto_pagado" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>
