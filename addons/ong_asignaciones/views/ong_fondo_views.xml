@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Herencia de las vistas de ong_fondos: se agregan piezas sin copiar ni tocar el original. -->
+    <record id="ong_fondo_view_form_asignaciones" model="ir.ui.view">
+        <field name="name">ong.fondo.form.asignaciones</field>
+        <field name="model">ong.fondo</field>
+        <field name="inherit_id" ref="ong_fondos.ong_fondo_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='monto']" position="after">
+                <field name="monto_asignado"/>
+                <field name="saldo" decoration-danger="saldo &lt; 0" decoration-bf="1"/>
+            </xpath>
+            <xpath expr="//page[@name='restricciones']" position="before">
+                <page string="Asignaciones" name="asignaciones">
+                    <field name="asignacion_ids" readonly="estado != 'vigente'">
+                        <list editable="bottom">
+                            <field name="fecha"/>
+                            <field name="proyecto_id"/>
+                            <field name="concepto"/>
+                            <field name="monto" sum="Total asignado"/>
+                            <field name="currency_id" column_invisible="True"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="ong_fondo_view_list_asignaciones" model="ir.ui.view">
+        <field name="name">ong.fondo.list.asignaciones</field>
+        <field name="model">ong.fondo</field>
+        <field name="inherit_id" ref="ong_fondos.ong_fondo_view_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='monto']" position="after">
+                <field name="saldo"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

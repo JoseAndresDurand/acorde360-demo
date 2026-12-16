@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="ong_asignacion_menu"
+              parent="ong_fondos.ong_menu_fondos"
+              action="ong_asignacion_action"
+              sequence="20"/>
+</odoo>

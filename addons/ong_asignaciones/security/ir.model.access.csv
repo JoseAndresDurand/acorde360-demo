@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_ong_asignacion_user,ong.asignacion usuario,model_ong_asignacion,base.group_user,1,1,1,0
+access_ong_asignacion_admin,ong.asignacion administrador,model_ong_asignacion,base.group_system,1,1,1,1

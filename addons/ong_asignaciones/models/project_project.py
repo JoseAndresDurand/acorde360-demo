@@ -1,0 +1,27 @@
+from odoo import api, fields, models
+
+
+class ProjectProject(models.Model):
+    _inherit = "project.project"
+
+    # Prefijo ong_ en campos agregados a un modelo del núcleo: evita choques con otros módulos.
+    ong_asignacion_ids = fields.One2many("ong.asignacion", "proyecto_id", string="Fondos asignados")
+    ong_asignacion_count = fields.Integer(
+        string="N.º de asignaciones", compute="_compute_ong_asignacion_count"
+    )
+
+    @api.depends("ong_asignacion_ids")
+    def _compute_ong_asignacion_count(self):
+        for proyecto in self:
+            proyecto.ong_asignacion_count = len(proyecto.ong_asignacion_ids)
+
+    def action_ver_ong_asignaciones(self):
+        self.ensure_one()
+        return {
+            "type": "ir.actions.act_window",
+            "name": self.env._("Fondos asignados"),
+            "res_model": "ong.asignacion",
+            "view_mode": "list,form",
+            "domain": [("proyecto_id", "=", self.id)],
+            "context": {"default_proyecto_id": self.id},
+        }

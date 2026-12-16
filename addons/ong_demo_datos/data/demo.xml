@@ -53,5 +53,39 @@
             <field name="fecha_fin">2025-12-31</field>
             <field name="estado">cerrado</field>
         </record>
+
+        <!-- Células: proyectos nativos de Odoo. -->
+        <record id="celula_rio_claro" model="project.project">
+            <field name="name">Célula Río Claro</field>
+        </record>
+        <record id="celula_valle_alto" model="project.project">
+            <field name="name">Célula Valle Alto</field>
+        </record>
+        <record id="celula_las_lomas" model="project.project">
+            <field name="name">Célula Las Lomas</field>
+        </record>
+
+        <!-- Asignaciones del fondo vigente: 85 000 de 100 000 USD, saldo 15 000. -->
+        <record id="asignacion_rio_claro" model="ong.asignacion">
+            <field name="fondo_id" ref="fondo_educacion_rural"/>
+            <field name="proyecto_id" ref="celula_rio_claro"/>
+            <field name="monto">35000</field>
+            <field name="fecha">2026-03-15</field>
+            <field name="concepto">Docentes y materiales, año escolar 2026</field>
+        </record>
+        <record id="asignacion_valle_alto" model="ong.asignacion">
+            <field name="fondo_id" ref="fondo_educacion_rural"/>
+            <field name="proyecto_id" ref="celula_valle_alto"/>
+            <field name="monto">30000</field>
+            <field name="fecha">2026-03-15</field>
+            <field name="concepto">Docentes y refrigerios, año escolar 2026</field>
+        </record>
+        <record id="asignacion_las_lomas" model="ong.asignacion">
+            <field name="fondo_id" ref="fondo_educacion_rural"/>
+            <field name="proyecto_id" ref="celula_las_lomas"/>
+            <field name="monto">20000</field>
+            <field name="fecha">2026-04-01</field>
+            <field name="concepto">Materiales educativos</field>
+        </record>
     </data>
 </odoo>

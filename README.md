@@ -22,7 +22,7 @@ datos **ficticio** para recorrerlo de inmediato.
 |---|---|---|
 | Fondos de donantes (multimoneda, vigencia, estados, historial de cambios) | `ong_fondos` | ✅ Disponible |
 | Escenario de demostración con datos ficticios | `ong_demo_datos` | ✅ Disponible |
-| Asignación de fondos a proyectos ("células") y saldo por fondo | — | 🔜 Planificado |
+| Asignación de fondos a proyectos ("células") y saldo por fondo | `ong_asignaciones` | ✅ Disponible |
 | Beneficiarios (datos mínimos) | — | 🔜 Planificado |
 | Verificaciones y monitoreo con evidencias | — | 🔜 Planificado |
 | Cronograma de pagos: programado → aprobado → pagado → justificado, con alertas | — | 🔜 Planificado |
@@ -117,8 +117,8 @@ Espera a que `db` aparezca como `healthy` y `odoo` como `Up`.
 docker compose run --rm odoo odoo -d demo -i ong_demo_datos --stop-after-init
 ```
 
-`ong_demo_datos` depende de `ong_fondos`, así que este comando instala los dos y carga el escenario
-ficticio.
+`ong_demo_datos` depende de `ong_fondos` y `ong_asignaciones` (que a su vez instala Proyecto), así que
+este comando instala todo y carga el escenario ficticio.
 
 ### 6. Entrar
 
@@ -139,7 +139,9 @@ Desde el menú de aplicaciones (la cuadrícula arriba a la izquierda), entra a *
 
 | Menú | Qué hay |
 |---|---|
-| **ONG → Fondos → Fondos** | La lista de fondos con donante, monto, moneda, vigencia y estado |
+| **ONG → Fondos → Fondos** | La lista de fondos con donante, monto, moneda, vigencia, estado y saldo |
+| **ONG → Fondos → Asignaciones** | Todas las asignaciones de fondos a células, agrupadas por fondo |
+| **Proyecto** | Las células: cada proyecto es una célula que recibe fondos |
 
 **En la lista:**
 
@@ -152,7 +154,9 @@ Desde el menú de aplicaciones (la cuadrícula arriba a la izquierda), entra a *
 **En el formulario de un fondo:**
 
 - **Encabezado:** los botones **Activar** y **Cerrar**, más la barra de estado.
-- **Cuerpo:** donante, monto y moneda, inicio y fin de vigencia.
+- **Cuerpo:** donante, monto y moneda, inicio y fin de vigencia, **monto asignado** y **saldo**.
+- **Pestaña "Asignaciones":** las asignaciones del fondo a cada célula, con su total. Solo se puede
+  editar mientras el fondo está vigente.
 - **Pestaña "Restricciones de uso":** condiciones del donante, como rubros permitidos o plazos de rendición.
 - **Panel derecho (chatter):** historial de cambios, mensajes y actividades.
 
@@ -163,6 +167,14 @@ Desde el menú de aplicaciones (la cuadrícula arriba a la izquierda), entra a *
 | Educación Rural 2026-2027 | Agencia Boreal de Cooperación | 100 000 USD | Vigente |
 | Agua Segura en Escuelas | Fundación Aurora del Sur | 45 000 EUR | Borrador |
 | Lectura Comunitaria 2025 | Fundación Aurora del Sur | 20 000 EUR | Cerrado |
+
+| Célula | Asignado desde *Educación Rural 2026-2027* |
+|---|---|
+| Célula Río Claro | 35 000 USD |
+| Célula Valle Alto | 30 000 USD |
+| Célula Las Lomas | 20 000 USD |
+
+Del fondo vigente quedan 15 000 USD de saldo por asignar.
 
 ## Recorridos de usuario
 
@@ -219,6 +231,39 @@ Solo un fondo en borrador puede activarse. La regla se valida en el servidor, no
 
 1. En el formulario, menú **⚙ Acciones → Archivar**.
 2. El fondo deja de aparecer en la lista. Con el filtro **Archivados** se puede ver y restaurar.
+
+### 7. Asignar fondos a una célula
+
+*Como responsable de programas, quiero asignar parte de un fondo vigente a una célula y ver al instante
+cuánto queda por asignar.*
+
+1. Abre **Educación Rural 2026-2027**, pestaña **Asignaciones**.
+2. Agrega una línea: célula, monto (por ejemplo 10 000), fecha y concepto. Guarda.
+3. El **saldo** baja de 15 000 a 5 000, en el formulario y en la lista de fondos.
+
+**Validaciones:**
+
+- No se puede asignar más que el saldo disponible: con 20 000 sobre un saldo de 15 000, el registro no
+  se guarda.
+- Solo se asigna desde un fondo **vigente**. En un fondo en borrador o cerrado la pestaña es de solo lectura.
+- Tampoco se puede reducir el monto de un fondo por debajo de lo ya asignado.
+- Un fondo con asignaciones no puede cambiar de moneda, y las asignaciones de un fondo cerrado ya no
+  se modifican.
+
+### 8. Ver qué fondos financian una célula
+
+*Como coordinador de una célula, quiero saber de qué fondos viene mi presupuesto.*
+
+1. **Proyecto**, y en la tarjeta de *Célula Río Claro* abre el menú **⋮ → Ajustes**.
+2. Arriba a la derecha, el botón **Fondos asignados** muestra cuántas asignaciones tiene. Al pulsarlo se
+   abre la lista, y desde ahí se puede crear una nueva con la célula ya elegida.
+
+### 9. Revisar la distribución de un fondo
+
+*Como dirección, quiero ver cómo se repartió cada fondo entre las células.*
+
+1. **ONG → Fondos → Asignaciones.** La lista viene agrupada por fondo.
+2. **Agrupar por → Célula** para verlo desde el lado de los proyectos.
 
 ## Desarrollo
 

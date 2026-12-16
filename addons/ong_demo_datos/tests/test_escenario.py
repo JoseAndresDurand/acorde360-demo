@@ -15,3 +15,8 @@ class TestEscenario(TransactionCase):
             | self.env.ref("ong_demo_datos.fondo_lectura_2025")
         )
         self.assertEqual(set(fondos.mapped("estado")), {"vigente", "borrador", "cerrado"})
+
+    def test_saldo_del_fondo_principal(self):
+        fondo = self.env.ref("ong_demo_datos.fondo_educacion_rural")
+        self.assertEqual(fondo.monto_asignado, 85000)
+        self.assertEqual(fondo.saldo, 15000)

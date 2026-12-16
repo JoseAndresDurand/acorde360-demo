@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Botón inteligente en el formulario de proyecto (célula): herencia por xpath, sin tocar el núcleo. -->
+    <record id="project_project_view_form_ong" model="ir.ui.view">
+        <field name="name">project.project.form.ong</field>
+        <field name="model">project.project</field>
+        <field name="inherit_id" ref="project.edit_project"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_ver_ong_asignaciones" type="object"
+                        class="oe_stat_button" icon="fa-money">
+                    <field name="ong_asignacion_count" widget="statinfo" string="Fondos asignados"/>
+                </button>
+            </xpath>
+        </field>
+    </record>
+</odoo>
