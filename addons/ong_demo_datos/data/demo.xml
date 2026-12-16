@@ -9,6 +9,17 @@
         <field name="active" eval="True"/>
     </record>
 
+    <!-- Ajustes de registros que pertenecen a "base" y están marcados noupdate: un <record>
+         solo los modifica al instalar (-i), no al actualizar (-u). <function> se ejecuta
+         en ambos casos (fuera de un bloque noupdate), así la base queda igual siempre. -->
+    <!-- Nombre ficticio de la organización: reemplaza "My Company" en la barra superior. -->
+    <function model="res.company" name="write"
+              eval="[[ref('base.main_company')], {'name': 'ONG Demo · Red de Células'}]"/>
+    <!-- Sin tour de bienvenida: Odoo lo activa para el administrador en bases sin datos de
+         demostración, y sus burbujas de "haz clic aquí" interrumpirían la presentación. -->
+    <function model="res.users" name="write"
+              eval="[[ref('base.user_admin')], {'tour_enabled': False}]"/>
+
     <!-- noupdate: si en la demo editas estos registros, actualizar el módulo no los pisa. -->
     <data noupdate="1">
         <!-- Donantes -->

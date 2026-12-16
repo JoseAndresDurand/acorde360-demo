@@ -5,7 +5,7 @@
         <field name="model">ong.pago</field>
         <field name="arch" type="xml">
             <!-- Rojo: pagado y con el plazo de justificación vencido. -->
-            <list decoration-danger="estado == 'pagado' and fecha_limite_justificacion and fecha_limite_justificacion &lt; current_date"
+            <list expand="1" decoration-danger="estado == 'pagado' and fecha_limite_justificacion and fecha_limite_justificacion &lt; current_date"
                   decoration-muted="estado == 'justificado'">
                 <field name="fecha_programada"/>
                 <field name="proyecto_id"/>
@@ -19,7 +19,7 @@
                        decoration-warning="estado == 'aprobado'"
                        decoration-primary="estado == 'pagado'"
                        decoration-success="estado == 'justificado'"/>
-                <field name="activity_ids" widget="list_activity" optional="show"/>
+                <field name="activity_ids" string="Actividades" widget="list_activity" optional="show"/>
             </list>
         </field>
     </record>

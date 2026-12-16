@@ -8,7 +8,7 @@ PLAZO_JUSTIFICACION_DIAS = 30
 
 class OngPago(models.Model):
     _name = "ong.pago"
-    _description = "Pago a célula (cuota del cronograma)"
+    _description = "Pago a célula"
     _inherit = ["mail.thread", "mail.activity.mixin"]
     _order = "fecha_programada, id"
 

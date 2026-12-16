@@ -33,3 +33,9 @@ class TestEscenario(TransactionCase):
             [("estado", "=", "pagado"), ("fecha_limite_justificacion", "<", fields.Date.today())]
         )
         self.assertIn(pago, vencidos)
+
+    def test_sin_tour_de_bienvenida(self):
+        self.assertFalse(self.env.ref("base.user_admin").tour_enabled)
+
+    def test_nombre_de_la_organizacion(self):
+        self.assertEqual(self.env.ref("base.main_company").name, "ONG Demo · Red de Células")

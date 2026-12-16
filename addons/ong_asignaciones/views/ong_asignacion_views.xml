@@ -4,7 +4,7 @@
         <field name="name">ong.asignacion.list</field>
         <field name="model">ong.asignacion</field>
         <field name="arch" type="xml">
-            <list>
+            <list expand="1">
                 <field name="fecha"/>
                 <field name="fondo_id"/>
                 <field name="proyecto_id"/>
