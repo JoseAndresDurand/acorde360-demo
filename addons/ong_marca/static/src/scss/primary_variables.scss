@@ -7,3 +7,11 @@ $ong-lila: #BE7DE6;
 
 // Color principal de Odoo: barra superior, botones primarios, enlaces y casillas.
 $o-community-color: $ong-azul;
+
+// Barra superior blanca: la marca vive en la barra lateral y en la franja de colores;
+// arriba solo quedan el buscador y las notificaciones, en gris oscuro sobre blanco.
+$o-navbar-background: #FFFFFF;
+$o-navbar-border-bottom: 1px solid #E6E9EE;
+$o-navbar-entry-color: #3B4250;
+$o-navbar-entry-color--hover: #1B1F27;
+$o-navbar-entry-bg--hover: rgba(#1B1F27, 0.05);
