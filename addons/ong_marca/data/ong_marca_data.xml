@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <function model="res.company" name="_ong_aplicar_marca"/>
+
+    <!-- Ícono propio para la app ONG en el menú principal. -->
+    <record id="ong_fondos.ong_menu_root" model="ir.ui.menu">
+        <field name="web_icon">ong_marca,static/description/icon.png</field>
+    </record>
+</odoo>

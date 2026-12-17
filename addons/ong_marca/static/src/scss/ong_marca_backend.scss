@@ -1,0 +1,35 @@
+// Firma de la marca: una franja de "píldoras" de colores bajo la barra superior.
+.o_main_navbar {
+    border-bottom: 0;
+    box-shadow: none;
+    position: relative;
+
+    &::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 4px;
+        background: linear-gradient(
+            to right,
+            $ong-azul 0 20%,
+            $ong-verde 20% 40%,
+            $ong-naranja 40% 60%,
+            $ong-amarillo 60% 80%,
+            $ong-lila 80% 100%
+        );
+    }
+}
+
+// Botones de acción y etiquetas en forma de píldora, como las formas de la marca.
+// Solo botones sueltos: los grupos (selector de vistas) y la barra de estado tienen su propia forma.
+.o_statusbar_buttons > .btn,
+.o_control_panel_main_buttons > .btn,
+.o_control_panel_main_buttons > div > .btn {
+    border-radius: 999px;
+}
+.o_field_badge .badge,
+.o_tag {
+    border-radius: 999px;
+}
