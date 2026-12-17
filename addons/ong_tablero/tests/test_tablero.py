@@ -34,3 +34,19 @@ class TestTablero(TransactionCase):
         datos = self.env["ong.tablero"].with_user(coordinadora).obtener_datos()
         self.assertEqual(datos["usuario"]["nombre"], coordinadora.name)
         self.assertEqual(datos["usuario"]["rol"], "Coordinación de célula")
+
+    def test_navegacion_segun_rol(self):
+        coordinadora = new_test_user(
+            self.env, login="coord_nav", groups="base.group_user,project.group_project_user,ong_beneficiarios.group_ong_coordinador_celula"
+        )
+        datos = self.env["ong.tablero"].with_user(coordinadora).obtener_navegacion()
+        textos = [item["texto"] for item in datos["gestion"] + datos["herramientas"]]
+        self.assertIn("Beneficiarios", textos)
+        self.assertNotIn("Ajustes", textos, "Solo administración ve Ajustes")
+
+    def test_buscador(self):
+        Tablero = self.env["ong.tablero"]
+        self.assertEqual(Tablero.buscar("a"), [], "Con menos de 2 letras no se busca")
+        por_donante = Tablero.buscar("Donante Ficticio")
+        self.assertIn("Fondo Tablero", [r["nombre"] for r in por_donante])
+        self.assertIn("Célula Tablero", [r["nombre"] for r in Tablero.buscar("Célula Tab")])

@@ -107,6 +107,68 @@ class OngTablero(models.AbstractModel):
             ],
         }
 
+    # --- Barra lateral y buscador (en todas las pantallas) ---------------------------
+
+    # (texto, ícono, color, acción, grupo requerido)
+    NAVEGACION = [
+        ("Tablero", "fa-th-large", "azul", "ong_tablero.ong_tablero_action", None),
+        ("Fondos", "fa-university", "azul", "ong_fondos.ong_fondo_action", None),
+        ("Asignaciones", "fa-random", "verde", "ong_asignaciones.ong_asignacion_action", None),
+        ("Pagos", "fa-calendar-check-o", "naranja", "ong_pagos.ong_pago_action", None),
+        (
+            "Beneficiarios",
+            "fa-child",
+            "amarillo",
+            "ong_beneficiarios.ong_beneficiario_action",
+            "ong_beneficiarios.group_ong_coordinador_celula",
+        ),
+        ("Células", "fa-users", "lila", "project.open_view_project_all", "project.group_project_user"),
+    ]
+    HERRAMIENTAS = [
+        ("Conversaciones", "fa-comments-o", "verde", "mail.action_discuss", None),
+        ("Ajustes", "fa-cog", "gris", "base_setup.action_general_configuration", "base.group_system"),
+    ]
+
+    @api.model
+    def obtener_navegacion(self):
+        """Usuario y accesos de la barra lateral: solo lo que su rol le permite abrir."""
+
+        def items(lista):
+            resultado = []
+            for texto, icono, color, xmlid, grupo in lista:
+                accion = self.env.ref(xmlid, raise_if_not_found=False)
+                if accion and (not grupo or self.env.user.has_group(grupo)):
+                    resultado.append({"texto": texto, "icono": icono, "color": color, "accion": xmlid, "accion_id": accion.id})
+            return resultado
+
+        return {"usuario": self._usuario(), "gestion": items(self.NAVEGACION), "herramientas": items(self.HERRAMIENTAS)}
+
+    @api.model
+    def buscar(self, texto):
+        """Buscador de la barra superior: fondos (por nombre o donante), células y beneficiarios.
+
+        Cada búsqueda respeta los permisos: si el usuario no puede leer un modelo, ese
+        grupo de resultados simplemente no aparece.
+        """
+        texto = (texto or "").strip()
+        if len(texto) < 2:
+            return []
+        consultas = [
+            ("ong.fondo", ["|", ("name", "ilike", texto), ("donante_id.name", "ilike", texto)], "Fondo", "fa-university"),
+            ("project.project", [("name", "ilike", texto)], "Célula", "fa-users"),
+            ("ong.beneficiario", [("codigo", "ilike", texto)], "Beneficiario", "fa-child"),
+        ]
+        resultados = []
+        for modelo, dominio, tipo, icono in consultas:
+            Modelo = self.env[modelo]
+            if not Modelo.has_access("read"):
+                continue
+            for registro in Modelo.search(dominio, limit=5):
+                resultados.append(
+                    {"modelo": modelo, "id": registro.id, "nombre": registro.display_name, "tipo": tipo, "icono": icono}
+                )
+        return resultados
+
     def _usuario(self):
         user = self.env.user
         if user.has_group("ong_beneficiarios.group_ong_gestion_central"):

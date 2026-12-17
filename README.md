@@ -142,6 +142,12 @@ Para borrar todo, incluidas las bases de datos: `docker compose down -v`.
 
 Desde el menú de aplicaciones (la cuadrícula arriba a la izquierda), entra a **ONG**.
 
+En pantallas grandes, la navegación está en una **barra lateral fija** (se minimiza con el botón ☰ y
+recuerda la elección). Abajo muestra a la persona conectada, su rol, *Mi perfil* y *Cerrar sesión*. La
+barra superior solo tiene el **buscador** (fondos por nombre o donante, células y códigos de
+beneficiarios, según los permisos de cada quien) y las notificaciones. En el celular se mantiene el
+menú normal de Odoo.
+
 | Menú | Qué hay |
 |---|---|
 | **ONG → Tablero** | La pantalla de inicio: cifras de los fondos vigentes, pagos por mes, distribución del fondo, próximos pagos, beneficiarios por célula y justificaciones pendientes |

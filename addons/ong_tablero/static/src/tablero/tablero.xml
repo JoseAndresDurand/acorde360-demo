@@ -3,32 +3,6 @@
     <t t-name="ong_tablero.Tablero">
         <t t-set="datos" t-value="state.datos"/>
         <div class="o_ong_tablero">
-            <!-- Barra lateral: marca arriba, accesos al centro, persona y rol abajo. -->
-            <aside class="o_ong_lateral">
-                <div class="o_ong_marca">
-                    <img src="/ong_marca/static/img/logo.png" alt="Acorde360"/>
-                    <p>Marca el ritmo de tu gestión, sin fronteras.</p>
-                </div>
-                <nav>
-                    <t t-foreach="menu" t-as="item" t-key="item.clave">
-                        <button type="button" t-attf-class="o_ong_menu_item #{item.clave === 'tablero' ? 'activo' : ''}"
-                                t-on-click="() => this.abrir(item)">
-                            <span t-attf-class="o_ong_punto o_ong_bg_#{item.color}">
-                                <i t-attf-class="fa #{item.icono}" aria-hidden="true"/>
-                            </span>
-                            <span t-out="item.texto"/>
-                        </button>
-                    </t>
-                </nav>
-                <div class="o_ong_persona">
-                    <img t-attf-src="/web/image/res.users/{{datos.usuario.id}}/avatar_128" alt=""/>
-                    <div>
-                        <strong t-out="datos.usuario.nombre"/>
-                        <span class="o_ong_rol" t-out="datos.usuario.rol"/>
-                    </div>
-                </div>
-            </aside>
-
             <main class="o_ong_principal">
                 <header class="o_ong_encabezado">
                     <div>

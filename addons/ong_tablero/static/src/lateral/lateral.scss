@@ -1,0 +1,213 @@
+// Esqueleto con barra lateral persistente (solo pantallas grandes; en el celular se mantiene
+// el menú normal de Odoo).
+$ong-tinta: #1B1F27;
+$ong-suave: #5B6472;
+$ong-linea: #E6E9EE;
+$ong-fondo: #F4F6F9;
+$ong-colores: (
+    azul: #0073D6,
+    verde: #00C59A,
+    naranja: #FF521A,
+    amarillo: #FFC000,
+    lila: #BE7DE6,
+    gris: #5B6472,
+);
+
+// Utilidades de la marca, disponibles en toda la interfaz.
+@each $nombre, $color in $ong-colores {
+    .o_ong_bg_#{$nombre} { background: rgba($color, 0.14); color: darken($color, 12%); }
+}
+.o_ong_bg_amarillo { color: #9A6B00; }
+.o_ong_punto {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    font-size: 15px;
+}
+
+@include media-breakpoint-up(lg) {
+    .o_web_client:has(> .o_ong_lateral) {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        grid-template-rows: auto minmax(0, 1fr) auto;
+
+        > .o_ong_lateral { grid-column: 1; grid-row: 1 / span 3; }
+        > .o_navbar { grid-column: 2; grid-row: 1; min-width: 0; }
+        > .o_action_manager { grid-column: 2; grid-row: 2; min-height: 0; }
+        > .o-main-components-container { grid-column: 2; grid-row: 3; }
+
+        // Barra superior: solo ☰, buscador y notificaciones. Los menús de la app ya están
+        // en la barra lateral, y el perfil y "cerrar sesión", en la tarjeta de la persona.
+        .o_main_navbar {
+            .o_menu_toggle,
+            .o_navbar_apps_menu,
+            .o_menu_brand,
+            .o_menu_sections,
+            .o_navbar_breadcrumbs,
+            .o_user_menu,
+            .o_switch_company_menu {
+                display: none !important;
+            }
+        }
+    }
+}
+
+// --- Barra lateral -------------------------------------------------------------
+.o_ong_lateral {
+    flex-direction: column;
+    width: 248px;
+    height: 100%;
+    padding: 20px 14px 14px;
+    background: #FFFFFF;
+    border-right: 1px solid $ong-linea;
+    overflow-x: hidden;
+    overflow-y: auto;
+    transition: width 0.2s ease;
+    color: $ong-tinta;
+    font-size: 15px;
+
+    &.o_ong_colapsada {
+        width: 76px;
+        padding-left: 10px;
+        padding-right: 10px;
+        align-items: center;
+        .o_ong_lateral_item { justify-content: center; padding: 8px; }
+        .o_ong_lateral_persona { padding: 6px; background: transparent; }
+    }
+}
+.o_ong_lateral_marca {
+    padding: 0 6px 16px;
+    img { width: 168px; }
+    .o_ong_isotipo { width: 40px; }
+    p { margin: 8px 0 0; color: $ong-suave; font-size: 13px; line-height: 1.35; }
+}
+.o_ong_lateral_nav { display: flex; flex-direction: column; gap: 3px; flex: 1 1 auto; width: 100%; }
+.o_ong_lateral_seccion {
+    margin: 12px 10px 4px;
+    color: $ong-suave;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+.o_ong_lateral_separador { height: 1px; margin: 10px 6px; background: $ong-linea; }
+.o_ong_lateral_item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 7px 10px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: $ong-tinta;
+    font-size: 15px;
+    text-align: left;
+
+    &:hover { background: $ong-fondo; }
+    &.activo { background: rgba(#0073D6, 0.1); color: #0058A6; font-weight: 600; }
+}
+.o_ong_lateral_persona {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    margin-top: 14px;
+    padding: 12px;
+    border-radius: 14px;
+    background: $ong-fondo;
+
+    img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; flex: 0 0 auto; }
+    strong { display: block; font-size: 15px; line-height: 1.2; }
+    .o_ong_rol {
+        display: inline-block;
+        margin-top: 3px;
+        padding: 1px 10px;
+        border-radius: 999px;
+        background: rgba(#00C59A, 0.16);
+        color: #00785E;
+        font-size: 13px;
+        font-weight: 600;
+    }
+}
+.o_ong_lateral_persona_texto { min-width: 0; }
+.o_ong_lateral_persona_enlaces {
+    margin-top: 6px;
+    color: $ong-suave;
+    font-size: 13px;
+    button { padding: 0; border: 0; background: none; color: #0058A6; &:hover { text-decoration: underline; } }
+    span { margin: 0 6px; }
+}
+
+// --- Barra superior: ☰ + buscador ------------------------------------------------
+.o_ong_barra_superior {
+    align-items: center;
+    gap: 14px;
+    flex: 1 1 auto;
+    min-width: 0;
+    padding-left: 10px;
+}
+.o_ong_hamburguesa {
+    width: 38px;
+    height: 38px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: $ong-tinta;
+    font-size: 18px;
+    &:hover { background: $ong-fondo; }
+}
+.o_ong_buscador {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    max-width: 460px;
+
+    > .fa-search { position: absolute; left: 14px; color: $ong-suave; }
+    input {
+        width: 100%;
+        height: 36px;
+        padding: 0 14px 0 38px;
+        border: 1px solid $ong-linea;
+        border-radius: 999px;
+        background: $ong-fondo;
+        color: $ong-tinta;
+        font-size: 15px;
+        &:focus { outline: none; border-color: #0073D6; background: #FFFFFF; }
+    }
+}
+.o_ong_buscador_resultados {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    z-index: 1050;
+    padding: 6px;
+    border: 1px solid $ong-linea;
+    border-radius: 14px;
+    background: #FFFFFF;
+    box-shadow: 0 10px 30px rgba(16, 24, 40, 0.12);
+}
+.o_ong_buscador_vacio { padding: 10px 12px; color: $ong-suave; font-size: 14px; }
+.o_ong_buscador_item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 9px 12px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: $ong-tinta;
+    font-size: 15px;
+    text-align: left;
+    &:hover { background: $ong-fondo; }
+    .fa { width: 18px; color: #0073D6; }
+}
+.o_ong_buscador_nombre { flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.o_ong_buscador_tipo { color: $ong-suave; font-size: 13px; }

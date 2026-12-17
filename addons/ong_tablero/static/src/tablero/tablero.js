@@ -14,28 +14,6 @@ const COLORES = {
 };
 const SERIE = [COLORES.azul, COLORES.verde, COLORES.naranja, COLORES.amarillo, COLORES.lila];
 
-// Accesos de la barra lateral: texto claro + ícono, nada solo con íconos.
-const MENU = [
-    { clave: "tablero", texto: "Tablero", icono: "fa-th-large", color: "azul" },
-    { clave: "fondos", texto: "Fondos", icono: "fa-university", color: "azul", accion: "ong_fondos.ong_fondo_action" },
-    {
-        clave: "asignaciones",
-        texto: "Asignaciones",
-        icono: "fa-random",
-        color: "verde",
-        accion: "ong_asignaciones.ong_asignacion_action",
-    },
-    { clave: "pagos", texto: "Pagos", icono: "fa-calendar-check-o", color: "naranja", accion: "ong_pagos.ong_pago_action" },
-    {
-        clave: "beneficiarios",
-        texto: "Beneficiarios",
-        icono: "fa-child",
-        color: "amarillo",
-        accion: "ong_beneficiarios.ong_beneficiario_action",
-    },
-    { clave: "celulas", texto: "Células", icono: "fa-users", color: "lila", accion: "project.open_view_project_all" },
-];
-
 export class OngTablero extends Component {
     static template = "ong_tablero.Tablero";
     static props = ["*"];
@@ -43,7 +21,6 @@ export class OngTablero extends Component {
     setup() {
         this.orm = useService("orm");
         this.action = useService("action");
-        this.menu = MENU;
         this.state = useState({ datos: null });
         this.graficos = [];
         this.lienzoMeses = useRef("lienzoMeses");
@@ -57,14 +34,6 @@ export class OngTablero extends Component {
         });
         onMounted(() => this.dibujarGraficos());
         onWillUnmount(() => this.graficos.forEach((grafico) => grafico.destroy()));
-    }
-
-    get iniciales() {
-        return (this.state.datos.usuario.nombre || "?")
-            .split(" ")
-            .map((parte) => parte[0])
-            .slice(0, 2)
-            .join("");
     }
 
     get maxBeneficiarios() {
@@ -81,12 +50,6 @@ export class OngTablero extends Component {
     }
 
     // --- Navegación ---------------------------------------------------------------
-
-    abrir(item) {
-        if (item.accion) {
-            this.action.doAction(item.accion);
-        }
-    }
 
     abrirPago(id) {
         this.action.doAction({

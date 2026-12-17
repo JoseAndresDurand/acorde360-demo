@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-inherit="web.NavBar" t-inherit-mode="extension">
+        <xpath expr="//t[@t-call='web.NavBar.AppsMenu']" position="before">
+            <OngBarraSuperior/>
+        </xpath>
+    </t>
+
+    <t t-name="ong_tablero.BarraSuperior">
+        <div class="o_ong_barra_superior d-none d-lg-flex">
+            <button type="button" class="o_ong_hamburguesa"
+                    t-att-aria-label="lateral.colapsada ? 'Mostrar el menú' : 'Minimizar el menú'"
+                    t-att-data-tooltip="lateral.colapsada ? 'Mostrar el menú' : 'Minimizar el menú'"
+                    t-on-click="() => lateral.alternar()">
+                <i class="fa fa-bars" aria-hidden="true"/>
+            </button>
+            <div class="o_ong_buscador">
+                <i class="fa fa-search" aria-hidden="true"/>
+                <input t-ref="entrada" type="search" placeholder="Buscar fondos, donantes, células…"
+                       aria-label="Buscar" autocomplete="off"
+                       t-on-input="alEscribir" t-on-keydown="alTeclear" t-on-blur="cerrar"
+                       t-on-focus="() => this.state.abierto = !!this.state.texto"/>
+                <div t-if="state.abierto and state.texto.length >= 2" class="o_ong_buscador_resultados">
+                    <div t-if="state.buscando and !state.resultados.length" class="o_ong_buscador_vacio">Buscando…</div>
+                    <div t-elif="!state.resultados.length" class="o_ong_buscador_vacio">
+                        No se encontró nada con «<t t-out="state.texto"/>».
+                    </div>
+                    <t t-foreach="state.resultados" t-as="resultado" t-key="resultado.modelo + resultado.id">
+                        <button type="button" class="o_ong_buscador_item" t-on-mousedown.prevent="() => this.abrir(resultado)">
+                            <i t-attf-class="fa #{resultado.icono}" aria-hidden="true"/>
+                            <span class="o_ong_buscador_nombre" t-out="resultado.nombre"/>
+                            <span class="o_ong_buscador_tipo" t-out="resultado.tipo"/>
+                        </button>
+                    </t>
+                </div>
+            </div>
+        </div>
+    </t>
+</templates>

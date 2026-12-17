@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <!-- Se inserta la barra lateral en el esqueleto de Odoo, antes de la barra superior. -->
+    <t t-inherit="web.WebClient" t-inherit-mode="extension">
+        <xpath expr="//t[@t-if='!state.fullscreen']" position="before">
+            <OngLateral t-if="!state.fullscreen"/>
+        </xpath>
+    </t>
+
+    <t t-name="ong_tablero.Lateral">
+        <aside t-attf-class="o_ong_lateral d-none d-lg-flex #{lateral.colapsada ? 'o_ong_colapsada' : ''}"
+               aria-label="Navegación principal">
+            <div class="o_ong_lateral_marca">
+                <img t-if="!lateral.colapsada" src="/ong_marca/static/img/logo.png" alt="Acorde360"/>
+                <img t-else="" src="/ong_marca/static/img/isotipo.png" alt="Acorde360" class="o_ong_isotipo"/>
+                <p t-if="!lateral.colapsada">Marca el ritmo de tu gestión, sin fronteras.</p>
+            </div>
+            <t t-if="state.nav">
+                <nav class="o_ong_lateral_nav">
+                    <t t-foreach="[['Gestión', state.nav.gestion], ['Herramientas', state.nav.herramientas]]" t-as="grupo" t-key="grupo[0]">
+                        <div t-if="!lateral.colapsada" class="o_ong_lateral_seccion" t-out="grupo[0]"/>
+                        <div t-else="" class="o_ong_lateral_separador"/>
+                        <t t-foreach="grupo[1]" t-as="item" t-key="item.accion">
+                            <button type="button"
+                                    t-attf-class="o_ong_lateral_item #{state.accionActual === item.accion_id ? 'activo' : ''}"
+                                    t-att-data-tooltip="lateral.colapsada ? item.texto : false"
+                                    t-att-aria-label="item.texto"
+                                    t-on-click="() => this.abrir(item)">
+                                <span t-attf-class="o_ong_punto o_ong_bg_#{item.color}">
+                                    <i t-attf-class="fa #{item.icono}" aria-hidden="true"/>
+                                </span>
+                                <span t-if="!lateral.colapsada" t-out="item.texto"/>
+                            </button>
+                        </t>
+                    </t>
+                </nav>
+                <div class="o_ong_lateral_persona">
+                    <img t-attf-src="/web/image/res.users/{{state.nav.usuario.id}}/avatar_128" alt=""
+                         t-att-data-tooltip="lateral.colapsada ? state.nav.usuario.nombre + ' · ' + state.nav.usuario.rol : false"/>
+                    <div t-if="!lateral.colapsada" class="o_ong_lateral_persona_texto">
+                        <strong t-out="state.nav.usuario.nombre"/>
+                        <span class="o_ong_rol" t-out="state.nav.usuario.rol"/>
+                        <div class="o_ong_lateral_persona_enlaces">
+                            <button type="button" t-on-click="abrirPerfil">Mi perfil</button>
+                            <span aria-hidden="true">·</span>
+                            <button type="button" t-on-click="cerrarSesion">Cerrar sesión</button>
+                        </div>
+                    </div>
+                </div>
+            </t>
+        </aside>
+    </t>
+</templates>

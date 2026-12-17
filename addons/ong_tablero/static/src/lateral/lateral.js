@@ -1,0 +1,45 @@
+import { Component, onWillStart, useState } from "@odoo/owl";
+import { browser } from "@web/core/browser/browser";
+import { useBus, useService } from "@web/core/utils/hooks";
+import { WebClient } from "@web/webclient/webclient";
+import { estadoLateral } from "./estado";
+
+/**
+ * Barra lateral persistente: se agrega al WebClient (el "esqueleto" de Odoo), así aparece
+ * en todas las pantallas y no solo en el tablero. Sin tocar el núcleo: extensión de
+ * plantilla (lateral.xml) + registro del componente.
+ */
+export class OngLateral extends Component {
+    static template = "ong_tablero.Lateral";
+    static props = {};
+
+    setup() {
+        this.orm = useService("orm");
+        this.action = useService("action");
+        this.lateral = useState(estadoLateral);
+        this.state = useState({ nav: null, accionActual: null });
+
+        onWillStart(async () => {
+            this.state.nav = await this.orm.call("ong.tablero", "obtener_navegacion", []);
+        });
+        // Cada vez que cambia la pantalla, se resalta el acceso correspondiente.
+        useBus(this.env.bus, "ACTION_MANAGER:UI-UPDATED", () => {
+            this.state.accionActual = this.action.currentController?.action?.id || null;
+        });
+    }
+
+    abrir(item) {
+        this.action.doAction(item.accion, { clearBreadcrumbs: true });
+    }
+
+    async abrirPerfil() {
+        const accion = await this.orm.call("res.users", "action_get");
+        this.action.doAction(accion);
+    }
+
+    cerrarSesion() {
+        browser.location.href = "/web/session/logout";
+    }
+}
+
+WebClient.components = { ...WebClient.components, OngLateral };
