@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Seguridad: todo con t-out (escapa HTML). La justificación es texto libre del usuario:
+         nunca t-raw ni Markup, para que nadie inyecte HTML en el PDF. -->
+    <template id="report_rendicion_fondo_documento">
+        <t t-call="web.external_layout">
+            <t t-set="moneda" t-value="{'widget': 'monetary', 'display_currency': o.currency_id}"/>
+            <t t-set="lineas" t-value="o._rendicion_lineas()"/>
+            <t t-set="totales" t-value="o._rendicion_totales()"/>
+            <!-- Colores de la empresa (Ajustes → Diseño del documento): el informe toma la marca
+                 de quien lo emite, sin colores fijos en el código. -->
+            <t t-set="c1" t-value="res_company.primary_color or '#0073D6'"/>
+            <t t-set="c2" t-value="res_company.secondary_color or '#00C59A'"/>
+            <div class="page ong-rendicion">
+                <style>
+                    /* !important: los estilos de tabla del diseño de Odoo (layout) tienen más prioridad
+                       y quitan el relleno de la primera y la última columna. */
+                    .ong-rendicion { line-height: 1.4; font-size: 0.95em; }
+                    .ong-rendicion h5 { margin: 18px 0 8px; font-weight: bold; }
+                    .ong-rendicion .ong-cifra { border: 1px solid #E3E6EA; border-radius: 10px; padding: 10px 14px 12px; }
+                    .ong-rendicion .ong-cifra .etiqueta { font-size: 0.8em; color: #6C757D; margin-bottom: 2px; }
+                    .ong-rendicion .ong-cifra .valor { font-size: 1.3em; font-weight: bold; }
+                    .ong-rendicion table.ong-tabla { width: 100%; margin-bottom: 6px; border-collapse: collapse; }
+                    .ong-rendicion table.ong-tabla th,
+                    .ong-rendicion table.ong-tabla td {
+                        padding: 7px 10px !important; border-left: 0 !important; border-right: 0 !important;
+                        text-align: left; vertical-align: top;
+                    }
+                    .ong-rendicion table.ong-tabla th { border-bottom: 2px solid #1B1B1F !important; font-weight: bold; }
+                    .ong-rendicion table.ong-tabla td { border-bottom: 1px solid #E3E6EA !important; }
+                    .ong-rendicion table.ong-tabla tfoot td { border-top: 2px solid #1B1B1F !important; border-bottom: 0 !important; font-weight: bold; }
+                    .ong-rendicion table.ong-tabla .text-end { text-align: right !important; }
+                    .ong-rendicion .ong-nowrap { white-space: nowrap; }
+                    .ong-rendicion .ong-pildora { display: inline-block; height: 8px; border-radius: 4px; margin-right: 4px; }
+                    .ong-rendicion .ong-nota { border-radius: 10px; padding: 12px 14px; background: #F5F7F9; }
+                </style>
+
+                <!-- Firma de la marca: píldoras de color sobre el título. -->
+                <div class="mb-2">
+                    <span class="ong-pildora" t-attf-style="width: 36px; background: #{c1};"/>
+                    <span class="ong-pildora" t-attf-style="width: 12px; background: #{c2};"/>
+                    <span class="ong-pildora" t-attf-style="width: 24px; background: #{c1}; opacity: 0.45;"/>
+                </div>
+                <p class="text-uppercase small mb-1" t-attf-style="color: #{c1}; letter-spacing: 0.08em;">
+                    Rendición de cuentas al donante
+                </p>
+                <h2 class="mb-2" t-out="o.name"/>
+                <p class="mb-4">
+                    Donante: <strong t-out="o.donante_id.name"/> ·
+                    Vigencia: <span t-field="o.fecha_inicio"/> al <span t-field="o.fecha_fin"/> ·
+                    Emitido el <span t-field="o.rendicion_fecha"/>
+                </p>
+
+                <!-- Cifras clave: cada tarjeta con su franja de color arriba. -->
+                <div class="row mb-3">
+                    <div class="col-3"><div class="ong-cifra" t-attf-style="border-top: 5px solid #{c1};">
+                        <div class="etiqueta">Monto del fondo</div>
+                        <div class="valor" t-out="o.monto" t-options="moneda"/>
+                    </div></div>
+                    <div class="col-3"><div class="ong-cifra" t-attf-style="border-top: 5px solid #{c1};">
+                        <div class="etiqueta">Pagado a células</div>
+                        <div class="valor" t-out="totales['pagado']" t-options="moneda"/>
+                    </div></div>
+                    <div class="col-3"><div class="ong-cifra" t-attf-style="border-top: 5px solid #{c2};">
+                        <div class="etiqueta">Justificado</div>
+                        <div class="valor" t-attf-style="color: #{c2};" t-out="totales['justificado']" t-options="moneda"/>
+                    </div></div>
+                    <div class="col-3"><div class="ong-cifra" t-attf-style="border-top: 5px solid #{c2};">
+                        <div class="etiqueta">Beneficiarios</div>
+                        <div class="valor" t-out="totales['beneficiarios']"/>
+                    </div></div>
+                </div>
+
+                <h5>Distribución por célula</h5>
+                <table class="ong-tabla">
+                    <thead>
+                        <tr>
+                            <th>Célula</th>
+                            <th class="text-end">Beneficiarios</th>
+                            <th class="text-end">Asignado</th>
+                            <th class="text-end">Pagado</th>
+                            <th class="text-end">Justificado</th>
+                            <th class="text-end">Por justificar</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="lineas" t-as="linea">
+                            <td>
+                                <span t-out="linea['celula']"/>
+                                <div class="small text-muted" t-out="linea['concepto']"/>
+                            </td>
+                            <td class="text-end" t-out="linea['beneficiarios']"/>
+                            <td class="text-end" t-out="linea['asignado']" t-options="moneda"/>
+                            <td class="text-end" t-out="linea['pagado']" t-options="moneda"/>
+                            <td class="text-end" t-out="linea['justificado']" t-options="moneda"/>
+                            <td t-attf-class="text-end #{'text-danger fw-bold' if linea['por_justificar'] else ''}"
+                                t-out="linea['por_justificar']" t-options="moneda"/>
+                        </tr>
+                    </tbody>
+                    <tfoot>
+                        <tr class="fw-bold">
+                            <td>Total</td>
+                            <td class="text-end" t-out="totales['beneficiarios']"/>
+                            <td class="text-end" t-out="totales['asignado']" t-options="moneda"/>
+                            <td class="text-end" t-out="totales['pagado']" t-options="moneda"/>
+                            <td class="text-end" t-out="totales['justificado']" t-options="moneda"/>
+                            <td class="text-end" t-out="totales['por_justificar']" t-options="moneda"/>
+                        </tr>
+                    </tfoot>
+                </table>
+                <p class="small">
+                    Saldo del fondo aún no asignado a células:
+                    <strong t-out="totales['saldo']" t-options="moneda"/>
+                </p>
+
+                <h5>Pagos realizados y su justificación</h5>
+                <table class="ong-tabla">
+                    <thead>
+                        <tr>
+                            <th class="ong-nowrap">Fecha de pago</th>
+                            <th>Célula</th>
+                            <th class="text-end">Monto</th>
+                            <th>Estado</th>
+                            <th>Justificación</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="o._rendicion_pagos()" t-as="pago">
+                            <td class="ong-nowrap"><span t-field="pago.fecha_pago"/></td>
+                            <td t-out="pago.proyecto_id.name"/>
+                            <td class="text-end ong-nowrap" t-out="pago.monto" t-options="moneda"/>
+                            <td>
+                                <span t-if="pago.estado == 'justificado'" class="text-success fw-bold">Justificado</span>
+                                <span t-else="" class="text-danger">
+                                    Pendiente (hasta <span t-field="pago.fecha_limite_justificacion"/>)
+                                </span>
+                            </td>
+                            <td class="small" t-out="pago.justificacion or '—'"/>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div t-if="o.restricciones" class="ong-nota mt-4">
+                    <h5 class="mt-0">Restricciones de uso acordadas</h5>
+                    <p class="small mb-0" t-out="o.restricciones"/>
+                </div>
+
+                <p class="small text-muted mt-4">
+                    Los beneficiarios son menores de edad y se informan solo en cifras agregadas: el registro
+                    es anónimo y no contiene nombres, documentos ni fotografías. Las evidencias de cada pago
+                    están disponibles para auditoría en el sistema.
+                </p>
+            </div>
+        </t>
+    </template>
+
+    <template id="report_rendicion_fondo">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="ong_rendicion.report_rendicion_fondo_documento"/>
+            </t>
+        </t>
+    </template>
+</odoo>

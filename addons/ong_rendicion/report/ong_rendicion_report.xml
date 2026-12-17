@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- binding_model_id: el informe aparece en el menú Imprimir del fondo. -->
+    <record id="action_report_rendicion_fondo" model="ir.actions.report">
+        <field name="name">Rendición al donante</field>
+        <field name="model">ong.fondo</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">ong_rendicion.report_rendicion_fondo</field>
+        <field name="report_file">ong_rendicion.report_rendicion_fondo</field>
+        <!-- Nombre genérico con la fecha de emisión en hora del usuario: rendición-donante-2026-12-16.pdf -->
+        <field name="print_report_name">'rendición-donante-%s' % object.rendicion_fecha</field>
+        <field name="binding_model_id" ref="ong_fondos.model_ong_fondo"/>
+        <field name="binding_type">report</field>
+    </record>
+</odoo>

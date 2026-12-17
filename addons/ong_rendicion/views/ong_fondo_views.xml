@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="ong_fondo_view_form_rendicion" model="ir.ui.view">
+        <field name="name">ong.fondo.form.rendicion</field>
+        <field name="model">ong.fondo</field>
+        <field name="inherit_id" ref="ong_fondos.ong_fondo_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="%(ong_rendicion.action_report_rendicion_fondo)d" type="action"
+                        string="Rendición al donante" icon="fa-file-pdf-o"
+                        invisible="estado == 'borrador'"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

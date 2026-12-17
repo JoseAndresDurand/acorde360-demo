@@ -1,0 +1,56 @@
+from odoo import fields, models
+
+
+class OngFondo(models.Model):
+    _inherit = "ong.fondo"
+
+    # Fecha de emisión en la zona horaria del usuario (Perú: UTC-5). Ni time.strftime ni
+    # fields.Date.today sirven: usan la hora del servidor (UTC), y después de las 19:00 en
+    # Lima el informe saldría con la fecha de mañana.
+    rendicion_fecha = fields.Date(string="Fecha de emisión", compute="_compute_rendicion_fecha")
+
+    def _compute_rendicion_fecha(self):
+        hoy = fields.Date.context_today(self, fields.Datetime.now())
+        for fondo in self:
+            fondo.rendicion_fecha = hoy
+
+    def _rendicion_lineas(self):
+        """Una línea por asignación con lo que el donante quiere saber de cada célula.
+
+        La lógica vive en Python y no en la plantilla: así se prueba con TransactionCase
+        y la plantilla QWeb solo presenta.
+        """
+        self.ensure_one()
+        lineas = []
+        for asignacion in self.asignacion_ids.sorted(lambda a: a.proyecto_id.name or ""):
+            pagos = asignacion.pago_ids
+            pagado = sum(pagos.filtered(lambda p: p.estado in ("pagado", "justificado")).mapped("monto"))
+            justificado = sum(pagos.filtered(lambda p: p.estado == "justificado").mapped("monto"))
+            lineas.append(
+                {
+                    "celula": asignacion.proyecto_id.name,
+                    "concepto": asignacion.concepto or "",
+                    "asignado": asignacion.monto,
+                    "pagado": pagado,
+                    "justificado": justificado,
+                    "por_justificar": pagado - justificado,
+                    "beneficiarios": asignacion.proyecto_id.ong_beneficiario_count,
+                }
+            )
+        return lineas
+
+    def _rendicion_totales(self):
+        self.ensure_one()
+        lineas = self._rendicion_lineas()
+        totales = {
+            clave: sum(linea[clave] for linea in lineas)
+            for clave in ("asignado", "pagado", "justificado", "por_justificar", "beneficiarios")
+        }
+        totales["saldo"] = self.saldo
+        return totales
+
+    def _rendicion_pagos(self):
+        self.ensure_one()
+        return self.asignacion_ids.pago_ids.filtered(lambda p: p.estado in ("pagado", "justificado")).sorted(
+            lambda p: (p.fecha_pago, p.id)
+        )
