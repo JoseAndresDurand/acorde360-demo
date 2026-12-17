@@ -138,9 +138,10 @@ $ong-colores: (
 .o_ong_lateral_persona_enlaces {
     margin-top: 6px;
     color: $ong-suave;
-    font-size: 13px;
+    font-size: 12.5px;
+    white-space: nowrap;
     button { padding: 0; border: 0; background: none; color: #0058A6; &:hover { text-decoration: underline; } }
-    span { margin: 0 6px; }
+    span { margin: 0 4px; }
 }
 
 // --- Barra superior: ☰ + buscador ------------------------------------------------
