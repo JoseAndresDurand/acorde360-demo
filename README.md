@@ -23,11 +23,13 @@ datos **ficticio** para recorrerlo de inmediato.
 | Fondos de donantes (multimoneda, vigencia, estados, historial de cambios) | `ong_fondos` | ✅ Disponible |
 | Escenario de demostración con datos ficticios | `ong_demo_datos` | ✅ Disponible |
 | Asignación de fondos a proyectos ("células") y saldo por fondo | `ong_asignaciones` | ✅ Disponible |
-| Beneficiarios (datos mínimos) | — | 🔜 Planificado |
+| Beneficiarios anónimos por célula (código, rango de edad; sin nombres ni fotos) | `ong_beneficiarios` | ✅ Disponible |
 | Verificaciones y monitoreo con evidencias | — | 🔜 Planificado |
 | Cronograma de pagos: programado → aprobado → pagado → justificado, con alertas | `ong_pagos` | ✅ Disponible |
 | Trazabilidad contable de cada gasto hasta su fondo (analítica multiplan) | — | 🔜 Planificado |
-| Rendición al donante en PDF | — | 🔜 Planificado |
+| Rendición al donante en PDF | `ong_rendicion` | ✅ Disponible |
+| Tablero de inicio: cifras, gráficos, próximos pagos y justificaciones pendientes | `ong_tablero` | ✅ Disponible |
+| Identidad visual de la organización ficticia *Acorde360* (colores, logotipo, informes) | `ong_marca` | ✅ Disponible |
 
 El diseño de datos y las decisiones pendientes están en [`docs/modelo-datos.md`](docs/modelo-datos.md).
 
@@ -117,12 +119,15 @@ Espera a que `db` aparezca como `healthy` y `odoo` como `Up`.
 docker compose run --rm odoo odoo -d demo -i ong_demo_datos --stop-after-init
 ```
 
-`ong_demo_datos` depende de `ong_fondos`, `ong_asignaciones` (que a su vez instala Proyecto) y `ong_pagos`,
+`ong_demo_datos` depende de todos los módulos `ong_*` (y estos instalan Proyecto y Conversaciones),
 así que este comando instala todo y carga el escenario ficticio.
 
 ### 6. Entrar
 
 Abre <http://127.0.0.1:8069/web/login?db=demo> e ingresa con el email y la contraseña del paso 4.
+
+Entras como *Lucía Paredes* (usuaria ficticia de la organización *Acorde360*, en hora de Perú) y llegas al
+**Tablero**.
 
 ### Apagar y volver a levantar
 
@@ -139,9 +144,11 @@ Desde el menú de aplicaciones (la cuadrícula arriba a la izquierda), entra a *
 
 | Menú | Qué hay |
 |---|---|
+| **ONG → Tablero** | La pantalla de inicio: cifras de los fondos vigentes, pagos por mes, distribución del fondo, próximos pagos, beneficiarios por célula y justificaciones pendientes |
 | **ONG → Fondos → Fondos** | La lista de fondos con donante, monto, moneda, vigencia, estado y saldo |
 | **ONG → Fondos → Asignaciones** | Todas las asignaciones de fondos a células, agrupadas por fondo |
 | **ONG → Pagos → Cronograma de pagos** | Los pagos a las células, agrupados por célula, con su estado y plazo de justificación |
+| **ONG → Beneficiarios** | Los beneficiarios anónimos, agrupados por célula, con vista de gráfico |
 | **Proyecto** | Las células: cada proyecto es una célula que recibe fondos |
 
 **En la lista:**
@@ -179,6 +186,8 @@ Del fondo vigente quedan 15 000 USD de saldo por asignar.
 
 Cada asignación tiene su cronograma de pagos: hay al menos un pago en cada estado, y uno de *Célula Río
 Claro* tiene la justificación vencida.
+
+Hay 36 beneficiarios anónimos: 14 en *Célula Río Claro*, 12 en *Valle Alto* y 10 en *Las Lomas*.
 
 ## Recorridos de usuario
 
@@ -304,6 +313,30 @@ Sin texto de justificación, el pago no puede marcarse como justificado.
 1. **ONG → Pagos → Cronograma de pagos**, filtro **Justificación vencida**.
 2. El pago de octubre de *Célula Río Claro* aparece en rojo. Su actividad también está en rojo en el reloj.
 
+### 13. Registrar a un beneficiario sin exponer sus datos
+
+*Como coordinadora de una célula, quiero registrar a cada niña o niño que atendemos para informar cuántos
+son, sin guardar datos que los identifiquen.*
+
+1. **ONG → Beneficiarios → Nuevo.**
+2. Elige la célula, el rango de edad y la fecha de ingreso. El código (`BEN-0037`) se asigna solo.
+3. No hay campos de nombre, documento, fecha de nacimiento, foto ni notas: lo que no se guarda no se filtra.
+4. Cuando el beneficiario egresa, desactívalo: deja de contarse pero no se borra.
+
+**Quién ve qué:** el grupo *Coordinador de célula* ve solo los beneficiarios de las células que dirige;
+*Gestión central* ve todos. Un usuario sin estos grupos no ve ninguno, pero el número de beneficiarios
+sí aparece en el botón **Beneficiarios** de cada célula (es una cifra agregada).
+
+### 14. Rendir cuentas al donante
+
+*Como responsable de cooperación, quiero enviar al donante un informe de qué se hizo con su dinero sin
+armarlo a mano en una hoja de cálculo.*
+
+1. **ONG → Fondos**, abre *Educación Rural 2026-2027*.
+2. Pulsa **Rendición al donante** (también está en el menú **Imprimir**).
+3. El PDF muestra el monto, lo pagado, lo justificado y los beneficiarios; la distribución por célula con
+   lo pendiente de justificar en rojo; cada pago con su justificación; y las restricciones de uso.
+
 ## Desarrollo
 
 ### Aplicar cambios
@@ -367,12 +400,20 @@ docker compose logs -f odoo
 
 ```
 addons/
-  ong_fondos/        modelo de fondos, vistas, menús, permisos y pruebas
-  ong_demo_datos/    escenario ficticio de demostración
+  ong_fondos/         fondos de donantes: modelo, vistas, menús, permisos y pruebas
+  ong_asignaciones/   asignación de fondos a células y saldo
+  ong_pagos/          cronograma de pagos y alertas de justificación
+  ong_beneficiarios/  beneficiarios anónimos con reglas de acceso por célula
+  ong_rendicion/      informe PDF de rendición al donante
+  ong_tablero/        tablero de inicio (acción de cliente OWL + Chart.js)
+  ong_marca/          identidad visual: colores, logotipo, ícono y formato de informes
+  ong_demo_datos/     escenario ficticio de demostración
 config/              odoo.conf.example (odoo.conf real: fuera de git)
 secrets/             contraseña de PostgreSQL (fuera de git)
 docs/
   modelo-datos.md    diseño de datos y preguntas abiertas
+scripts/
+  generar_logo.py    genera el logotipo y el isotipo de la marca ficticia
 docker-compose.yml   servicios odoo y db
 ```
 

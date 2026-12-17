@@ -1,0 +1,212 @@
+// Tablero de inicio. Pensado para personas de 30 a 60 años: letra de 15 px o más,
+// contraste alto, textos además de íconos y zonas de clic amplias.
+$ong-tinta: #1B1F27;
+$ong-suave: #5B6472;
+$ong-linea: #E6E9EE;
+$ong-fondo: #F4F6F9;
+$ong-colores: (
+    azul: #0073D6,
+    verde: #00C59A,
+    naranja: #FF521A,
+    amarillo: #FFC000,
+    lila: #BE7DE6,
+);
+
+.o_ong_tablero {
+    display: flex;
+    height: 100%;
+    overflow: hidden;
+    background: $ong-fondo;
+    color: $ong-tinta;
+    font-size: 15px;
+
+    @each $nombre, $color in $ong-colores {
+        .o_ong_bg_#{$nombre} { background: rgba($color, 0.14); color: darken($color, 12%); }
+        .o_ong_borde_#{$nombre} { border-top: 5px solid $color; }
+    }
+    // El amarillo sobre fondo claro necesita un tono más oscuro para leerse bien.
+    .o_ong_bg_amarillo { color: #9A6B00; }
+
+    .o_ong_punto {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 auto;
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        font-size: 15px;
+    }
+
+    // --- Barra lateral ---------------------------------------------------------
+    .o_ong_lateral {
+        display: flex;
+        flex-direction: column;
+        flex: 0 0 248px;
+        padding: 22px 16px 16px;
+        background: #FFFFFF;
+        border-right: 1px solid $ong-linea;
+        overflow-y: auto;
+    }
+    .o_ong_marca {
+        padding: 0 8px 18px;
+        img { width: 170px; }
+        p { margin: 8px 0 0; color: $ong-suave; font-size: 13px; line-height: 1.35; }
+    }
+    nav { display: flex; flex-direction: column; gap: 4px; flex: 1 1 auto; }
+    .o_ong_menu_item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        padding: 9px 10px;
+        border: 0;
+        border-radius: 999px;
+        background: transparent;
+        color: $ong-tinta;
+        font-size: 15px;
+        text-align: left;
+
+        &:hover { background: $ong-fondo; }
+        &.activo { background: rgba(#0073D6, 0.1); color: #0058A6; font-weight: 600; }
+    }
+    .o_ong_persona {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-top: 16px;
+        padding: 12px;
+        border-radius: 14px;
+        background: $ong-fondo;
+
+        img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; }
+        strong { display: block; font-size: 15px; }
+        .o_ong_rol {
+            display: inline-block;
+            margin-top: 2px;
+            padding: 1px 10px;
+            border-radius: 999px;
+            background: rgba(#00C59A, 0.16);
+            color: #00785E;
+            font-size: 13px;
+            font-weight: 600;
+        }
+    }
+
+    // --- Área principal --------------------------------------------------------
+    .o_ong_principal {
+        flex: 1 1 auto;
+        padding: 26px 30px 36px;
+        overflow-x: hidden;
+        overflow-y: auto;
+    }
+    .o_ong_encabezado {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 22px;
+
+        h1 { margin: 0 0 4px; font-size: 28px; font-weight: 700; }
+        p { margin: 0; color: $ong-suave; font-size: 16px; }
+    }
+    .o_ong_pildora { border-radius: 999px; padding-left: 22px; padding-right: 22px; }
+
+    .o_ong_tarjeta {
+        min-width: 0;
+        padding: 20px 22px;
+        border-radius: 16px;
+        background: #FFFFFF;
+        box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06);
+
+        h2 { margin: 0 0 4px; font-size: 17px; font-weight: 700; }
+    }
+    .o_ong_ayuda { margin: 0 0 12px; color: $ong-suave; font-size: 14px; }
+
+    .o_ong_cifras {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 18px;
+        margin-bottom: 18px;
+    }
+    .o_ong_cifra_cabecera { display: flex; align-items: center; gap: 10px; color: $ong-suave; font-weight: 600; }
+    .o_ong_cifra_valor { margin: 12px 0 4px; font-size: 27px; font-weight: 700; letter-spacing: -0.01em; }
+    .o_ong_cifra_detalle { color: $ong-suave; font-size: 14px; }
+    .o_ong_alerta { color: #C2380A; font-weight: 600; cursor: pointer; &:hover { text-decoration: underline; } }
+
+    .o_ong_fila {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) minmax(0, 1.25fr);
+        gap: 18px;
+        margin-bottom: 18px;
+
+    }
+    .o_ong_fila_1 { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1.35fr); }
+    .o_ong_grafico { position: relative; height: 250px; }
+
+    .o_ong_dona { position: relative; height: 190px; margin-top: 10px; }
+    .o_ong_dona_centro {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        pointer-events: none;
+
+        strong { font-size: 18px; }
+        span { color: $ong-suave; font-size: 13px; }
+    }
+    .o_ong_leyenda {
+        margin: 14px 0 0;
+        padding: 0;
+        list-style: none;
+        li { display: flex; align-items: center; gap: 8px; padding: 3px 0; font-size: 14px; }
+    }
+    .o_ong_muestra { width: 12px; height: 12px; border-radius: 50%; flex: 0 0 auto; }
+
+    .o_ong_tabla {
+        width: 100%;
+        th { padding: 8px 6px; border-bottom: 1px solid $ong-linea; color: $ong-suave; font-size: 13px; font-weight: 600; }
+        td { padding: 10px 6px; border-bottom: 1px solid $ong-linea; font-size: 14px; }
+        tbody tr { cursor: pointer; &:hover td { background: $ong-fondo; } }
+    }
+    .o_ong_estado {
+        display: inline-block;
+        padding: 2px 10px;
+        border-radius: 999px;
+        font-size: 13px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+    .o_ong_estado_programado { background: rgba(#BE7DE6, 0.18); color: #7A3FA6; }
+    .o_ong_estado_aprobado { background: rgba(#0073D6, 0.12); color: #0058A6; }
+
+    .o_ong_barra { margin-bottom: 14px; }
+    .o_ong_barra_texto { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 14px; }
+    .o_ong_barra_fondo { height: 12px; border-radius: 999px; background: $ong-fondo; overflow: hidden; }
+    .o_ong_barra_valor { height: 100%; border-radius: 999px; }
+
+    .o_ong_pendientes {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+
+        li {
+            display: flex;
+            gap: 12px;
+            padding: 10px 8px;
+            border-radius: 12px;
+            cursor: pointer;
+            &:hover { background: $ong-fondo; }
+            &.vencido strong { color: #C2380A; }
+        }
+    }
+
+    // Pantallas medianas (portátil pequeño o proyector): todo en una columna.
+    @media (max-width: 1280px) {
+        .o_ong_cifras { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .o_ong_fila,
+        .o_ong_fila_1 { grid-template-columns: minmax(0, 1fr); }
+    }
+}

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Acción de cliente: Odoo no abre una vista de un modelo, sino un componente OWL
+         registrado con este "tag" (static/src/tablero/tablero.js). -->
+    <record id="ong_tablero_action" model="ir.actions.client">
+        <field name="name">Tablero</field>
+        <field name="tag">ong_tablero</field>
+    </record>
+
+    <!-- Primero en el menú ONG: al abrir la app se llega al tablero. -->
+    <menuitem id="ong_tablero_menu" name="Tablero" parent="ong_fondos.ong_menu_root"
+              action="ong_tablero_action" sequence="1"/>
+</odoo>

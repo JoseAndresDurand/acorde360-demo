@@ -38,4 +38,11 @@ class TestEscenario(TransactionCase):
         self.assertFalse(self.env.ref("base.user_admin").tour_enabled)
 
     def test_nombre_de_la_organizacion(self):
-        self.assertEqual(self.env.ref("base.main_company").name, "ONG Demo · Red de Células")
+        self.assertEqual(self.env.ref("base.main_company").name, "Acorde360")
+
+    def test_beneficiarios_por_celula(self):
+        conteo = {
+            self.env.ref(f"ong_demo_datos.celula_{c}").ong_beneficiario_count
+            for c in ("rio_claro", "valle_alto", "las_lomas")
+        }
+        self.assertEqual(conteo, {14, 12, 10})
