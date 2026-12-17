@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_ong_beneficiario_coordinador,ong.beneficiario coordinador,model_ong_beneficiario,group_ong_coordinador_celula,1,1,1,0
+access_ong_beneficiario_central,ong.beneficiario gestión central,model_ong_beneficiario,group_ong_gestion_central,1,1,1,1

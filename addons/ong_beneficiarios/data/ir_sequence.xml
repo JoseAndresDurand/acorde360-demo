@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Código anónimo: identifica sin revelar identidad (BEN-0001, BEN-0002...). -->
+    <record id="seq_ong_beneficiario" model="ir.sequence">
+        <field name="name">Código de beneficiario</field>
+        <field name="code">ong.beneficiario</field>
+        <field name="prefix">BEN-</field>
+        <field name="padding">4</field>
+    </record>
+</odoo>

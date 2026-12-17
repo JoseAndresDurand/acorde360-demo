@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="ong_menu_beneficiarios" name="Beneficiarios" parent="ong_fondos.ong_menu_root"
+              sequence="30" groups="group_ong_coordinador_celula">
+        <menuitem id="ong_beneficiario_menu" action="ong_beneficiario_action" sequence="10"/>
+    </menuitem>
+</odoo>

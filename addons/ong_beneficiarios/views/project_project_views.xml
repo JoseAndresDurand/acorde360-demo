@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="project_project_view_form_ong_beneficiarios" model="ir.ui.view">
+        <field name="name">project.project.form.ong.beneficiarios</field>
+        <field name="model">project.project</field>
+        <field name="inherit_id" ref="project.edit_project"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_ver_ong_beneficiarios" type="object" class="oe_stat_button"
+                        icon="fa-child" groups="ong_beneficiarios.group_ong_coordinador_celula">
+                    <field name="ong_beneficiario_count" widget="statinfo" string="Beneficiarios"/>
+                </button>
+            </xpath>
+        </field>
+    </record>
+</odoo>
