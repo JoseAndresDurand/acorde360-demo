@@ -4,13 +4,14 @@
         <field name="name">ong.partida.list</field>
         <field name="model">ong.partida</field>
         <field name="arch" type="xml">
+            <!-- Sin totales al pie: la lista mezcla fondos en distintas monedas. Los subtotales por fondo sí valen. -->
             <list expand="1" decoration-danger="saldo &lt; 0">
                 <field name="sequence" widget="handle"/>
                 <field name="fondo_id"/>
                 <field name="name"/>
-                <field name="monto" sum="Presupuesto"/>
-                <field name="monto_ejecutado" sum="Ejecutado"/>
-                <field name="saldo" sum="Saldo"/>
+                <field name="monto"/>
+                <field name="monto_ejecutado"/>
+                <field name="saldo"/>
                 <field name="porcentaje_ejecucion" widget="progressbar"/>
                 <field name="currency_id" column_invisible="True"/>
             </list>

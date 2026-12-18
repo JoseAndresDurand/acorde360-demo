@@ -9,7 +9,7 @@
                 <field name="fecha_programada"/>
                 <field name="proyecto_id"/>
                 <field name="fondo_id" optional="show"/>
-                <field name="monto" sum="Total"/>
+                <field name="monto"/>
                 <field name="currency_id" column_invisible="True"/>
                 <field name="fecha_pago" optional="show"/>
                 <field name="fecha_limite_justificacion" optional="show"/>

@@ -24,7 +24,10 @@ class OngPartida(models.Model):
         string="Ejecutado", currency_field="currency_id", compute="_compute_ejecucion", store=True
     )
     saldo = fields.Monetary(string="Saldo", currency_field="currency_id", compute="_compute_ejecucion", store=True)
-    porcentaje_ejecucion = fields.Float(string="% ejecutado", compute="_compute_ejecucion", store=True)
+    # aggregator=False: sumar porcentajes al agrupar no tiene sentido.
+    porcentaje_ejecucion = fields.Float(
+        string="% ejecutado", compute="_compute_ejecucion", store=True, aggregator=False
+    )
 
     @api.depends("monto", "actividad_ids.ong_monto_ejecutado")
     def _compute_ejecucion(self):
