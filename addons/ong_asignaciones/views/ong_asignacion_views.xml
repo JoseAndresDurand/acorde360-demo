@@ -54,7 +54,7 @@
     </record>
 
     <record id="ong_asignacion_action" model="ir.actions.act_window">
-        <field name="name">Asignaciones</field>
+        <field name="name">Distribución por célula</field>
         <field name="res_model">ong.asignacion</field>
         <field name="view_mode">list,form</field>
         <field name="context">{'search_default_por_fondo': 1}</field>

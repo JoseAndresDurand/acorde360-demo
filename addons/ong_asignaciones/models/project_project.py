@@ -6,6 +6,8 @@ class ProjectProject(models.Model):
 
     # Prefijo ong_ en campos agregados a un modelo del núcleo: evita choques con otros módulos.
     ong_asignacion_ids = fields.One2many("ong.asignacion", "proyecto_id", string="Fondos asignados")
+    ong_region = fields.Char(string="Región", help="Región o departamento donde trabaja la célula.")
+    ong_pais_id = fields.Many2one("res.country", string="País")
     ong_asignacion_count = fields.Integer(
         string="N.º de asignaciones", compute="_compute_ong_asignacion_count"
     )
