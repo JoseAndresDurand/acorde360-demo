@@ -1,359 +1,53 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Escenario ficticio de la demo. Todos los nombres son inventados. -->
 <odoo>
-    <!-- Monedas: USD y EUR vienen desactivadas en una base nueva de Perú. -->
-    <record id="base.USD" model="res.currency">
-        <field name="active" eval="True"/>
-    </record>
-    <record id="base.EUR" model="res.currency">
-        <field name="active" eval="True"/>
-    </record>
-
     <!-- Ajustes de registros que pertenecen a "base" y están marcados noupdate: un <record>
          solo los modifica al instalar (-i), no al actualizar (-u). <function> se ejecuta
          en ambos casos (fuera de un bloque noupdate), así la base queda igual siempre. -->
     <!-- Nombre ficticio de la organización: reemplaza "My Company" en la barra superior. -->
     <function model="res.company" name="write"
               eval="[[ref('base.main_company')], {'name': 'Acorde360'}]"/>
-    <!-- Usuaria ficticia que presenta la demo, en hora de Perú (UTC-5): las fechas de
-         "hoy" (emisión del informe, plazos vencidos) se calculan en su zona horaria. -->
+    <!-- El administrador técnico no es una persona de la demo: queda fuera del selector «Ver como». -->
     <function model="res.users" name="write"
-              eval="[[ref('base.user_admin')], {'name': 'Lucía Paredes', 'tz': 'America/Lima'}]"/>
-    <!-- Sin tour de bienvenida: Odoo lo activa para el administrador en bases sin datos de
-         demostración, y sus burbujas de "haz clic aquí" interrumpirían la presentación. -->
-    <function model="res.users" name="write"
-              eval="[[ref('base.user_admin')], {'tour_enabled': False}]"/>
-    <!-- Al entrar, la usuaria llega directo al tablero y no a Conversaciones. -->
-    <function model="res.users" name="write"
-              eval="[[ref('base.user_admin')], {'action_id': ref('ong_tablero.ong_tablero_action')}]"/>
+              eval="[[ref('base.user_admin')], {'name': 'Administración técnica', 'tz': 'America/Lima', 'tour_enabled': False, 'action_id': ref('ong_tablero.ong_tablero_action')}]"/>
+    <!-- Modo demo: activa el selector «Ver como» de la barra superior. -->
+    <function model="ir.config_parameter" name="set_param" eval="['ong_tablero.selector_roles', 'True']"/>
 
     <!-- noupdate: si en la demo editas estos registros, actualizar el módulo no los pisa. -->
     <data noupdate="1">
-        <!-- Donantes -->
-        <record id="donante_aurora" model="res.partner">
-            <field name="name">Fundación Aurora del Sur</field>
-            <field name="is_company" eval="True"/>
-            <field name="country_id" ref="base.es"/>
+        <!-- Las tres personas (ficticias) del selector «Ver como». Sin contraseña en el repo: se entra
+             como administrador y se cambia de rol con el selector, o se les pone contraseña a mano. -->
+        <record id="usuario_lucia" model="res.users">
+            <field name="name">Lucía Paredes</field>
+            <field name="login">lucia</field>
+            <field name="tz">America/Lima</field>
+            <field name="group_ids" eval="[Command.set([ref('base.group_user'), ref('ong_fondos.group_ong_gestion_central'), ref('project.group_project_manager')])]"/>
         </record>
-        <record id="donante_boreal" model="res.partner">
-            <field name="name">Agencia Boreal de Cooperación</field>
-            <field name="is_company" eval="True"/>
-            <field name="country_id" ref="base.no"/>
+        <record id="usuario_francisco" model="res.users">
+            <field name="name">Francisco Huamán</field>
+            <field name="login">francisco</field>
+            <field name="tz">America/Lima</field>
+            <field name="group_ids" eval="[Command.set([ref('base.group_user'), ref('ong_fondos.group_ong_coordinador_celula'), ref('project.group_project_user')])]"/>
         </record>
-
-        <!-- Fondos: uno por estado, para mostrar el ciclo completo. -->
-        <record id="fondo_educacion_rural" model="ong.fondo">
-            <field name="name">Educación Rural 2026-2027</field>
-            <field name="donante_id" ref="donante_boreal"/>
-            <field name="currency_id" ref="base.USD"/>
-            <field name="monto">100000</field>
-            <field name="fecha_inicio">2026-03-01</field>
-            <field name="fecha_fin">2027-02-28</field>
-            <field name="estado">vigente</field>
-            <field name="restricciones">Solo para pago de docentes, materiales educativos y refrigerios. Rendición trimestral con evidencias.</field>
-        </record>
-        <record id="fondo_agua_segura" model="ong.fondo">
-            <field name="name">Agua Segura en Escuelas</field>
-            <field name="donante_id" ref="donante_aurora"/>
-            <field name="currency_id" ref="base.EUR"/>
-            <field name="monto">45000</field>
-            <field name="fecha_inicio">2027-01-01</field>
-            <field name="fecha_fin">2027-12-31</field>
-            <field name="estado">borrador</field>
-            <field name="restricciones">Infraestructura de agua y capacitación en higiene. No cubre sueldos.</field>
-        </record>
-        <record id="fondo_lectura_2025" model="ong.fondo">
-            <field name="name">Lectura Comunitaria 2025</field>
-            <field name="donante_id" ref="donante_aurora"/>
-            <field name="currency_id" ref="base.EUR"/>
-            <field name="monto">20000</field>
-            <field name="fecha_inicio">2025-01-01</field>
-            <field name="fecha_fin">2025-12-31</field>
-            <field name="estado">cerrado</field>
-        </record>
-
-        <!-- Células: proyectos nativos de Odoo. Responsable: el administrador (si no, quedaría OdooBot). -->
-        <record id="celula_rio_claro" model="project.project">
-            <field name="name">Célula Río Claro</field>
-            <field name="user_id" ref="base.user_admin"/>
-        </record>
-        <record id="celula_valle_alto" model="project.project">
-            <field name="name">Célula Valle Alto</field>
-            <field name="user_id" ref="base.user_admin"/>
-        </record>
-        <record id="celula_las_lomas" model="project.project">
-            <field name="name">Célula Las Lomas</field>
-            <field name="user_id" ref="base.user_admin"/>
-        </record>
-
-        <!-- Asignaciones del fondo vigente: 85 000 de 100 000 USD, saldo 15 000. -->
-        <record id="asignacion_rio_claro" model="ong.asignacion">
-            <field name="fondo_id" ref="fondo_educacion_rural"/>
-            <field name="proyecto_id" ref="celula_rio_claro"/>
-            <field name="monto">35000</field>
-            <field name="fecha">2026-03-15</field>
-            <field name="concepto">Docentes y materiales, año escolar 2026</field>
-        </record>
-        <record id="asignacion_valle_alto" model="ong.asignacion">
-            <field name="fondo_id" ref="fondo_educacion_rural"/>
-            <field name="proyecto_id" ref="celula_valle_alto"/>
-            <field name="monto">30000</field>
-            <field name="fecha">2026-03-15</field>
-            <field name="concepto">Docentes y refrigerios, año escolar 2026</field>
-        </record>
-        <record id="asignacion_las_lomas" model="ong.asignacion">
-            <field name="fondo_id" ref="fondo_educacion_rural"/>
-            <field name="proyecto_id" ref="celula_las_lomas"/>
-            <field name="monto">20000</field>
-            <field name="fecha">2026-04-01</field>
-            <field name="concepto">Materiales educativos</field>
-        </record>
-
-        <!-- Cronograma de pagos: un pago en cada estado, y uno con la justificación vencida. -->
-        <record id="pago_rio_claro_1" model="ong.pago">
-            <field name="asignacion_id" ref="asignacion_rio_claro"/>
-            <field name="monto">15000</field>
-            <field name="fecha_programada">2026-04-01</field>
-            <field name="fecha_pago">2026-04-02</field>
-            <field name="estado">justificado</field>
-            <field name="justificacion">Honorarios de 3 docentes (abril-junio) y compra de cuadernos y libros de texto.</field>
-        </record>
-        <record id="pago_rio_claro_2" model="ong.pago">
-            <field name="asignacion_id" ref="asignacion_rio_claro"/>
-            <field name="monto">10000</field>
-            <field name="fecha_programada">2026-10-01</field>
-            <field name="fecha_pago">2026-10-02</field>
-            <field name="estado">pagado</field>
-        </record>
-        <record id="pago_rio_claro_3" model="ong.pago">
-            <field name="asignacion_id" ref="asignacion_rio_claro"/>
-            <field name="monto">10000</field>
-            <field name="fecha_programada">2027-01-15</field>
-        </record>
-        <record id="pago_valle_alto_1" model="ong.pago">
-            <field name="asignacion_id" ref="asignacion_valle_alto"/>
-            <field name="monto">15000</field>
-            <field name="fecha_programada">2026-12-01</field>
-            <field name="estado">aprobado</field>
-        </record>
-        <record id="pago_valle_alto_2" model="ong.pago">
-            <field name="asignacion_id" ref="asignacion_valle_alto"/>
-            <field name="monto">15000</field>
-            <field name="fecha_programada">2027-02-01</field>
-        </record>
-        <record id="pago_las_lomas_1" model="ong.pago">
-            <field name="asignacion_id" ref="asignacion_las_lomas"/>
-            <field name="monto">10000</field>
-            <field name="fecha_programada">2026-12-01</field>
-            <field name="fecha_pago">2026-12-02</field>
-            <field name="estado">pagado</field>
-        </record>
-        <record id="pago_las_lomas_2" model="ong.pago">
-            <field name="asignacion_id" ref="asignacion_las_lomas"/>
-            <field name="monto">10000</field>
-            <field name="fecha_programada">2027-03-01</field>
-        </record>
-
-        <!-- Beneficiarios: registros anónimos (código automático BEN-0001...), sin nombres ni fechas de nacimiento. -->
-        <record id="beneficiario_rio_claro_01" model="ong.beneficiario">
-            <field name="proyecto_id" ref="celula_rio_claro"/>
-            <field name="rango_edad">06_08</field>
-            <field name="fecha_ingreso">2026-03-02</field>
-        </record>
-        <record id="beneficiario_rio_claro_02" model="ong.beneficiario">
-            <field name="proyecto_id" ref="celula_rio_claro"/>
-            <field name="rango_edad">15_17</field>
-            <field name="fecha_ingreso">2026-03-03</field>
-        </record>
-        <record id="beneficiario_rio_claro_03" model="ong.beneficiario">
-            <field name="proyecto_id" ref="celula_rio_claro"/>
-            <field name="rango_edad">12_14</field>
-            <field name="fecha_ingreso">2026-03-04</field>
-        </record>
-        <record id="beneficiario_rio_claro_04" model="ong.beneficiario">
-            <field name="proyecto_id" ref="celula_rio_claro"/>
-            <field name="rango_edad">09_11</field>
-            <field name="fecha_ingreso">2026-03-05</field>
-        </record>
-        <record id="beneficiario_rio_claro_05" model="ong.beneficiario">
-            <field name="proyecto_id" ref="celula_rio_claro"/>
-            <field name="rango_edad">06_08</field>
-            <field name="fecha_ingreso">2026-03-06</field>
-        </record>
-        <record id="beneficiario_rio_claro_06" model="ong.beneficiario">
-            <field name="proyecto_id" ref="celula_rio_claro"/>
-            <field name="rango_edad">15_17</field>
-            <field name="fecha_ingreso">2026-03-07</field>
-        </record>
-        <record id="beneficiario_rio_claro_07" model="ong.beneficiario">
-            <field name="proyecto_id" ref="celula_rio_claro"/>
-            <field name="rango_edad">12_14</field>
-            <field name="fecha_ingreso">2026-03-08</field>
-        </record>
-        <record id="beneficiario_rio_claro_08" model="ong.beneficiario">
-            <field name="proyecto_id" ref="celula_rio_claro"/>
-            <field name="rango_edad">09_11</field>
-            <field name="fecha_ingreso">2026-03-09</field>
-        </record>
-        <record id="beneficiario_rio_claro_09" model="ong.beneficiario">
-            <field name="proyecto_id" ref="celula_rio_claro"/>
-            <field name="rango_edad">06_08</field>
-            <field name="fecha_ingreso">2026-03-10</field>
-        </record>
-        <record id="beneficiario_rio_claro_10" model="ong.beneficiario">
-            <field name="proyecto_id" ref="celula_rio_claro"/>
-            <field name="rango_edad">15_17</field>
-            <field name="fecha_ingreso">2026-03-11</field>
-        </record>
-        <record id="beneficiario_rio_claro_11" model="ong.beneficiario">
-            <field name="proyecto_id" ref="celula_rio_claro"/>
-            <field name="rango_edad">12_14</field>
-            <field name="fecha_ingreso">2026-03-12</field>
-        </record>
-        <record id="beneficiario_rio_claro_12" model="ong.beneficiario">
-            <field name="proyecto_id" ref="celula_rio_claro"/>
-            <field name="rango_edad">09_11</field>
-            <field name="fecha_ingreso">2026-03-13</field>
-        </record>
-        <record id="beneficiario_rio_claro_13" model="ong.beneficiario">
-            <field name="proyecto_id" ref="celula_rio_claro"/>
-            <field name="rango_edad">06_08</field>
-            <field name="fecha_ingreso">2026-03-14</field>
-        </record>
-        <record id="beneficiario_rio_claro_14" model="ong.beneficiario">
-            <field name="proyecto_id" ref="celula_rio_claro"/>
-            <field name="rango_edad">15_17</field>
-            <field name="fecha_ingreso">2026-03-15</field>
-        </record>
-        <record id="beneficiario_valle_alto_01" model="ong.beneficiario">
-            <field name="proyecto_id" ref="celula_valle_alto"/>
-            <field name="rango_edad">09_11</field>
-            <field name="fecha_ingreso">2026-03-02</field>
-        </record>
-        <record id="beneficiario_valle_alto_02" model="ong.beneficiario">
-            <field name="proyecto_id" ref="celula_valle_alto"/>
-            <field name="rango_edad">06_08</field>
-            <field name="fecha_ingreso">2026-03-03</field>
-        </record>
-        <record id="beneficiario_valle_alto_03" model="ong.beneficiario">
-            <field name="proyecto_id" ref="celula_valle_alto"/>
-            <field name="rango_edad">15_17</field>
-            <field name="fecha_ingreso">2026-03-04</field>
-        </record>
-        <record id="beneficiario_valle_alto_04" model="ong.beneficiario">
-            <field name="proyecto_id" ref="celula_valle_alto"/>
-            <field name="rango_edad">12_14</field>
-            <field name="fecha_ingreso">2026-03-05</field>
-        </record>
-        <record id="beneficiario_valle_alto_05" model="ong.beneficiario">
-            <field name="proyecto_id" ref="celula_valle_alto"/>
-            <field name="rango_edad">09_11</field>
-            <field name="fecha_ingreso">2026-03-06</field>
-        </record>
-        <record id="beneficiario_valle_alto_06" model="ong.beneficiario">
-            <field name="proyecto_id" ref="celula_valle_alto"/>
-            <field name="rango_edad">06_08</field>
-            <field name="fecha_ingreso">2026-03-07</field>
-        </record>
-        <record id="beneficiario_valle_alto_07" model="ong.beneficiario">
-            <field name="proyecto_id" ref="celula_valle_alto"/>
-            <field name="rango_edad">15_17</field>
-            <field name="fecha_ingreso">2026-03-08</field>
-        </record>
-        <record id="beneficiario_valle_alto_08" model="ong.beneficiario">
-            <field name="proyecto_id" ref="celula_valle_alto"/>
-            <field name="rango_edad">12_14</field>
-            <field name="fecha_ingreso">2026-03-09</field>
-        </record>
-        <record id="beneficiario_valle_alto_09" model="ong.beneficiario">
-            <field name="proyecto_id" ref="celula_valle_alto"/>
-            <field name="rango_edad">09_11</field>
-            <field name="fecha_ingreso">2026-03-10</field>
-        </record>
-        <record id="beneficiario_valle_alto_10" model="ong.beneficiario">
-            <field name="proyecto_id" ref="celula_valle_alto"/>
-            <field name="rango_edad">06_08</field>
-            <field name="fecha_ingreso">2026-03-11</field>
-        </record>
-        <record id="beneficiario_valle_alto_11" model="ong.beneficiario">
-            <field name="proyecto_id" ref="celula_valle_alto"/>
-            <field name="rango_edad">15_17</field>
-            <field name="fecha_ingreso">2026-03-12</field>
-        </record>
-        <record id="beneficiario_valle_alto_12" model="ong.beneficiario">
-            <field name="proyecto_id" ref="celula_valle_alto"/>
-            <field name="rango_edad">12_14</field>
-            <field name="fecha_ingreso">2026-03-13</field>
-        </record>
-        <record id="beneficiario_las_lomas_01" model="ong.beneficiario">
-            <field name="proyecto_id" ref="celula_las_lomas"/>
-            <field name="rango_edad">06_08</field>
-            <field name="fecha_ingreso">2026-04-02</field>
-        </record>
-        <record id="beneficiario_las_lomas_02" model="ong.beneficiario">
-            <field name="proyecto_id" ref="celula_las_lomas"/>
-            <field name="rango_edad">15_17</field>
-            <field name="fecha_ingreso">2026-04-03</field>
-        </record>
-        <record id="beneficiario_las_lomas_03" model="ong.beneficiario">
-            <field name="proyecto_id" ref="celula_las_lomas"/>
-            <field name="rango_edad">12_14</field>
-            <field name="fecha_ingreso">2026-04-04</field>
-        </record>
-        <record id="beneficiario_las_lomas_04" model="ong.beneficiario">
-            <field name="proyecto_id" ref="celula_las_lomas"/>
-            <field name="rango_edad">09_11</field>
-            <field name="fecha_ingreso">2026-04-05</field>
-        </record>
-        <record id="beneficiario_las_lomas_05" model="ong.beneficiario">
-            <field name="proyecto_id" ref="celula_las_lomas"/>
-            <field name="rango_edad">06_08</field>
-            <field name="fecha_ingreso">2026-04-06</field>
-        </record>
-        <record id="beneficiario_las_lomas_06" model="ong.beneficiario">
-            <field name="proyecto_id" ref="celula_las_lomas"/>
-            <field name="rango_edad">15_17</field>
-            <field name="fecha_ingreso">2026-04-07</field>
-        </record>
-        <record id="beneficiario_las_lomas_07" model="ong.beneficiario">
-            <field name="proyecto_id" ref="celula_las_lomas"/>
-            <field name="rango_edad">12_14</field>
-            <field name="fecha_ingreso">2026-04-08</field>
-        </record>
-        <record id="beneficiario_las_lomas_08" model="ong.beneficiario">
-            <field name="proyecto_id" ref="celula_las_lomas"/>
-            <field name="rango_edad">09_11</field>
-            <field name="fecha_ingreso">2026-04-09</field>
-        </record>
-        <record id="beneficiario_las_lomas_09" model="ong.beneficiario">
-            <field name="proyecto_id" ref="celula_las_lomas"/>
-            <field name="rango_edad">06_08</field>
-            <field name="fecha_ingreso">2026-04-10</field>
-        </record>
-        <record id="beneficiario_las_lomas_10" model="ong.beneficiario">
-            <field name="proyecto_id" ref="celula_las_lomas"/>
-            <field name="rango_edad">15_17</field>
-            <field name="fecha_ingreso">2026-04-11</field>
-        </record>
-
-        <!-- Alertas de los pagos ya hechos: la de Río Claro está vencida (aparece en rojo). -->
-        <record id="actividad_pago_rio_claro_2" model="mail.activity">
-            <field name="res_model_id" ref="ong_pagos.model_ong_pago"/>
-            <field name="res_id" eval="ref('pago_rio_claro_2')"/>
-            <field name="activity_type_id" ref="mail.mail_activity_data_todo"/>
-            <field name="summary">Justificar pago</field>
-            <field name="date_deadline">2026-11-01</field>
-            <field name="user_id" ref="base.user_admin"/>
-            <field name="automated" eval="True"/>
-        </record>
-        <record id="actividad_pago_las_lomas_1" model="mail.activity">
-            <field name="res_model_id" ref="ong_pagos.model_ong_pago"/>
-            <field name="res_id" eval="ref('pago_las_lomas_1')"/>
-            <field name="activity_type_id" ref="mail.mail_activity_data_todo"/>
-            <field name="summary">Justificar pago</field>
-            <field name="date_deadline">2027-01-01</field>
-            <field name="user_id" ref="base.user_admin"/>
-            <field name="automated" eval="True"/>
+        <record id="usuario_mariana" model="res.users">
+            <field name="name">Mariana Quispe</field>
+            <field name="login">mariana</field>
+            <field name="tz">America/Lima</field>
+            <field name="group_ids" eval="[Command.set([ref('base.group_user'), ref('ong_fondos.group_ong_cooperacion'), ref('project.group_project_user')])]"/>
         </record>
     </data>
+
+    <!-- El resto del escenario (donantes, 5 fondos en USD, EUR y S/, 7 células, actividades, pagos
+         y ~180 beneficiarios anónimos) lo genera models/ong_escenario.py, una sola vez. -->
+    <function model="ong.escenario" name="cargar"/>
+    <function model="ong.escenario" name="marcar_canal_general_leido"/>
+
+    <!-- Ajustes de las personas de la demo, en cada actualización: selector, inicio en el tablero,
+         sin tour y sin el chat de bienvenida de OdooBot (llenaría las notificaciones). -->
+    <function model="res.users" name="write"
+              eval="[[ref('usuario_lucia'), ref('usuario_francisco'), ref('usuario_mariana')],
+                     {'ong_ver_como': True, 'tour_enabled': False, 'odoobot_state': 'disabled',
+                      'action_id': ref('ong_tablero.ong_tablero_action')}]"/>
+    <function model="res.users" name="write"
+              eval="[[ref('base.user_admin')], {'odoobot_state': 'disabled'}]"/>
 </odoo>
