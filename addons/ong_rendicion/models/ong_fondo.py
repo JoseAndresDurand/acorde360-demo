@@ -1,5 +1,7 @@
 from odoo import fields, models
 
+from odoo.addons.ong_pagos.models.ong_pago import ESTADOS_REALIZADOS
+
 
 class OngFondo(models.Model):
     _inherit = "ong.fondo"
@@ -24,7 +26,7 @@ class OngFondo(models.Model):
         lineas = []
         for asignacion in self.asignacion_ids.sorted(lambda a: a.proyecto_id.name or ""):
             pagos = asignacion.pago_ids
-            pagado = sum(pagos.filtered(lambda p: p.estado in ("pagado", "justificado")).mapped("monto"))
+            pagado = sum(pagos.filtered(lambda p: p.estado in ESTADOS_REALIZADOS).mapped("monto"))
             justificado = sum(pagos.filtered(lambda p: p.estado == "justificado").mapped("monto"))
             lineas.append(
                 {
@@ -51,6 +53,23 @@ class OngFondo(models.Model):
 
     def _rendicion_pagos(self):
         self.ensure_one()
-        return self.asignacion_ids.pago_ids.filtered(lambda p: p.estado in ("pagado", "justificado")).sorted(
+        return self.asignacion_ids.pago_ids.filtered(lambda p: p.estado in ESTADOS_REALIZADOS).sorted(
             lambda p: (p.fecha_pago, p.id)
         )
+
+    def _rendicion_partidas(self):
+        """Ejecución por partida presupuestaria: así la piden los donantes."""
+        self.ensure_one()
+        return [
+            {
+                "partida": partida.name,
+                "presupuesto": partida.monto,
+                "ejecutado": partida.monto_ejecutado,
+                "saldo": partida.saldo,
+                "porcentaje": round(partida.porcentaje_ejecucion),
+            }
+            for partida in self.partida_ids
+        ]
+
+    def action_rendicion_pdf(self):
+        return self.env.ref("ong_rendicion.action_report_rendicion_fondo").report_action(self)

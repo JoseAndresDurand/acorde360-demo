@@ -1,6 +1,8 @@
 from odoo.tests import TransactionCase, tagged
 from odoo.tools.safe_eval import safe_eval, time
 
+from odoo.addons.ong_pagos.tests.common import justificar
+
 
 @tagged("post_install", "-at_install")
 class TestRendicion(TransactionCase):
@@ -14,13 +16,12 @@ class TestRendicion(TransactionCase):
         asignacion = cls.env["ong.asignacion"].create({"fondo_id": cls.fondo.id, "proyecto_id": celula.id, "monto": 600.0})
         # Comprensión y no `[{...}] * 3`: esa forma repite el MISMO diccionario tres veces,
         # create() le pone el código al primero y los otros dos heredan ese mismo código.
-        cls.env["ong.beneficiario"].create([{"proyecto_id": celula.id, "rango_edad": "09_11"} for _ in range(3)])
+        cls.env["ong.beneficiario"].create([{"proyecto_id": celula.id, "rango_edad": "09_11", "sexo": "nina"} for _ in range(3)])
         Pago = cls.env["ong.pago"]
         justificado = Pago.create({"asignacion_id": asignacion.id, "monto": 200, "fecha_programada": "2026-05-01"})
         justificado.action_aprobar()
         justificado.action_pagar()
-        justificado.justificacion = "Útiles escolares <b>sin</b> HTML"
-        justificado.action_justificar()
+        justificar(justificado, "Útiles escolares <b>sin</b> HTML")
         pendiente = Pago.create({"asignacion_id": asignacion.id, "monto": 150, "fecha_programada": "2026-06-01"})
         pendiente.action_aprobar()
         pendiente.action_pagar()

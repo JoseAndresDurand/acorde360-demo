@@ -113,6 +113,31 @@
                     <strong t-out="totales['saldo']" t-options="moneda"/>
                 </p>
 
+                <t t-set="partidas" t-value="o._rendicion_partidas()"/>
+                <t t-if="partidas">
+                    <h5>Ejecución por partida presupuestaria</h5>
+                    <table class="ong-tabla">
+                        <thead>
+                            <tr>
+                                <th>Partida</th>
+                                <th class="text-end">Presupuesto</th>
+                                <th class="text-end">Ejecutado</th>
+                                <th class="text-end">Saldo</th>
+                                <th class="text-end">% ejecutado</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="partidas" t-as="partida">
+                                <td t-out="partida['partida']"/>
+                                <td class="text-end" t-out="partida['presupuesto']" t-options="moneda"/>
+                                <td class="text-end" t-out="partida['ejecutado']" t-options="moneda"/>
+                                <td class="text-end" t-out="partida['saldo']" t-options="moneda"/>
+                                <td class="text-end"><span t-out="partida['porcentaje']"/> %</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </t>
+
                 <h5>Pagos realizados y su justificación</h5>
                 <table class="ong-tabla">
                     <thead>
@@ -131,6 +156,7 @@
                             <td class="text-end ong-nowrap" t-out="pago.monto" t-options="moneda"/>
                             <td>
                                 <span t-if="pago.estado == 'justificado'" class="text-success fw-bold">Justificado</span>
+                                <span t-elif="pago.estado == 'enviado'">En revisión</span>
                                 <span t-else="" class="text-danger">
                                     Pendiente (hasta <span t-field="pago.fecha_limite_justificacion"/>)
                                 </span>

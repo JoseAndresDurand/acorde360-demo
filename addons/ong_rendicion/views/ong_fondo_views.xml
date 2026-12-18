@@ -8,8 +8,43 @@
             <xpath expr="//header" position="inside">
                 <button name="%(ong_rendicion.action_report_rendicion_fondo)d" type="action"
                         string="Rendición al donante" icon="fa-file-pdf-o"
-                        invisible="estado == 'borrador'"/>
+                        invisible="estado == 'borrador'" groups="ong_fondos.group_ong_cooperacion"/>
             </xpath>
         </field>
     </record>
+
+    <!-- Paso 6: la lista de fondos para rendir, con el PDF a un clic en cada fila. -->
+    <record id="ong_rendicion_view_list" model="ir.ui.view">
+        <field name="name">ong.fondo.list.rendicion</field>
+        <field name="model">ong.fondo</field>
+        <field name="priority">50</field>
+        <field name="arch" type="xml">
+            <list create="false" decoration-muted="estado == 'cerrado'">
+                <field name="name"/>
+                <field name="donante_id"/>
+                <field name="monto"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="fecha_inicio"/>
+                <field name="fecha_fin"/>
+                <field name="estado" widget="badge" decoration-success="estado == 'vigente'"/>
+                <button name="action_rendicion_pdf" type="object" string="Informe PDF" icon="fa-file-pdf-o"
+                        class="btn-link" invisible="estado == 'borrador'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="ong_rendicion_action" model="ir.actions.act_window">
+        <field name="name">Rendición al donante</field>
+        <field name="res_model">ong.fondo</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('estado', '!=', 'borrador')]</field>
+        <field name="view_ids" eval="[Command.clear(),
+            Command.create({'view_mode': 'list', 'view_id': ref('ong_rendicion_view_list')})]"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Aún no hay fondos vigentes ni cerrados para rendir</p>
+        </field>
+    </record>
+
+    <menuitem id="ong_rendicion_menu" parent="ong_fondos.ong_menu_rendicion" action="ong_rendicion_action"
+              sequence="10" groups="ong_fondos.group_ong_cooperacion"/>
 </odoo>

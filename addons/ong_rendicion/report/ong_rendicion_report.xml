@@ -11,5 +11,7 @@
         <field name="print_report_name">'rendición-donante-%s' % object.rendicion_fecha</field>
         <field name="binding_model_id" ref="ong_fondos.model_ong_fondo"/>
         <field name="binding_type">report</field>
+        <!-- La rendición al donante es de cooperación y gestión central; la coordinación no la emite. -->
+        <field name="group_ids" eval="[Command.set([ref('ong_fondos.group_ong_cooperacion')])]"/>
     </record>
 </odoo>
