@@ -259,6 +259,7 @@ class OngEscenario(models.AbstractModel):
                 "ong_region": region,
                 "ong_pais_id": self.env.ref(pais).id,
                 "ong_meta_beneficiarios": meta,
+                "label_tasks": "Actividades",
                 # Solo invitados: cada coordinación ve su célula; Mariana y Lucía, todas.
                 "privacy_visibility": "followers",
                 "type_ids": [fields.Command.set(etapas.ids)],
@@ -349,6 +350,12 @@ class OngEscenario(models.AbstractModel):
     def _fechar(self, mensaje, fecha):
         # Los mensajes del escenario llevan la fecha en que "ocurrieron", no la de instalación.
         mensaje.sudo().write({"date": f"{fecha} 10:30:00"})
+
+    @api.model
+    def nombrar_actividades(self):
+        """En las células, las tareas se llaman «Actividades» (el núcleo dice «Tasks»)."""
+        celulas = self.env["project.project"].search([("ong_meta_beneficiarios", ">", 0)])
+        celulas.filtered(lambda c: c.label_tasks != "Actividades").write({"label_tasks": "Actividades"})
 
     @api.model
     def marcar_canal_general_leido(self):

@@ -41,6 +41,7 @@
          y ~180 beneficiarios anónimos) lo genera models/ong_escenario.py, una sola vez. -->
     <function model="ong.escenario" name="cargar"/>
     <function model="ong.escenario" name="marcar_canal_general_leido"/>
+    <function model="ong.escenario" name="nombrar_actividades"/>
 
     <!-- Ajustes de las personas de la demo, en cada actualización: selector, inicio en el tablero,
          sin tour y sin el chat de bienvenida de OdooBot (llenaría las notificaciones). -->
