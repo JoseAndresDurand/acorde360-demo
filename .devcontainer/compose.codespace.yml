@@ -1,0 +1,5 @@
+# Ajustes para el Codespace (se suma a docker-compose.yml vía COMPOSE_FILE).
+services:
+  odoo:
+    # Sin --dev: la demo queda expuesta por el túnel y no necesita recargar código.
+    command: ["odoo"]

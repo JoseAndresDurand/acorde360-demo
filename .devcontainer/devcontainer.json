@@ -1,0 +1,20 @@
+// Codespace para mostrar la demo: Docker dentro del contenedor + cloudflared.
+// Al crearse corre scripts/codespace-preparar.sh (contraseñas y túnel).
+// Luego, un solo comando: bash scripts/demo-tunel.sh
+{
+  "name": "Acorde360 · demo Odoo 19",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
+  },
+  "hostRequirements": { "cpus": 2, "memory": "8gb" },
+  // Con esto, "docker compose ..." usa también el ajuste para el Codespace.
+  "remoteEnv": {
+    "COMPOSE_FILE": "docker-compose.yml:.devcontainer/compose.codespace.yml"
+  },
+  "postCreateCommand": "bash scripts/codespace-preparar.sh",
+  "forwardPorts": [8069],
+  "portsAttributes": {
+    "8069": { "label": "Odoo", "onAutoForward": "silent" }
+  }
+}
