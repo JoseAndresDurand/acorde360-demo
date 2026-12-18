@@ -4,6 +4,9 @@ from odoo import fields, models
 class ProjectProject(models.Model):
     _inherit = "project.project"
 
+    ong_meta_beneficiarios = fields.Integer(
+        string="Meta de beneficiarios", help="Cuántas niñas y niños se compromete a atender la célula."
+    )
     ong_beneficiario_count = fields.Integer(
         string="Beneficiarios activos", compute="_compute_ong_beneficiario_count"
     )

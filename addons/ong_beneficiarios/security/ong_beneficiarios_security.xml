@@ -1,39 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- Datos de menores: nadie los ve por defecto. Solo dos grupos, con alcance distinto. -->
-    <record id="privilege_ong_beneficiarios" model="res.groups.privilege">
-        <field name="name">ONG · Beneficiarios</field>
-        <field name="category_id" ref="base.module_category_services"/>
-    </record>
-
-    <record id="group_ong_coordinador_celula" model="res.groups">
-        <field name="name">Coordinador de célula</field>
-        <field name="comment">Ve y registra solo los beneficiarios de las células que coordina.</field>
-        <field name="sequence">10</field>
-        <field name="privilege_id" ref="privilege_ong_beneficiarios"/>
-        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
-    </record>
-
-    <record id="group_ong_gestion_central" model="res.groups">
-        <field name="name">Gestión central</field>
-        <field name="comment">Ve los beneficiarios de todas las células.</field>
-        <field name="sequence">20</field>
-        <field name="privilege_id" ref="privilege_ong_beneficiarios"/>
-        <field name="implied_ids" eval="[(4, ref('group_ong_coordinador_celula'))]"/>
-        <field name="user_ids" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
-    </record>
+    <!-- Datos de menores: solo los roles de la ONG los ven, cada uno con su alcance.
+         Los grupos se definen en ong_fondos (ONG · Rol). -->
 
     <!-- Reglas de registro: el permiso de acceso dice QUÉ se puede hacer; la regla, SOBRE CUÁLES registros. -->
     <record id="rule_ong_beneficiario_coordinador" model="ir.rule">
         <field name="name">Beneficiarios: solo de mis células</field>
         <field name="model_id" ref="model_ong_beneficiario"/>
         <field name="domain_force">[('proyecto_id.user_id', '=', user.id)]</field>
-        <field name="groups" eval="[(4, ref('group_ong_coordinador_celula'))]"/>
+        <field name="groups" eval="[Command.set([ref('ong_fondos.group_ong_coordinador_celula')])]"/>
+    </record>
+    <!-- Cooperación cuenta beneficiarios de todas las células para el impacto, pero no los edita. -->
+    <record id="rule_ong_beneficiario_cooperacion" model="ir.rule">
+        <field name="name">Beneficiarios: leer todas las células</field>
+        <field name="model_id" ref="model_ong_beneficiario"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[Command.set([ref('ong_fondos.group_ong_cooperacion')])]"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
     </record>
     <record id="rule_ong_beneficiario_central" model="ir.rule">
         <field name="name">Beneficiarios: todas las células</field>
         <field name="model_id" ref="model_ong_beneficiario"/>
         <field name="domain_force">[(1, '=', 1)]</field>
-        <field name="groups" eval="[(4, ref('group_ong_gestion_central'))]"/>
+        <field name="groups" eval="[Command.set([ref('ong_fondos.group_ong_gestion_central')])]"/>
     </record>
 </odoo>

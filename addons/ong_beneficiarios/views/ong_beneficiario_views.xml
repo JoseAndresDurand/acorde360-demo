@@ -7,6 +7,7 @@
             <list expand="1">
                 <field name="codigo"/>
                 <field name="proyecto_id"/>
+                <field name="sexo"/>
                 <field name="rango_edad"/>
                 <field name="fecha_ingreso"/>
             </list>
@@ -26,6 +27,7 @@
                     <group>
                         <group>
                             <field name="proyecto_id" options="{'no_create': True}"/>
+                            <field name="sexo" widget="radio" options="{'horizontal': true}"/>
                             <field name="rango_edad"/>
                         </group>
                         <group>
@@ -53,6 +55,7 @@
                 <group>
                     <filter name="por_celula" string="Célula" context="{'group_by': 'proyecto_id'}"/>
                     <filter name="por_edad" string="Rango de edad" context="{'group_by': 'rango_edad'}"/>
+                    <filter name="por_sexo" string="Sexo" context="{'group_by': 'sexo'}"/>
                 </group>
             </search>
         </field>
@@ -65,7 +68,7 @@
         <field name="arch" type="xml">
             <graph type="bar" stacked="1">
                 <field name="proyecto_id"/>
-                <field name="rango_edad"/>
+                <field name="sexo"/>
             </graph>
         </field>
     </record>

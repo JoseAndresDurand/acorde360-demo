@@ -1,7 +1,7 @@
 {
     "name": "ONG · Beneficiarios",
     "summary": "Registro mínimo y protegido de beneficiarios (menores de edad) por célula",
-    "version": "19.0.1.0.0",
+    "version": "19.0.1.2.0",
     "category": "Services",
     "author": "Jose Andres Durand",
     "license": "LGPL-3",

@@ -7,9 +7,12 @@
         <field name="arch" type="xml">
             <xpath expr="//div[@name='button_box']" position="inside">
                 <button name="action_ver_ong_beneficiarios" type="object" class="oe_stat_button"
-                        icon="fa-child" groups="ong_beneficiarios.group_ong_coordinador_celula">
+                        icon="fa-child" groups="ong_fondos.group_ong_coordinador_celula">
                     <field name="ong_beneficiario_count" widget="statinfo" string="Beneficiarios"/>
                 </button>
+            </xpath>
+            <xpath expr="//field[@name='user_id']" position="after">
+                <field name="ong_meta_beneficiarios"/>
             </xpath>
         </field>
     </record>

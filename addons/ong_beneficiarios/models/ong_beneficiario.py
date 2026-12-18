@@ -5,6 +5,8 @@ from odoo import api, fields, models
 # persona: sin nombre, sin fecha de nacimiento exacta, sin documento, sin foto y sin texto libre
 # (un campo de notas terminaría con nombres o diagnósticos). La identidad real, si hace falta,
 # vive en papel en la célula, enlazada solo por el código.
+# El sexo sí se guarda: la cooperación internacional exige datos desagregados por sexo y edad para
+# saber si el programa llega por igual a niñas y niños. Se usa solo en conteos, nunca uno por uno.
 
 
 class OngBeneficiario(models.Model):
@@ -27,6 +29,7 @@ class OngBeneficiario(models.Model):
         string="Rango de edad",
         required=True,
     )
+    sexo = fields.Selection([("nina", "Niña"), ("nino", "Niño")], string="Sexo", required=True)
     fecha_ingreso = fields.Date(string="Fecha de ingreso", required=True, default=fields.Date.context_today)
     active = fields.Boolean(default=True, help="Desmárcalo cuando el beneficiario deja el programa.")
 
