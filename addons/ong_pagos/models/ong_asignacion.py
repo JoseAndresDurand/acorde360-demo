@@ -2,6 +2,8 @@ from odoo import api, fields, models
 from odoo.tools import format_amount
 from odoo.exceptions import ValidationError
 
+from .ong_pago import ESTADOS_REALIZADOS
+
 
 class OngAsignacion(models.Model):
     _inherit = "ong.asignacion"
@@ -22,7 +24,7 @@ class OngAsignacion(models.Model):
         for asignacion in self:
             asignacion.monto_programado = sum(asignacion.pago_ids.mapped("monto"))
             asignacion.monto_por_programar = asignacion.monto - asignacion.monto_programado
-            pagados = asignacion.pago_ids.filtered(lambda p: p.estado in ("pagado", "justificado"))
+            pagados = asignacion.pago_ids.filtered(lambda p: p.estado in ESTADOS_REALIZADOS)
             asignacion.monto_pagado = sum(pagados.mapped("monto"))
 
     # Aviso inmediato en pantalla, mientras se agregan cuotas y ANTES de guardar.

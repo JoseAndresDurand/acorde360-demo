@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <menuitem id="ong_menu_pagos" name="Pagos" parent="ong_fondos.ong_menu_root" sequence="20">
-        <menuitem id="ong_pago_menu" action="ong_pago_action" sequence="10"/>
-    </menuitem>
+    <!-- Paso 4: después de ejecutar, se rinde. Tres miradas sobre los mismos pagos. -->
+    <menuitem id="ong_pago_menu" parent="ong_fondos.ong_menu_pagos_paso" action="ong_pago_action" sequence="10"/>
+    <menuitem id="ong_pago_menu_por_justificar" parent="ong_fondos.ong_menu_pagos_paso"
+              action="ong_pago_action_por_justificar" sequence="20"/>
+    <menuitem id="ong_pago_menu_seguimiento" parent="ong_fondos.ong_menu_pagos_paso"
+              action="ong_pago_action_seguimiento" sequence="30"/>
 </odoo>

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- La coordinación ve y justifica solo los pagos de sus células. Cooperación lee todos, pero no
+         escribe: su regla solo concede lectura. Gestión central hereda esa lectura y además tiene la suya. -->
+    <record id="rule_ong_pago_coordinador" model="ir.rule">
+        <field name="name">Pagos: solo los de mis células</field>
+        <field name="model_id" ref="model_ong_pago"/>
+        <field name="domain_force">[('proyecto_id.user_id', '=', user.id)]</field>
+        <field name="groups" eval="[Command.set([ref('ong_fondos.group_ong_coordinador_celula')])]"/>
+    </record>
+    <record id="rule_ong_pago_cooperacion" model="ir.rule">
+        <field name="name">Pagos: leer todos</field>
+        <field name="model_id" ref="model_ong_pago"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[Command.set([ref('ong_fondos.group_ong_cooperacion')])]"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_ong_pago_central" model="ir.rule">
+        <field name="name">Pagos: todos</field>
+        <field name="model_id" ref="model_ong_pago"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[Command.set([ref('ong_fondos.group_ong_gestion_central')])]"/>
+    </record>
+</odoo>

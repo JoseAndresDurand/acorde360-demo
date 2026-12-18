@@ -3,6 +3,7 @@ from odoo.exceptions import UserError, ValidationError
 from odoo.tests import TransactionCase, tagged
 
 from odoo.addons.ong_pagos.models.ong_pago import PLAZO_JUSTIFICACION_DIAS
+from odoo.addons.ong_pagos.tests.common import adjuntar_evidencia
 
 
 @tagged("post_install", "-at_install")
@@ -34,9 +35,41 @@ class TestPago(TransactionCase):
         self.assertEqual(self.asignacion.monto_pagado, 300)
 
         pago.justificacion = "Compra de cuadernos y lápices para 40 estudiantes."
-        pago.action_justificar()
+        adjuntar_evidencia(pago)
+        pago.action_enviar_justificacion()
+        self.assertEqual(pago.estado, "enviado")
+        self.assertEqual(pago.activity_ids.summary, "Revisar justificación", "Pasa a gestión central para revisar")
+
+        pago.action_aprobar_justificacion()
         self.assertEqual(pago.estado, "justificado")
-        self.assertFalse(pago.activity_ids, "Al justificar, la alerta se cierra")
+        self.assertFalse(pago.activity_ids, "Al aprobar, la alerta se cierra")
+        self.assertIn("Justificación aprobada", pago.linea_tiempo)
+
+    def test_justificacion_observada_vuelve_a_la_celula(self):
+        pago = self._programar(100)
+        pago.action_aprobar()
+        pago.action_pagar()
+        pago.justificacion = "Transporte de materiales."
+        adjuntar_evidencia(pago)
+        pago.action_enviar_justificacion()
+        with self.assertRaises(UserError, msg="Observar exige decir qué corregir"):
+            pago.action_observar_justificacion()
+        pago.observacion = "Falta la boleta del transporte de octubre."
+        pago.action_observar_justificacion()
+        self.assertEqual(pago.estado, "observado")
+        self.assertEqual(pago.activity_ids.summary, "Corregir justificación")
+        pago.action_enviar_justificacion()
+        self.assertEqual(pago.estado, "enviado", "La célula corrige y vuelve a enviar")
+
+    def test_plazo_vencido(self):
+        pago = self._programar(100)
+        pago.action_aprobar()
+        pago.action_pagar()
+        pago.fecha_pago = "2020-01-01"
+        self.assertTrue(pago.plazo_vencido)
+        self.assertIn(pago, self.env["ong.pago"].search([("plazo_vencido", "=", True)]))
+        self.assertIn("plazo vencido", pago.linea_tiempo)
+        self.assertIn("o_ong_paso_vencido", pago.linea_tiempo, "El paso Pagado se marca en naranja")
 
     def test_no_se_paga_sin_aprobar(self):
         pago = self._programar(100)
@@ -48,7 +81,10 @@ class TestPago(TransactionCase):
         pago.action_aprobar()
         pago.action_pagar()
         with self.assertRaises(UserError):
-            pago.action_justificar()
+            pago.action_enviar_justificacion()
+        pago.justificacion = "Útiles escolares."
+        with self.assertRaises(UserError, msg="Sin evidencia adjunta tampoco se envía"):
+            pago.action_enviar_justificacion()
 
     def test_pagos_no_superan_la_asignacion(self):
         self._programar(400)

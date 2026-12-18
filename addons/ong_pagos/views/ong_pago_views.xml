@@ -4,9 +4,8 @@
         <field name="name">ong.pago.list</field>
         <field name="model">ong.pago</field>
         <field name="arch" type="xml">
-            <!-- Rojo: pagado y con el plazo de justificación vencido. -->
-            <list expand="1" decoration-danger="estado == 'pagado' and fecha_limite_justificacion and fecha_limite_justificacion &lt; current_date"
-                  decoration-muted="estado == 'justificado'">
+            <!-- Rojo: en manos de la célula y con el plazo de justificación vencido. -->
+            <list expand="1" decoration-danger="plazo_vencido" decoration-muted="estado == 'justificado'">
                 <field name="fecha_programada"/>
                 <field name="proyecto_id"/>
                 <field name="fondo_id" optional="show"/>
@@ -14,10 +13,11 @@
                 <field name="currency_id" column_invisible="True"/>
                 <field name="fecha_pago" optional="show"/>
                 <field name="fecha_limite_justificacion" optional="show"/>
+                <field name="plazo_vencido" column_invisible="True"/>
                 <field name="estado" widget="badge"
                        decoration-info="estado == 'programado'"
-                       decoration-warning="estado == 'aprobado'"
-                       decoration-primary="estado == 'pagado'"
+                       decoration-warning="estado in ('aprobado', 'observado')"
+                       decoration-primary="estado in ('pagado', 'enviado')"
                        decoration-success="estado == 'justificado'"/>
                 <field name="activity_ids" string="Actividades" widget="list_activity" optional="show"/>
             </list>
@@ -30,15 +30,30 @@
         <field name="arch" type="xml">
             <form>
                 <header>
-                    <button name="action_aprobar" string="Aprobar" type="object" class="oe_highlight"
-                            invisible="estado != 'programado'"/>
+                    <button name="action_aprobar" string="Aprobar pago" type="object" class="oe_highlight"
+                            invisible="estado != 'programado'" groups="ong_fondos.group_ong_gestion_central"/>
                     <button name="action_pagar" string="Registrar pago" type="object" class="oe_highlight"
-                            invisible="estado != 'aprobado'"/>
-                    <button name="action_justificar" string="Marcar justificado" type="object" class="oe_highlight"
-                            invisible="estado != 'pagado'"/>
-                    <field name="estado" widget="statusbar"/>
+                            invisible="estado != 'aprobado'" groups="ong_fondos.group_ong_gestion_central"/>
+                    <button name="action_enviar_justificacion" string="Enviar justificación" type="object"
+                            class="oe_highlight" invisible="estado not in ('pagado', 'observado')"
+                            groups="ong_fondos.group_ong_coordinador_celula"/>
+                    <button name="action_aprobar_justificacion" string="Aprobar justificación" type="object"
+                            class="oe_highlight" invisible="estado != 'enviado'"
+                            groups="ong_fondos.group_ong_gestion_central"/>
+                    <button name="action_observar_justificacion" string="Observar" type="object"
+                            invisible="estado != 'enviado'" groups="ong_fondos.group_ong_gestion_central"
+                            help="Devuelve la justificación a la célula con lo que debe corregir (escríbelo en «Observación»)."/>
+                    <field name="estado" widget="statusbar" statusbar_visible="programado,aprobado,pagado,enviado,justificado"/>
                 </header>
                 <sheet>
+                    <div class="alert alert-danger mb-3" role="alert" invisible="not plazo_vencido">
+                        <i class="fa fa-exclamation-circle me-1" aria-hidden="true"/>
+                        El plazo para justificar este pago venció. La célula debe enviar su justificación.
+                    </div>
+                    <div class="alert alert-warning mb-3" role="alert" invisible="estado != 'observado'">
+                        <i class="fa fa-undo me-1" aria-hidden="true"/>
+                        Gestión central observó la justificación. Corrige y vuelve a enviarla.
+                    </div>
                     <group>
                         <group>
                             <field name="asignacion_id" options="{'no_create': True}"
@@ -49,20 +64,65 @@
                         <group>
                             <field name="monto" readonly="estado != 'programado'"/>
                             <field name="currency_id"/>
-                            <field name="fecha_programada"/>
-                            <field name="fecha_pago" invisible="not fecha_pago"/>
-                            <field name="fecha_limite_justificacion" invisible="not fecha_limite_justificacion"/>
+                            <field name="fecha_programada" readonly="estado != 'programado'"/>
+                            <field name="aprobado_por_id" invisible="not aprobado_por_id"/>
+                            <field name="plazo_vencido" invisible="1"/>
                         </group>
                     </group>
+                    <div class="o_ong_seguimiento">
+                        <h3>Seguimiento</h3>
+                        <field name="linea_tiempo" nolabel="1"/>
+                    </div>
                     <notebook>
                         <page string="Justificación" name="justificacion">
-                            <field name="justificacion" readonly="estado == 'justificado'"
-                                   placeholder="En qué se usó el pago. Adjunta las evidencias en el chatter (clip)."/>
+                            <field name="justificacion" readonly="estado in ('enviado', 'justificado')"
+                                   placeholder="En qué se usó el pago. Adjunta las evidencias (boletas, fotos) con el clip del chatter."/>
+                        </page>
+                        <page string="Observación" name="observacion" invisible="estado not in ('enviado', 'observado') and not observacion">
+                            <field name="observacion" readonly="estado != 'enviado'"
+                                   placeholder="Qué debe corregir la célula (solo gestión central)."/>
                         </page>
                     </notebook>
                 </sheet>
                 <chatter/>
             </form>
+        </field>
+    </record>
+
+    <!-- Seguimiento: una columna por estado, para ver de un vistazo en qué paso está cada pago. -->
+    <record id="ong_pago_view_kanban" model="ir.ui.view">
+        <field name="name">ong.pago.kanban</field>
+        <field name="model">ong.pago</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="estado" group_create="false" group_delete="false" group_edit="false"
+                    records_draggable="false" quick_create="false">
+                <field name="currency_id"/>
+                <field name="plazo_vencido"/>
+                <field name="dias_plazo"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between">
+                            <field name="proyecto_id" class="fw-bold"/>
+                            <field name="monto" widget="monetary"/>
+                        </div>
+                        <field name="fondo_id" class="text-muted small"/>
+                        <div class="d-flex justify-content-between align-items-center mt-2">
+                            <span class="small">
+                                <t t-if="record.plazo_vencido.raw_value">
+                                    <span class="badge text-bg-danger">Vencido hace <t t-out="-record.dias_plazo.raw_value"/> días</span>
+                                </t>
+                                <t t-elif="record.dias_plazo.raw_value">
+                                    <span class="badge text-bg-light">Quedan <t t-out="record.dias_plazo.raw_value"/> días</span>
+                                </t>
+                                <t t-else="">
+                                    <field name="fecha_programada"/>
+                                </t>
+                            </span>
+                            <field name="activity_ids" widget="kanban_activity"/>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
         </field>
     </record>
 
@@ -75,11 +135,11 @@
                 <field name="fondo_id"/>
                 <filter name="por_aprobar" string="Por aprobar" domain="[('estado', '=', 'programado')]"/>
                 <filter name="por_pagar" string="Por pagar" domain="[('estado', '=', 'aprobado')]"/>
-                <filter name="por_justificar" string="Por justificar" domain="[('estado', '=', 'pagado')]"/>
+                <filter name="por_justificar" string="Por justificar (en la célula)"
+                        domain="[('estado', 'in', ('pagado', 'observado'))]"/>
+                <filter name="por_revisar" string="Justificación por revisar" domain="[('estado', '=', 'enviado')]"/>
                 <separator/>
-                <!-- 'today' en un dominio: fecha relativa que Odoo 19 resuelve al momento de buscar. -->
-                <filter name="justificacion_vencida" string="Justificación vencida"
-                        domain="[('estado', '=', 'pagado'), ('fecha_limite_justificacion', '&lt;', 'today')]"/>
+                <filter name="justificacion_vencida" string="Plazo vencido" domain="[('plazo_vencido', '=', True)]"/>
                 <group>
                     <filter name="por_celula" string="Célula" context="{'group_by': 'proyecto_id'}"/>
                     <filter name="por_fondo" string="Fondo" context="{'group_by': 'fondo_id'}"/>
@@ -92,11 +152,31 @@
     <record id="ong_pago_action" model="ir.actions.act_window">
         <field name="name">Cronograma de pagos</field>
         <field name="res_model">ong.pago</field>
-        <field name="view_mode">list,form</field>
+        <field name="view_mode">list,kanban,form</field>
         <field name="context">{'search_default_por_celula': 1}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">Programa los pagos de cada asignación</p>
-            <p>Cada pago pasa por programado → aprobado → pagado → justificado.</p>
+            <p>Cada pago pasa por programado → aprobado → pagado → justificación enviada → justificado.</p>
         </field>
+    </record>
+
+    <!-- Bandeja de trabajo: lo pagado que espera justificación, del plazo más urgente al menos. -->
+    <record id="ong_pago_action_por_justificar" model="ir.actions.act_window">
+        <field name="name">Por justificar</field>
+        <field name="res_model">ong.pago</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('estado', 'in', ('pagado', 'enviado', 'observado'))]</field>
+        <field name="context">{'search_default_por_estado': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No hay pagos esperando justificación</p>
+            <p>Aquí aparecen los pagos realizados hasta que gestión central aprueba su justificación.</p>
+        </field>
+    </record>
+
+    <record id="ong_pago_action_seguimiento" model="ir.actions.act_window">
+        <field name="name">Seguimiento de pagos</field>
+        <field name="res_model">ong.pago</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="view_id" ref="ong_pago_view_kanban"/>
     </record>
 </odoo>
