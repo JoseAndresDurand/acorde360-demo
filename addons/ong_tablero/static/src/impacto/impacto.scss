@@ -1,0 +1,99 @@
+// Doble clase: el tablero.scss se carga después (orden alfabético) y debe perder ante estas reglas.
+.o_ong_tablero.o_ong_impacto {
+    .o_ong_filtros {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        .form-select { width: auto; min-width: 170px; border-radius: 999px; }
+    }
+    .o_ong_cifras_6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    @media (max-width: 1279.98px) {
+        .o_ong_cifras_6 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .o_ong_criterio {
+        display: inline-block;
+        margin-top: 10px;
+        padding: 1px 9px;
+        border-radius: 999px;
+        background: #F4F6F9;
+        color: #5B6472;
+        font-size: 12px;
+        font-weight: 600;
+    }
+    .o_ong_fila_impacto { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
+    .o_ong_fila_impacto3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    @media (max-width: 1279.98px) {
+        .o_ong_fila_impacto, .o_ong_fila_impacto3 { grid-template-columns: minmax(0, 1fr); }
+    }
+    .o_ong_tabla_impacto { margin-top: 18px; }
+    .o_ong_ods { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
+    .o_ong_chip {
+        padding: 3px 12px;
+        border-radius: 999px;
+        background: rgba(#00C59A, 0.14);
+        color: #00785E;
+        font-size: 13px;
+        font-weight: 600;
+    }
+}
+
+// Línea de tiempo del pago (formulario): Programado → … → Justificación aprobada.
+.o_ong_seguimiento {
+    margin: 8px 0 18px;
+    h3 { font-size: 15px; font-weight: 700; margin-bottom: 10px; }
+}
+.o_ong_linea_tiempo {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.o_ong_paso {
+    position: relative;
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 22px 10px 0 0;
+    strong { display: block; font-size: 14px; }
+    small { display: block; color: #5B6472; font-size: 12.5px; }
+    &::before {
+        content: "";
+        position: absolute;
+        top: 7px;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: #E6E9EE;
+    }
+}
+.o_ong_paso_punto {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 17px;
+    height: 17px;
+    border: 3px solid #FFFFFF;
+    border-radius: 50%;
+    background: #D9DEE5;
+    box-shadow: 0 0 0 1px #D9DEE5;
+}
+.o_ong_paso_hecho {
+    &::before { background: #00C59A; }
+    .o_ong_paso_punto { background: #00C59A; box-shadow: 0 0 0 1px #00C59A; }
+}
+.o_ong_paso_actual .o_ong_paso_punto { background: #0073D6; box-shadow: 0 0 0 4px rgba(#0073D6, 0.25); }
+.o_ong_paso_observado .o_ong_paso_punto { background: #FFC000; box-shadow: 0 0 0 4px rgba(#FFC000, 0.3); }
+.o_ong_paso_vencido {
+    &::before { background: #FF521A; }
+    .o_ong_paso_punto { background: #FF521A; box-shadow: 0 0 0 4px rgba(#FF521A, 0.25); }
+    small { color: #C23A0E; font-weight: 600; }
+}
+.o_ong_paso_pendiente { color: #8A93A0; }
+.o_ong_paso_nota {
+    margin: 12px 0 0;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: rgba(#FFC000, 0.14);
+    font-size: 14px;
+}

@@ -3,6 +3,8 @@ from collections import defaultdict
 from odoo import api, fields, models
 from odoo.tools import format_amount, format_date
 
+from odoo.addons.ong_pagos.models.ong_pago import ESTADOS_POR_JUSTIFICAR, ESTADOS_REALIZADOS
+
 def plural(cantidad, singular, varios):
     return f"{cantidad} {singular if cantidad == 1 else varios}"
 
@@ -21,37 +23,68 @@ class OngTablero(models.AbstractModel):
     _name = "ong.tablero"
     _description = "Tablero de la ONG"
 
+    # --- Moneda de consolidación -----------------------------------------------------
+
+    def _usd(self):
+        return self.env.ref("base.USD")
+
+    def _a_usd(self, monto, moneda, fecha=None):
+        """Convierte a USD con el tipo de cambio de Odoo: los fondos llegan en USD, EUR y soles,
+        y el donante compara en dólares. Cada registro guarda su moneda original."""
+        usd = self._usd()
+        if not monto or not moneda or moneda == usd:
+            return monto or 0.0
+        return moneda._convert(monto, usd, self.env.company, fecha or fields.Date.context_today(self))
+
     @api.model
     def obtener_datos(self):
         hoy = fields.Date.context_today(self, fields.Datetime.now())
+        usd = self._usd()
         fondos = self.env["ong.fondo"].search([("estado", "=", "vigente")], order="monto desc")
-        principal = fondos[:1]
-        # Las cifras se suman en la moneda del fondo principal: no se mezclan monedas.
-        moneda = principal.currency_id or self.env.company.currency_id
-        fondos_moneda = fondos.filtered(lambda f: f.currency_id == moneda)
-        pagos = self.env["ong.pago"].search([("fondo_id", "in", fondos_moneda.ids)])
-        realizados = pagos.filtered(lambda p: p.estado in ("pagado", "justificado"))
-        por_justificar = pagos.filtered(lambda p: p.estado == "pagado")
-        vencidos = por_justificar.filtered(lambda p: p.fecha_limite_justificacion and p.fecha_limite_justificacion < hoy)
-        celulas = fondos_moneda.asignacion_ids.proyecto_id
+        principal = max(fondos, key=lambda f: self._a_usd(f.monto, f.currency_id), default=fondos.browse())
+        pagos = self.env["ong.pago"].search([("fondo_id", "in", fondos.ids)])
+        realizados = pagos.filtered(lambda p: p.estado in ESTADOS_REALIZADOS)
+        por_justificar = pagos.filtered(lambda p: p.estado in ESTADOS_POR_JUSTIFICAR)
+        vencidos = por_justificar.filtered("plazo_vencido")
+        celulas = self._asignaciones(fondos).proyecto_id
 
         def dinero(monto):
-            return format_amount(self.env, monto, moneda)
+            return format_amount(self.env, monto, usd)
+
+        def en_usd(registros):
+            return sum(self._a_usd(r.monto, r.currency_id) for r in registros)
 
         estados = dict(self.env["ong.pago"]._fields["estado"].selection)
-        monto_total = sum(fondos_moneda.mapped("monto"))
-        pagado = sum(realizados.mapped("monto"))
+        monto_total = en_usd(fondos)
+        pagado = en_usd(realizados)
+        monedas = sorted(set(fondos.currency_id.mapped("name")))
+        saldo = sum(self._a_usd(f.saldo, f.currency_id) for f in fondos)
+        # La coordinación de una célula no decide la distribución: en vez del total de los fondos
+        # y lo que falta asignar, ve lo que se asignó a su célula.
+        vista_celula = not self.env.user.has_group("ong_fondos.group_ong_cooperacion")
+        if vista_celula:
+            monto_total = en_usd(self._asignaciones(fondos))
+            primera = {
+                "titulo": "Asignado a tu célula",
+                "detalle": f"de {plural(len(fondos), 'fondo vigente', 'fondos vigentes')} en {', '.join(monedas)}",
+            }
+        else:
+            primera = {
+                "titulo": "Fondos vigentes",
+                "detalle": f"{plural(len(fondos), 'fondo', 'fondos')} en {', '.join(monedas)} · {dinero(saldo)} por asignar",
+            }
         return {
             "hoy": format_date(self.env, hoy, date_format="EEEE d 'de' MMMM"),
             "usuario": self._usuario(),
-            "moneda": moneda.name,
+            "puede_rendir": self.env.user.has_group("ong_fondos.group_ong_cooperacion"),
+            "moneda": "USD",
             "principal": {"id": principal.id, "nombre": principal.name} if principal else False,
             "cifras": [
                 {
                     "clave": "fondos",
-                    "titulo": "Fondos vigentes",
+                    "titulo": primera["titulo"],
                     "valor": dinero(monto_total),
-                    "detalle": f"{plural(len(fondos_moneda), 'fondo', 'fondos')} · {dinero(sum(fondos_moneda.mapped('saldo')))} por asignar",
+                    "detalle": primera["detalle"],
                     "color": "azul",
                     "icono": "fa-university",
                 },
@@ -59,14 +92,15 @@ class OngTablero(models.AbstractModel):
                     "clave": "pagado",
                     "titulo": "Pagado a células",
                     "valor": dinero(pagado),
-                    "detalle": f"{round(100 * pagado / monto_total) if monto_total else 0} % del total de los fondos",
+                    "detalle": f"{round(100 * pagado / monto_total) if monto_total else 0} % de lo "
+                    + ("asignado" if vista_celula else "recibido de los donantes"),
                     "color": "verde",
                     "icono": "fa-money",
                 },
                 {
                     "clave": "por_justificar",
                     "titulo": "Por justificar",
-                    "valor": dinero(sum(por_justificar.mapped("monto"))),
+                    "valor": dinero(en_usd(por_justificar)),
                     "detalle": f"{plural(len(vencidos), 'pago', 'pagos')} con el plazo vencido" if vencidos else "Ningún plazo vencido",
                     "color": "naranja",
                     "alerta": bool(vencidos),
@@ -83,65 +117,94 @@ class OngTablero(models.AbstractModel):
             ],
             "pagos_por_mes": self._pagos_por_mes(pagos, hoy),
             "distribucion": self._distribucion(principal),
-            "por_celula": self._por_celula(fondos_moneda, dinero),
+            "por_celula": self._por_celula(fondos, dinero),
             "proximos_pagos": [
                 {
                     "id": pago.id,
                     "celula": pago.proyecto_id.name,
                     "fecha": format_date(self.env, pago.fecha_programada),
-                    "monto": dinero(pago.monto),
+                    "monto": format_amount(self.env, pago.monto, pago.currency_id),
                     "estado": pago.estado,
                     "estado_texto": estados[pago.estado],
                 }
                 for pago in pagos.filtered(lambda p: p.estado in ("programado", "aprobado")).sorted("fecha_programada")[:5]
             ],
+            # Primero lo vencido, luego lo que espera revisión, luego el resto por fecha límite.
             "pendientes": [
                 {
                     "id": pago.id,
                     "celula": pago.proyecto_id.name,
-                    "monto": dinero(pago.monto),
+                    "monto": format_amount(self.env, pago.monto, pago.currency_id),
                     "limite": format_date(self.env, pago.fecha_limite_justificacion),
-                    "dias": (pago.fecha_limite_justificacion - hoy).days,
+                    "dias": pago.dias_plazo,
+                    "estado": pago.estado,
                 }
-                for pago in por_justificar.sorted("fecha_limite_justificacion")
+                for pago in por_justificar.sorted(
+                    lambda p: (not p.plazo_vencido, p.estado != "enviado", p.fecha_limite_justificacion or hoy)
+                )[:6]
             ],
         }
 
     # --- Barra lateral y buscador (en todas las pantallas) ---------------------------
 
-    # (texto, ícono, color, acción, grupo requerido)
-    NAVEGACION = [
-        ("Tablero", "fa-th-large", "azul", "ong_tablero.ong_tablero_action", None),
-        ("Fondos", "fa-university", "azul", "ong_fondos.ong_fondo_action", None),
-        ("Asignaciones", "fa-random", "verde", "ong_asignaciones.ong_asignacion_action", None),
-        ("Pagos", "fa-calendar-check-o", "naranja", "ong_pagos.ong_pago_action", None),
-        (
-            "Beneficiarios",
-            "fa-child",
-            "amarillo",
-            "ong_beneficiarios.ong_beneficiario_action",
-            "ong_beneficiarios.group_ong_coordinador_celula",
-        ),
-        ("Células", "fa-users", "lila", "project.open_view_project_all", "project.group_project_user"),
+    # La barra lateral sigue el recorrido del dinero: cada paso es un "compás" numerado.
+    # (paso, número, ícono, color, [(pantalla, acción, grupo requerido)])
+    PASOS = [
+        ("Inicio", "", "fa-th-large", "azul", [("Tablero", "ong_tablero.ong_tablero_action", None)]),
+        ("Fondos", "1", "fa-university", "azul", [
+            ("Fondos", "ong_fondos.ong_fondo_action", None),
+            ("Donantes", "ong_fondos.ong_donante_action", None),
+        ]),
+        ("Distribución", "2", "fa-random", "verde", [
+            ("Por célula", "ong_asignaciones.ong_asignacion_action", None),
+            ("Partidas", "ong_actividades.ong_partida_action", None),
+        ]),
+        ("Células", "3", "fa-users", "lila", [
+            ("Células", "ong_asignaciones.ong_celula_action", "project.group_project_user"),
+            ("Actividades", "ong_actividades.ong_actividad_action", "project.group_project_user"),
+        ]),
+        ("Pagos y justificaciones", "4", "fa-calendar-check-o", "naranja", [
+            ("Cronograma", "ong_pagos.ong_pago_action", None),
+            ("Por justificar", "ong_pagos.ong_pago_action_por_justificar", None),
+            ("Seguimiento", "ong_pagos.ong_pago_action_seguimiento", None),
+        ]),
+        ("Impacto", "5", "fa-heart", "amarillo", [
+            ("Indicadores", "ong_tablero.ong_impacto_action", None),
+            ("Beneficiarios", "ong_beneficiarios.ong_beneficiario_action", "ong_fondos.group_ong_coordinador_celula"),
+        ]),
+        ("Rendición", "6", "fa-file-pdf-o", "azul", [
+            ("Informe al donante", "ong_rendicion.ong_rendicion_action", "ong_fondos.group_ong_cooperacion"),
+        ]),
     ]
     HERRAMIENTAS = [
         ("Conversaciones", "fa-comments-o", "verde", "mail.action_discuss", None),
         ("Ajustes", "fa-cog", "gris", "base_setup.action_general_configuration", "base.group_system"),
     ]
 
+    def _accion(self, xmlid, grupo):
+        accion = self.env.ref(xmlid, raise_if_not_found=False)
+        if accion and (not grupo or self.env.user.has_group(grupo)):
+            return accion
+        return None
+
     @api.model
     def obtener_navegacion(self):
-        """Usuario y accesos de la barra lateral: solo lo que su rol le permite abrir."""
-
-        def items(lista):
-            resultado = []
-            for texto, icono, color, xmlid, grupo in lista:
-                accion = self.env.ref(xmlid, raise_if_not_found=False)
-                if accion and (not grupo or self.env.user.has_group(grupo)):
-                    resultado.append({"texto": texto, "icono": icono, "color": color, "accion": xmlid, "accion_id": accion.id})
-            return resultado
-
-        return {"usuario": self._usuario(), "gestion": items(self.NAVEGACION), "herramientas": items(self.HERRAMIENTAS)}
+        """Usuario y pasos de la barra lateral: solo las pantallas que su rol le permite abrir."""
+        pasos = []
+        for texto, numero, icono, color, pantallas in self.PASOS:
+            items = []
+            for nombre, xmlid, grupo in pantallas:
+                accion = self._accion(xmlid, grupo)
+                if accion:
+                    items.append({"texto": nombre, "accion": xmlid, "accion_id": accion.id})
+            if items:
+                pasos.append({"texto": texto, "numero": numero, "icono": icono, "color": color, "items": items})
+        herramientas = []
+        for texto, icono, color, xmlid, grupo in self.HERRAMIENTAS:
+            accion = self._accion(xmlid, grupo)
+            if accion:
+                herramientas.append({"texto": texto, "icono": icono, "color": color, "accion": xmlid, "accion_id": accion.id})
+        return {"usuario": self._usuario(), "pasos": pasos, "herramientas": herramientas}
 
     @api.model
     def buscar(self, texto):
@@ -171,18 +234,46 @@ class OngTablero(models.AbstractModel):
 
     def _usuario(self):
         user = self.env.user
-        if user.has_group("ong_beneficiarios.group_ong_gestion_central"):
+        if user.has_group("ong_fondos.group_ong_gestion_central"):
             rol = "Gestión central"
-        elif user.has_group("ong_beneficiarios.group_ong_coordinador_celula"):
+        elif user.has_group("ong_fondos.group_ong_cooperacion"):
+            rol = "Cooperación y rendición"
+        elif user.has_group("ong_fondos.group_ong_coordinador_celula"):
             rol = "Coordinación de célula"
         else:
             rol = "Equipo de la ONG"
         return {"id": user.id, "nombre": user.name, "rol": rol, "empresa": self.env.company.name}
 
+    # --- Selector «Ver como» (solo en modo demo) ---
+
+    def _ver_como_usuarios(self):
+        # Nunca un administrador técnico, aunque alguien lo marque por error.
+        usuarios = self.env["res.users"].search([("ong_ver_como", "=", True)], order="id")
+        return usuarios.filtered(lambda u: not u._is_system())
+
+    # sudo(): la lista del selector debe ser la misma para todos; la coordinación de una célula no
+    # necesariamente puede leer a los demás usuarios. Solo se leen nombre y rol.
+    def _ver_como_permitido(self):
+        activo = self.env["ir.config_parameter"].sudo().get_param("ong_tablero.selector_roles")
+        user = self.env.user
+        return bool(activo) and (user._is_system() or user in self.sudo()._ver_como_usuarios())
+
+    @api.model
+    def obtener_ver_como(self):
+        """Personas del selector, con su rol. Vacío si el modo demo está apagado o el usuario no participa."""
+        if not self._ver_como_permitido():
+            return []
+        resultado = []
+        for usuario in self.sudo()._ver_como_usuarios():
+            datos = self.with_user(usuario)._usuario()
+            datos["actual"] = usuario == self.env.user
+            resultado.append(datos)
+        return resultado
+
     def _pagos_por_mes(self, pagos, hoy):
         """Ventana de 12 meses: los 5 anteriores, el actual y los 6 siguientes.
 
-        Pagado se ubica por la fecha de pago; lo pendiente (programado o aprobado), por la
+        En USD. Pagado se ubica por la fecha de pago; lo pendiente (programado o aprobado), por la
         fecha prevista. Así el gráfico muestra lo hecho y lo que viene.
         """
         inicio = fields.Date.start_of(fields.Date.subtract(hoy, months=5), "month")
@@ -190,14 +281,15 @@ class OngTablero(models.AbstractModel):
         indice = {(m.year, m.month): i for i, m in enumerate(meses)}
         pagado, programado = [0.0] * 12, [0.0] * 12
         for pago in pagos:
-            if pago.estado in ("pagado", "justificado") and pago.fecha_pago:
+            monto = self._a_usd(pago.monto, pago.currency_id)
+            if pago.estado in ESTADOS_REALIZADOS and pago.fecha_pago:
                 i = indice.get((pago.fecha_pago.year, pago.fecha_pago.month))
                 if i is not None:
-                    pagado[i] += pago.monto
+                    pagado[i] += monto
             elif pago.estado in ("programado", "aprobado"):
                 i = indice.get((pago.fecha_programada.year, pago.fecha_programada.month))
                 if i is not None:
-                    programado[i] += pago.monto
+                    programado[i] += monto
         return {
             "meses": [f"{MESES[m.month - 1]} {str(m.year)[2:]}" for m in meses],
             "pagado": pagado,
@@ -205,11 +297,17 @@ class OngTablero(models.AbstractModel):
             "actual": 5,
         }
 
+    def _asignaciones(self, fondos):
+        # Con search() y no con fondos.asignacion_ids: un One2many trae TODAS las asignaciones del
+        # fondo, también las de otras células, y la coordinación no puede leerlas. search() aplica
+        # las reglas de registro y devuelve solo las que el usuario puede ver.
+        return self.env["ong.asignacion"].search([("fondo_id", "in", fondos.ids)])
+
     def _distribucion(self, fondo):
         if not fondo:
             return {"etiquetas": [], "valores": [], "total": ""}
         montos = defaultdict(float)
-        for asignacion in fondo.asignacion_ids:
+        for asignacion in self._asignaciones(fondo):
             montos[asignacion.proyecto_id.name] += asignacion.monto
         etiquetas = list(montos) + ["Por asignar"]
         valores = list(montos.values()) + [fondo.saldo]
@@ -221,14 +319,15 @@ class OngTablero(models.AbstractModel):
 
     def _por_celula(self, fondos, dinero):
         filas = defaultdict(lambda: {"asignado": 0.0, "pagado": 0.0, "justificado": 0.0, "beneficiarios": 0})
-        for asignacion in fondos.asignacion_ids:
+        for asignacion in self._asignaciones(fondos):
             fila = filas[asignacion.proyecto_id]
-            fila["asignado"] += asignacion.monto
+            moneda = asignacion.currency_id
+            fila["asignado"] += self._a_usd(asignacion.monto, moneda)
             for pago in asignacion.pago_ids:
-                if pago.estado in ("pagado", "justificado"):
-                    fila["pagado"] += pago.monto
+                if pago.estado in ESTADOS_REALIZADOS:
+                    fila["pagado"] += self._a_usd(pago.monto, moneda)
                 if pago.estado == "justificado":
-                    fila["justificado"] += pago.monto
+                    fila["justificado"] += self._a_usd(pago.monto, moneda)
         resultado = []
         for celula, fila in sorted(filas.items(), key=lambda item: item[0].name):
             resultado.append(

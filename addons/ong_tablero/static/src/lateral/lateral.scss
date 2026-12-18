@@ -111,6 +111,32 @@ $ong-colores: (
     &:hover { background: $ong-fondo; }
     &.activo { background: rgba(#0073D6, 0.1); color: #0058A6; font-weight: 600; }
 }
+// Pasos numerados ("compases") y sus pantallas, desplegadas solo en el paso activo.
+.o_ong_paso_numero { font-weight: 800; font-size: 15px; }
+.o_ong_paso_pantallas {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    margin: 0 0 6px 26px;
+    padding-left: 14px;
+    border-left: 2px solid $ong-linea;
+}
+@each $nombre, $color in $ong-colores {
+    .o_ong_borde_paso_#{$nombre} { border-left-color: rgba($color, 0.55); }
+}
+.o_ong_paso_pantalla {
+    padding: 6px 12px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: $ong-suave;
+    font-size: 14px;
+    text-align: left;
+    &:hover { background: $ong-fondo; color: $ong-tinta; }
+    &.activo { background: rgba(#0073D6, 0.1); color: #0058A6; font-weight: 600; }
+}
+.o_ong_paso_cabecera.activo { background: transparent; color: $ong-tinta; font-weight: 700; }
+
 .o_ong_lateral_persona {
     display: flex;
     align-items: center;

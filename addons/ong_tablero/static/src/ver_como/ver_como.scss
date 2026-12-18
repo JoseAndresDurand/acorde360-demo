@@ -1,0 +1,55 @@
+.o_ong_ver_como_boton {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 36px;
+    padding: 0 14px;
+    border: 1px solid $ong-azul;
+    border-radius: 999px;
+    background: rgba($ong-azul, 0.08);
+    color: $ong-azul;
+    font-size: 14px;
+    white-space: nowrap;
+
+    &:hover {
+        background: rgba($ong-azul, 0.16);
+    }
+}
+
+.o_ong_ver_como_titulo {
+    padding: 8px 16px 4px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #6B7280;
+}
+
+.o_ong_ver_como_persona {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 260px;
+    padding: 4px 0;
+
+    small {
+        color: #6B7280;
+    }
+}
+
+.o_ong_ver_como_avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: $ong-lila;
+    color: #FFFFFF;
+    font-weight: 700;
+    font-size: 13px;
+}
+
+.o_ong_ver_como_actual .o_ong_ver_como_avatar {
+    background: $ong-azul;
+}

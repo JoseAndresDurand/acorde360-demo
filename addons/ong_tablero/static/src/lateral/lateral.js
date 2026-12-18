@@ -32,6 +32,17 @@ export class OngLateral extends Component {
         this.action.doAction(item.accion, { clearBreadcrumbs: true });
     }
 
+    // Un paso está activo si la pantalla abierta es una de las suyas: entonces se despliegan
+    // sus pantallas debajo. Así se ve en qué compás de la gestión se está.
+    pasoActivo(paso) {
+        return paso.items.some((item) => item.accion_id === this.state.accionActual);
+    }
+
+    abrirPaso(paso) {
+        const activa = paso.items.find((item) => item.accion_id === this.state.accionActual);
+        this.abrir(activa || paso.items[0]);
+    }
+
     async abrirPerfil() {
         const accion = await this.orm.call("res.users", "action_get");
         this.action.doAction(accion);

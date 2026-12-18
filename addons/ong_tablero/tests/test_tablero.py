@@ -7,11 +7,16 @@ class TestTablero(TransactionCase):
     def setUpClass(cls):
         super().setUpClass()
         donante = cls.env["res.partner"].create({"name": "Donante Ficticio"})
-        cls.fondo = cls.env["ong.fondo"].create({"name": "Fondo Tablero", "donante_id": donante.id, "monto": 1000.0})
+        cls.fondo = cls.env["ong.fondo"].create(
+            {"name": "Fondo Tablero", "donante_id": donante.id, "monto": 1000.0, "currency_id": cls.env.ref("base.USD").id}
+        )
         cls.fondo.action_activar()
-        celula = cls.env["project.project"].create({"name": "Célula Tablero"})
+        cls.coordinadora = new_test_user(
+            cls.env, login="coord_cifras", groups="base.group_user,project.group_project_user,ong_fondos.group_ong_coordinador_celula"
+        )
+        celula = cls.env["project.project"].create({"name": "Célula Tablero", "user_id": cls.coordinadora.id})
         asignacion = cls.env["ong.asignacion"].create({"fondo_id": cls.fondo.id, "proyecto_id": celula.id, "monto": 600.0})
-        cls.env["ong.beneficiario"].create([{"proyecto_id": celula.id, "rango_edad": "06_08"} for _ in range(2)])
+        cls.env["ong.beneficiario"].create([{"proyecto_id": celula.id, "rango_edad": "06_08", "sexo": "nina"} for _ in range(2)])
         pago = cls.env["ong.pago"].create({"asignacion_id": asignacion.id, "monto": 250, "fecha_programada": "2026-03-01"})
         pago.action_aprobar()
         pago.action_pagar()
@@ -21,15 +26,22 @@ class TestTablero(TransactionCase):
         return next(c for c in datos["cifras"] if c["clave"] == clave)
 
     def test_cifras_del_fondo(self):
-        datos = self.env["ong.tablero"].obtener_datos()
+        # Como la coordinadora de la célula: solo ve lo suyo, aunque la base traiga el escenario de la demo.
+        datos = self.env["ong.tablero"].with_user(self.coordinadora).obtener_datos()
         celula = next(f for f in datos["por_celula"] if f["celula"] == "Célula Tablero")
         self.assertEqual((celula["asignado"], celula["pagado"], celula["justificado"]), (600, 250, 0))
-        self.assertTrue(any(p["celula"] == "Célula Tablero" for p in datos["pendientes"]))
+        self.assertEqual({p["celula"] for p in datos["pendientes"]}, {"Célula Tablero"})
         self.assertTrue(any(p["celula"] == "Célula Tablero" for p in datos["proximos_pagos"]))
+
+    def test_pendientes_vencidos_primero(self):
+        pendientes = self.env["ong.tablero"].obtener_datos()["pendientes"]
+        self.assertLessEqual(len(pendientes), 6)
+        vencidos = [p["dias"] < 0 for p in pendientes]
+        self.assertEqual(vencidos, sorted(vencidos, reverse=True), "Los vencidos van arriba")
 
     def test_usuario_y_rol_visibles(self):
         coordinadora = new_test_user(
-            self.env, login="coord_tablero", groups="base.group_user,project.group_project_user,ong_beneficiarios.group_ong_coordinador_celula"
+            self.env, login="coord_tablero", groups="base.group_user,project.group_project_user,ong_fondos.group_ong_coordinador_celula"
         )
         datos = self.env["ong.tablero"].with_user(coordinadora).obtener_datos()
         self.assertEqual(datos["usuario"]["nombre"], coordinadora.name)
@@ -37,12 +49,16 @@ class TestTablero(TransactionCase):
 
     def test_navegacion_segun_rol(self):
         coordinadora = new_test_user(
-            self.env, login="coord_nav", groups="base.group_user,project.group_project_user,ong_beneficiarios.group_ong_coordinador_celula"
+            self.env, login="coord_nav", groups="base.group_user,project.group_project_user,ong_fondos.group_ong_coordinador_celula"
         )
         datos = self.env["ong.tablero"].with_user(coordinadora).obtener_navegacion()
-        textos = [item["texto"] for item in datos["gestion"] + datos["herramientas"]]
+        textos = [paso["texto"] for paso in datos["pasos"]] + [item["texto"] for item in datos["herramientas"]]
+        textos += [item["texto"] for paso in datos["pasos"] for item in paso["items"]]
         self.assertIn("Beneficiarios", textos)
         self.assertNotIn("Ajustes", textos, "Solo administración ve Ajustes")
+        self.assertNotIn("Rendición", textos, "La coordinación no emite la rendición al donante")
+        numeros = [paso["numero"] for paso in datos["pasos"] if paso["numero"]]
+        self.assertEqual(numeros, sorted(numeros), "Los pasos siguen el orden del dinero")
 
     def test_buscador(self):
         Tablero = self.env["ong.tablero"]
@@ -50,3 +66,32 @@ class TestTablero(TransactionCase):
         por_donante = Tablero.buscar("Donante Ficticio")
         self.assertIn("Fondo Tablero", [r["nombre"] for r in por_donante])
         self.assertIn("Célula Tablero", [r["nombre"] for r in Tablero.buscar("Célula Tab")])
+
+    def test_selector_ver_como(self):
+        Tablero = self.env["ong.tablero"]
+        coordinadora = new_test_user(
+            self.env, login="coord_vc", groups="project.group_project_user,ong_fondos.group_ong_coordinador_celula"
+        )
+        cooperacion = new_test_user(self.env, login="coop_vc", groups="ong_fondos.group_ong_cooperacion")
+        (coordinadora | cooperacion | self.env.ref("base.user_admin")).ong_ver_como = True
+        self.env["ir.config_parameter"].set_param("ong_tablero.selector_roles", "True")
+
+        personas = Tablero.with_user(coordinadora).obtener_ver_como()
+        nombres = [p["nombre"] for p in personas]
+        self.assertIn(cooperacion.name, nombres)
+        self.assertNotIn(self.env.ref("base.user_admin").name, nombres, "Un administrador técnico nunca aparece")
+        actual = next(p for p in personas if p["actual"])
+        self.assertEqual(actual["rol"], "Coordinación de célula")
+
+        otro = new_test_user(self.env, login="otro_vc", groups="base.group_user")
+        self.assertEqual(Tablero.with_user(otro).obtener_ver_como(), [], "Fuera del selector no se ve")
+        self.env["ir.config_parameter"].set_param("ong_tablero.selector_roles", False)
+        self.assertEqual(Tablero.with_user(coordinadora).obtener_ver_como(), [], "Sin modo demo no hay selector")
+
+    def test_impacto(self):
+        datos = self.env["ong.tablero"].obtener_impacto()
+        fila = next(f for f in datos["tabla"] if f["celula"] == "Célula Tablero")
+        self.assertEqual((fila["alcanzados"], fila["ninas"]), (2, 2))
+        self.assertEqual(fila["pagado"], 250)
+        titulos = [k["titulo"] for k in datos["kpis"]]
+        self.assertIn("Costo por beneficiario", titulos)

@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="ong_tablero.Impacto">
+        <div class="o_ong_tablero o_ong_impacto o_action">
+            <main t-if="state.datos" class="o_ong_principal">
+                <t t-set="datos" t-value="state.datos"/>
+                <header class="o_ong_encabezado">
+                    <div>
+                        <h1>Impacto <t t-if="datos.alcance == 'celula'">de tu célula</t></h1>
+                        <p>La rentabilidad social: a quién llegó el dinero y con qué eficiencia. Montos en USD.</p>
+                    </div>
+                    <div class="o_ong_filtros">
+                        <select t-if="datos.filtros.fondos.length > 1" class="form-select" aria-label="Fondo"
+                                t-on-change="(ev) => this.filtrar('fondo_id', ev)">
+                            <option value="">Todos los fondos</option>
+                            <t t-foreach="datos.filtros.fondos" t-as="f" t-key="f.id">
+                                <option t-att-value="f.id" t-att-selected="f.id === datos.filtros.fondo_id" t-out="f.nombre"/>
+                            </t>
+                        </select>
+                        <select t-if="datos.filtros.celulas.length > 1" class="form-select" aria-label="Célula"
+                                t-on-change="(ev) => this.filtrar('celula_id', ev)">
+                            <option value="">Todas las células</option>
+                            <t t-foreach="datos.filtros.celulas" t-as="c" t-key="c.id">
+                                <option t-att-value="c.id" t-att-selected="c.id === datos.filtros.celula_id" t-out="corto(c.nombre)"/>
+                            </t>
+                        </select>
+                        <select class="form-select" aria-label="Año" t-on-change="(ev) => this.filtrar('anio', ev)">
+                            <option value="">Todo el período</option>
+                            <t t-foreach="datos.filtros.anios" t-as="a" t-key="a">
+                                <option t-att-value="a" t-att-selected="a === datos.filtros.anio" t-out="a"/>
+                            </t>
+                        </select>
+                    </div>
+                </header>
+
+                <section class="o_ong_cifras o_ong_cifras_6">
+                    <t t-foreach="datos.kpis" t-as="kpi" t-key="kpi.titulo">
+                        <div t-attf-class="o_ong_tarjeta o_ong_cifra o_ong_borde_#{kpi.color}">
+                            <div class="o_ong_cifra_cabecera">
+                                <span t-attf-class="o_ong_punto o_ong_bg_#{kpi.color}"><i t-attf-class="fa #{kpi.icono}" aria-hidden="true"/></span>
+                                <span t-out="kpi.titulo"/>
+                            </div>
+                            <div class="o_ong_cifra_valor" t-out="kpi.valor"/>
+                            <div class="o_ong_cifra_detalle" t-out="kpi.detalle"/>
+                            <span class="o_ong_criterio" t-out="kpi.criterio"/>
+                        </div>
+                    </t>
+                </section>
+
+                <section class="o_ong_fila o_ong_fila_impacto">
+                    <div class="o_ong_tarjeta o_ong_ancho">
+                        <h2>Niñas y niños alcanzados frente a la meta</h2>
+                        <p class="o_ong_ayuda">Por célula y por sexo. La línea punteada es la meta comprometida.</p>
+                        <div class="o_ong_grafico"><canvas t-ref="alcance"/></div>
+                    </div>
+                    <div class="o_ong_tarjeta">
+                        <h2>Por edad y sexo</h2>
+                        <p class="o_ong_ayuda">Datos desagregados, como los pide la cooperación.</p>
+                        <div class="o_ong_grafico"><canvas t-ref="edades"/></div>
+                    </div>
+                </section>
+
+                <section class="o_ong_fila o_ong_fila_impacto">
+                    <div class="o_ong_tarjeta">
+                        <h2>Costo por beneficiario</h2>
+                        <p class="o_ong_ayuda">Gasto ejecutado en actividades ÷ niñas y niños atendidos (USD).</p>
+                        <div class="o_ong_grafico"><canvas t-ref="costo"/></div>
+                    </div>
+                    <div class="o_ong_tarjeta o_ong_ancho">
+                        <h2>Ejecución del presupuesto frente al tiempo</h2>
+                        <p class="o_ong_ayuda">Si la barra azul es mucho más corta que la gris, el fondo va atrasado.</p>
+                        <div class="o_ong_grafico"><canvas t-ref="ejecucion"/></div>
+                    </div>
+                </section>
+
+                <section class="o_ong_fila o_ong_fila_impacto3">
+                    <div class="o_ong_tarjeta">
+                        <h2>Actividades por célula</h2>
+                        <div class="o_ong_grafico"><canvas t-ref="actividades"/></div>
+                    </div>
+                    <div class="o_ong_tarjeta">
+                        <h2>Pagado y ya justificado, mes a mes</h2>
+                        <div class="o_ong_grafico"><canvas t-ref="justificacion"/></div>
+                    </div>
+                    <div class="o_ong_tarjeta">
+                        <h2>¿Quién financia?</h2>
+                        <p class="o_ong_ayuda">Depender de un solo donante es un riesgo para la sostenibilidad.</p>
+                        <div class="o_ong_grafico"><canvas t-ref="donantes"/></div>
+                    </div>
+                </section>
+
+                <section class="o_ong_tarjeta o_ong_tabla_impacto">
+                    <h2>Impacto por célula</h2>
+                    <div class="table-responsive">
+                        <table class="o_ong_tabla">
+                            <thead>
+                                <tr>
+                                    <th>Célula</th>
+                                    <th class="text-end">Alcanzados / meta</th>
+                                    <th class="text-end">Niñas</th>
+                                    <th class="text-end">Ejecutado</th>
+                                    <th class="text-end">Costo por beneficiario</th>
+                                    <th class="text-end">Por cada 1 000 USD</th>
+                                    <th class="text-end">Actividades</th>
+                                    <th class="text-end">Justificado</th>
+                                    <th class="text-end">Días para justificar</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="datos.tabla" t-as="fila" t-key="fila.id">
+                                    <tr role="button" t-on-click="() => this.abrirCelula(fila.id)">
+                                        <td>
+                                            <div class="fw-semibold" t-out="corto(fila.celula)"/>
+                                            <small class="text-muted" t-out="fila.lugar"/>
+                                        </td>
+                                        <td class="text-end">
+                                            <t t-out="fila.alcanzados"/> / <t t-out="fila.meta"/>
+                                            <div class="o_ong_barra_fondo mt-1">
+                                                <div class="o_ong_barra_valor" t-attf-style="width: #{Math.min(fila.pct_meta, 100)}%; background: #BE7DE6"/>
+                                            </div>
+                                        </td>
+                                        <td class="text-end"><t t-out="fila.pct_ninas"/> %</td>
+                                        <td class="text-end text-nowrap" t-out="fila.ejecutado_texto"/>
+                                        <td class="text-end text-nowrap" t-out="fila.costo_texto"/>
+                                        <td class="text-end" t-out="fila.por_mil"/>
+                                        <td class="text-end"><t t-out="fila.actividades_hechas"/> de <t t-out="fila.actividades_exigibles"/></td>
+                                        <td t-attf-class="text-end #{fila.pct_justificado &lt; 50 ? 'text-danger fw-bold' : ''}"><t t-out="fila.pct_justificado"/> %</td>
+                                        <td class="text-end"><t t-out="fila.dias_justificar === null ? '—' : fila.dias_justificar"/></td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div t-if="datos.ods.length" class="o_ong_ods">
+                        <strong>Aporte a los ODS:</strong>
+                        <t t-foreach="datos.ods" t-as="o" t-key="o.fondo">
+                            <span class="o_ong_chip"><t t-out="o.fondo"/> · <t t-out="o.ods"/></span>
+                        </t>
+                    </div>
+                    <p class="o_ong_ayuda mt-3 mb-0">
+                        Indicadores según los criterios de evaluación del CAD-OCDE (eficacia, eficiencia e impacto).
+                        Los beneficiarios se cuentan de forma anónima; nunca se muestran uno por uno.
+                    </p>
+                </section>
+            </main>
+        </div>
+    </t>
+</templates>

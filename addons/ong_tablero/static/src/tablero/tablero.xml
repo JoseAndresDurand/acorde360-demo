@@ -12,7 +12,7 @@
                             <t t-if="datos.principal">Fondo principal: <strong t-out="datos.principal.nombre"/>.</t>
                         </p>
                     </div>
-                    <button t-if="datos.principal" type="button" class="btn btn-primary btn-lg o_ong_pildora"
+                    <button t-if="datos.principal and datos.puede_rendir" type="button" class="btn btn-primary btn-lg o_ong_pildora"
                             t-on-click="descargarRendicion">
                         <i class="fa fa-file-pdf-o me-2" aria-hidden="true"/>Descargar rendición al donante
                     </button>
@@ -42,7 +42,7 @@
                 <section class="o_ong_fila o_ong_fila_1">
                     <div class="o_ong_tarjeta o_ong_ancho">
                         <h2>Pagos a células, mes a mes</h2>
-                        <p class="o_ong_ayuda">Azul: lo ya pagado. Naranja: lo que toca pagar en los próximos meses (<t t-out="datos.moneda"/>).</p>
+                        <p class="o_ong_ayuda">Azul: lo ya pagado. Naranja: lo que toca pagar en los próximos meses. Todo en <t t-out="datos.moneda"/>.</p>
                         <div class="o_ong_grafico"><canvas t-ref="lienzoMeses"/></div>
                     </div>
                     <div class="o_ong_tarjeta">
@@ -103,7 +103,7 @@
                         </t>
                     </div>
                     <div class="o_ong_tarjeta o_ong_ancho">
-                        <h2>Asignado, pagado y justificado por célula</h2>
+                        <h2>Asignado, pagado y justificado por célula (USD)</h2>
                         <p class="o_ong_ayuda">Si la barra amarilla es más baja que la verde, la célula tiene gastos por justificar.</p>
                         <div class="o_ong_grafico"><canvas t-ref="lienzoCelulas"/></div>
                     </div>
@@ -114,13 +114,15 @@
                             <t t-foreach="datos.pendientes" t-as="pendiente" t-key="pendiente.id">
                                 <li role="button" t-on-click="() => this.abrirPago(pendiente.id)"
                                     t-attf-class="#{pendiente.dias &lt; 0 ? 'vencido' : ''}">
-                                    <span t-attf-class="o_ong_punto #{pendiente.dias &lt; 0 ? 'o_ong_bg_naranja' : 'o_ong_bg_verde'}">
-                                        <i t-attf-class="fa #{pendiente.dias &lt; 0 ? 'fa-exclamation' : 'fa-clock-o'}" aria-hidden="true"/>
+                                    <span t-attf-class="o_ong_punto #{pendiente.dias &lt; 0 ? 'o_ong_bg_naranja' : (pendiente.estado == 'enviado' ? 'o_ong_bg_azul' : 'o_ong_bg_verde')}">
+                                        <i t-attf-class="fa #{pendiente.dias &lt; 0 ? 'fa-exclamation' : (pendiente.estado == 'enviado' ? 'fa-inbox' : 'fa-clock-o')}" aria-hidden="true"/>
                                     </span>
                                     <div>
                                         <strong t-out="corto(pendiente.celula)"/> · <t t-out="pendiente.monto"/>
                                         <div class="o_ong_ayuda mb-0">
-                                            <t t-if="pendiente.dias &lt; 0">Venció el <t t-out="pendiente.limite"/> (hace <t t-out="-pendiente.dias"/> días)</t>
+                                            <t t-if="pendiente.estado == 'enviado'">Enviada: espera la revisión de gestión central</t>
+                                            <t t-elif="pendiente.estado == 'observado' and pendiente.dias &gt;= 0">Observada: la célula debe corregirla</t>
+                                            <t t-elif="pendiente.dias &lt; 0">Venció el <t t-out="pendiente.limite"/> (hace <t t-out="-pendiente.dias"/> días)</t>
                                             <t t-else="">Plazo hasta el <t t-out="pendiente.limite"/> (quedan <t t-out="pendiente.dias"/> días)</t>
                                         </div>
                                     </div>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="ong_tablero.VerComo">
+        <div t-if="state.personas.length" class="o_ong_ver_como d-flex align-items-center">
+            <Dropdown position="'bottom-end'" menuClass="'o_ong_ver_como_menu'">
+                <button type="button" class="o_ong_ver_como_boton" t-att-disabled="state.cambiando"
+                        data-tooltip="Ver la demo con otro rol">
+                    <i class="fa fa-eye" aria-hidden="true"/>
+                    <span class="o_ong_ver_como_etiqueta d-none d-md-inline">Ver como</span>
+                    <strong t-if="actual" t-out="actual.rol"/>
+                    <i class="fa fa-angle-down" aria-hidden="true"/>
+                </button>
+                <t t-set-slot="content">
+                    <div class="o_ong_ver_como_titulo">Ver la demo como…</div>
+                    <t t-foreach="state.personas" t-as="persona" t-key="persona.id">
+                        <DropdownItem onSelected="() => this.cambiar(persona)">
+                            <div class="o_ong_ver_como_persona" t-att-class="{'o_ong_ver_como_actual': persona.actual}">
+                                <span class="o_ong_ver_como_avatar" t-out="iniciales(persona.nombre)"/>
+                                <span class="d-flex flex-column">
+                                    <span class="fw-bold" t-out="persona.nombre"/>
+                                    <small t-out="persona.rol"/>
+                                </span>
+                                <i t-if="persona.actual" class="fa fa-check ms-auto" aria-label="Rol actual"/>
+                            </div>
+                        </DropdownItem>
+                    </t>
+                </t>
+            </Dropdown>
+        </div>
+    </t>
+</templates>
