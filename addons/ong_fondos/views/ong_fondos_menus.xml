@@ -1,8 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <!-- El menú sigue el recorrido del dinero, de arriba hacia abajo: es la "partitura" de la gestión.
+         Aquí se definen los pasos; cada módulo cuelga sus pantallas del paso que le corresponde.
+         Un paso sin pantallas visibles para el usuario no se muestra. -->
     <menuitem id="ong_menu_root" name="ONG" sequence="20">
-        <menuitem id="ong_menu_fondos" name="Fondos" sequence="10">
+        <menuitem id="ong_menu_fondos" name="1 · Fondos" sequence="10">
             <menuitem id="ong_fondo_menu" action="ong_fondo_action" sequence="10"/>
+            <menuitem id="ong_donante_menu" action="ong_donante_action" sequence="20"/>
         </menuitem>
+        <menuitem id="ong_menu_distribucion" name="2 · Distribución" sequence="20"/>
+        <menuitem id="ong_menu_celulas" name="3 · Células" sequence="30"/>
+        <menuitem id="ong_menu_pagos_paso" name="4 · Pagos y justificaciones" sequence="40"/>
+        <menuitem id="ong_menu_impacto" name="5 · Impacto" sequence="50"/>
+        <menuitem id="ong_menu_rendicion" name="6 · Rendición" sequence="60"/>
     </menuitem>
 </odoo>

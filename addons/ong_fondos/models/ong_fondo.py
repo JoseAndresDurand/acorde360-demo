@@ -32,6 +32,10 @@ class OngFondo(models.Model):
         tracking=True,
     )
     restricciones = fields.Text(string="Restricciones de uso")
+    ods = fields.Char(
+        string="ODS",
+        help="Objetivos de Desarrollo Sostenible a los que aporta el fondo, por ejemplo: ODS 4 · ODS 5.",
+    )
 
     @api.constrains("monto")
     def _check_monto(self):

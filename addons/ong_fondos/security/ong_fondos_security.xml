@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Roles de la ONG. Viven en el módulo base (fondos) porque todos los demás módulos los usan.
+         Es una escalera: cada rol incluye los permisos del anterior.
+           Coordinación de célula → ve y trabaja solo lo de sus células.
+           Cooperación y rendición → además lee todo (fondos, impacto, informes), sin aprobar nada.
+           Gestión central        → además crea, distribuye y aprueba. -->
+    <record id="privilege_ong_rol" model="res.groups.privilege">
+        <field name="name">ONG · Rol</field>
+        <field name="category_id" ref="base.module_category_services"/>
+    </record>
+
+    <record id="group_ong_coordinador_celula" model="res.groups">
+        <field name="name">Coordinación de célula</field>
+        <field name="comment">Ve los fondos asignados a sus células; registra actividades, beneficiarios y justificaciones.</field>
+        <field name="sequence">10</field>
+        <field name="privilege_id" ref="privilege_ong_rol"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <record id="group_ong_cooperacion" model="res.groups">
+        <field name="name">Cooperación y rendición de cuentas</field>
+        <field name="comment">Lee todos los fondos, pagos e impacto, y prepara los informes para los donantes.</field>
+        <field name="sequence">15</field>
+        <field name="privilege_id" ref="privilege_ong_rol"/>
+        <field name="implied_ids" eval="[(4, ref('group_ong_coordinador_celula'))]"/>
+    </record>
+
+    <record id="group_ong_gestion_central" model="res.groups">
+        <field name="name">Gestión central</field>
+        <field name="comment">Recibe los fondos, los distribuye y aprueba pagos y justificaciones.</field>
+        <field name="sequence">20</field>
+        <field name="privilege_id" ref="privilege_ong_rol"/>
+        <field name="implied_ids" eval="[(4, ref('group_ong_cooperacion'))]"/>
+        <field name="user_ids" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+    </record>
+
+    <!-- Fondos: quien coordina una célula solo ve los fondos asignados a ella. Esa regla vive en
+         ong_asignaciones, porque es ahí donde un fondo se une a una célula. -->
+</odoo>
