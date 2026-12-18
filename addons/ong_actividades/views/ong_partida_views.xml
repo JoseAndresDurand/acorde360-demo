@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="ong_partida_view_list" model="ir.ui.view">
+        <field name="name">ong.partida.list</field>
+        <field name="model">ong.partida</field>
+        <field name="arch" type="xml">
+            <list expand="1" decoration-danger="saldo &lt; 0">
+                <field name="sequence" widget="handle"/>
+                <field name="fondo_id"/>
+                <field name="name"/>
+                <field name="monto" sum="Presupuesto"/>
+                <field name="monto_ejecutado" sum="Ejecutado"/>
+                <field name="saldo" sum="Saldo"/>
+                <field name="porcentaje_ejecucion" widget="progressbar"/>
+                <field name="currency_id" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="ong_partida_view_form" model="ir.ui.view">
+        <field name="name">ong.partida.form</field>
+        <field name="model">ong.partida</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name" placeholder="Materiales educativos"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="fondo_id" options="{'no_create': True}"/>
+                            <field name="monto"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="monto_ejecutado"/>
+                            <field name="saldo"/>
+                            <field name="porcentaje_ejecucion" widget="progressbar"/>
+                        </group>
+                    </group>
+                    <field name="actividad_ids" readonly="1">
+                        <list>
+                            <field name="project_id"/>
+                            <field name="name"/>
+                            <field name="ong_monto_ejecutado" sum="Ejecutado"/>
+                            <field name="ong_currency_id" column_invisible="True"/>
+                            <field name="state"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="ong_partida_view_search" model="ir.ui.view">
+        <field name="name">ong.partida.search</field>
+        <field name="model">ong.partida</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="fondo_id"/>
+                <group>
+                    <filter name="por_fondo" string="Fondo" context="{'group_by': 'fondo_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="ong_partida_action" model="ir.actions.act_window">
+        <field name="name">Partidas presupuestarias</field>
+        <field name="res_model">ong.partida</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_por_fondo': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Define los rubros del presupuesto de cada fondo</p>
+            <p>Materiales, docentes, alimentación… Así el donante recibe la rendición por partida.</p>
+        </field>
+    </record>
+
+    <!-- En el fondo: pestaña con su presupuesto por partida. -->
+    <record id="ong_fondo_view_form_partidas" model="ir.ui.view">
+        <field name="name">ong.fondo.form.partidas</field>
+        <field name="model">ong.fondo</field>
+        <field name="inherit_id" ref="ong_fondos.ong_fondo_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='restricciones']" position="before">
+                <page string="Partidas" name="partidas">
+                    <field name="partida_ids">
+                        <list editable="bottom">
+                            <field name="sequence" widget="handle"/>
+                            <field name="name"/>
+                            <field name="monto" sum="Presupuesto"/>
+                            <field name="monto_ejecutado" sum="Ejecutado"/>
+                            <field name="porcentaje_ejecucion" widget="progressbar"/>
+                            <field name="currency_id" column_invisible="True"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

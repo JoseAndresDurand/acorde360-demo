@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Partidas: la coordinación ve las de los fondos asignados a sus células. Las actividades
+         (tareas) usan la visibilidad del núcleo: cada célula es un proyecto "solo invitados", y
+         su coordinación es seguidora. Configuración del núcleo antes que código propio. -->
+    <record id="rule_ong_partida_coordinador" model="ir.rule">
+        <field name="name">Partidas: de los fondos de mis células</field>
+        <field name="model_id" ref="model_ong_partida"/>
+        <field name="domain_force">[('fondo_id.asignacion_ids.proyecto_id.user_id', '=', user.id)]</field>
+        <field name="groups" eval="[Command.set([ref('ong_fondos.group_ong_coordinador_celula')])]"/>
+    </record>
+    <record id="rule_ong_partida_cooperacion" model="ir.rule">
+        <field name="name">Partidas: todas</field>
+        <field name="model_id" ref="model_ong_partida"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[Command.set([ref('ong_fondos.group_ong_cooperacion')])]"/>
+    </record>
+</odoo>

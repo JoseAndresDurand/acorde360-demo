@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="ong_partida_menu" parent="ong_fondos.ong_menu_distribucion" action="ong_partida_action" sequence="20"/>
+    <menuitem id="ong_actividad_menu" parent="ong_fondos.ong_menu_celulas" action="ong_actividad_action"
+              sequence="20" groups="project.group_project_user"/>
+</odoo>
