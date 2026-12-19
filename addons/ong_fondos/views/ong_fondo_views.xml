@@ -30,9 +30,11 @@
             <form>
                 <header>
                     <button name="action_activar" type="object" string="Activar"
-                            class="oe_highlight" invisible="estado != 'borrador'"/>
+                            class="oe_highlight" invisible="estado != 'borrador'"
+                            groups="ong_fondos.group_ong_gestion_central"/>
                     <button name="action_cerrar" type="object" string="Cerrar"
-                            invisible="estado != 'vigente'"/>
+                            invisible="estado != 'vigente'"
+                            groups="ong_fondos.group_ong_gestion_central"/>
                     <field name="estado" widget="statusbar"/>
                 </header>
                 <sheet>

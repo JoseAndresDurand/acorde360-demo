@@ -73,6 +73,15 @@ class OngPago(models.Model):
         help="Positivo: días que quedan. Negativo: días de atraso.",
     )
     linea_tiempo = fields.Html(string="Línea de tiempo", compute="_compute_linea_tiempo", sanitize=False)
+    # Monitoreo y rendición lee todos los pagos pero no escribe: la vista usa este campo para no
+    # mostrarle botones ni campos que terminarían en un error de acceso.
+    puede_editar = fields.Boolean(compute="_compute_puede_editar")
+
+    @api.depends_context("uid")
+    def _compute_puede_editar(self):
+        for pago in self:
+            # Un registro nuevo aún no existe en la base: lo crea quien tiene permiso de crear.
+            pago.puede_editar = not pago.id or pago.has_access("write")
 
     @api.depends("proyecto_id.name", "fecha_programada")
     def _compute_display_name(self):

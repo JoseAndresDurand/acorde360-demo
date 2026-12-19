@@ -35,7 +35,7 @@
                     <button name="action_pagar" string="Registrar pago" type="object" class="oe_highlight"
                             invisible="estado != 'aprobado'" groups="ong_fondos.group_ong_gestion_central"/>
                     <button name="action_enviar_justificacion" string="Enviar justificación" type="object"
-                            class="oe_highlight" invisible="estado not in ('pagado', 'observado')"
+                            class="oe_highlight" invisible="estado not in ('pagado', 'observado') or not puede_editar"
                             groups="ong_fondos.group_ong_coordinador_celula"/>
                     <button name="action_aprobar_justificacion" string="Aprobar justificación" type="object"
                             class="oe_highlight" invisible="estado != 'enviado'"
@@ -67,6 +67,7 @@
                             <field name="fecha_programada" readonly="estado != 'programado'"/>
                             <field name="aprobado_por_id" invisible="not aprobado_por_id"/>
                             <field name="plazo_vencido" invisible="1"/>
+                            <field name="puede_editar" invisible="1"/>
                         </group>
                     </group>
                     <div class="o_ong_seguimiento">
@@ -75,7 +76,7 @@
                     </div>
                     <notebook>
                         <page string="Justificación" name="justificacion">
-                            <field name="justificacion" readonly="estado in ('enviado', 'justificado')"
+                            <field name="justificacion" readonly="estado in ('enviado', 'justificado') or not puede_editar"
                                    placeholder="En qué se usó el pago. Adjunta las evidencias (boletas, fotos) con el clip del chatter."/>
                         </page>
                         <page string="Observación" name="observacion" invisible="estado not in ('enviado', 'observado') and not observacion">

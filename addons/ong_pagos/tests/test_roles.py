@@ -65,3 +65,9 @@ class TestRoles(TransactionCase):
             self.pago_ajeno.with_user(self.cooperacion).write({"justificacion": "No me corresponde."})
         with self.assertRaises(AccessError):
             self.fondo_ajeno.with_user(self.cooperacion).write({"monto": 2000})
+
+    def test_botones_solo_para_quien_puede_escribir(self):
+        # La vista oculta «Enviar justificación» y bloquea el texto a quien solo lee.
+        self.assertTrue(self.pago_propio.with_user(self.coordinador).puede_editar)
+        self.assertFalse(self.pago_ajeno.with_user(self.cooperacion).puede_editar)
+        self.assertTrue(self.pago_ajeno.puede_editar, "Dirección y el administrador sí editan")

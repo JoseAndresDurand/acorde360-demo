@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- La tarjeta del núcleo cuenta solo las actividades abiertas (open_task_count), pero decía
+         «2 Actividades» y parecía el total. Se dice qué cuenta, en singular o plural. -->
+    <record id="project_project_view_kanban_ong" model="ir.ui.view">
+        <field name="name">project.project.kanban.ong.actividades</field>
+        <field name="model">project.project</field>
+        <field name="inherit_id" ref="project.view_project_kanban"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='label_tasks']" position="replace">
+                <span class="ms-1">
+                    <t t-if="record.open_task_count.raw_value === 1">actividad pendiente</t>
+                    <t t-else="">actividades pendientes</t>
+                </span>
+            </xpath>
+        </field>
+    </record>
+</odoo>

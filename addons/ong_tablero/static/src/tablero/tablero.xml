@@ -58,7 +58,7 @@
                             <t t-foreach="datos.distribucion.etiquetas" t-as="etiqueta" t-key="etiqueta_index">
                                 <li>
                                     <span class="o_ong_muestra"
-                                          t-attf-style="background: #{etiqueta_last ? '#D9DEE5' : colorSerie(etiqueta_index)}"/>
+                                          t-attf-style="background: #{colorDona(etiqueta, etiqueta_index, datos.distribucion.etiquetas.length)}"/>
                                     <t t-out="corto(etiqueta)"/>
                                 </li>
                             </t>

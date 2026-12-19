@@ -90,7 +90,7 @@ class OngTablero(models.AbstractModel):
                 },
                 {
                     "clave": "pagado",
-                    "titulo": "Pagado a núcleos",
+                    "titulo": "Pagado a tu núcleo" if vista_celula else "Pagado a núcleos",
                     "valor": dinero(pagado),
                     "detalle": f"{round(100 * pagado / monto_total) if monto_total else 0} % de lo "
                     + ("asignado" if vista_celula else "recibido de los financiadores"),
@@ -340,8 +340,16 @@ class OngTablero(models.AbstractModel):
         montos = defaultdict(float)
         for asignacion in self._asignaciones(fondo):
             montos[asignacion.proyecto_id.name] += asignacion.monto
-        etiquetas = list(montos) + ["Por asignar"]
-        valores = list(montos.values()) + [fondo.saldo]
+        etiquetas = list(montos)
+        valores = list(montos.values())
+        # La coordinación solo ve sus núcleos: lo asignado a los demás va en una sola porción, para
+        # que la dona sume el monto del proyecto y no exagere la parte del núcleo propio.
+        otros = fondo.monto_asignado - sum(valores)
+        if fondo.currency_id.compare_amounts(otros, 0) > 0:
+            etiquetas.append("Otros núcleos")
+            valores.append(otros)
+        etiquetas.append("Por asignar")
+        valores.append(fondo.saldo)
         return {
             "etiquetas": etiquetas,
             "valores": valores,

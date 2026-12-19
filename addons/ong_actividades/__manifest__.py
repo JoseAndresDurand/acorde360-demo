@@ -11,6 +11,7 @@
         "security/ong_actividades_security.xml",
         "views/ong_partida_views.xml",
         "views/project_task_views.xml",
+        "views/project_project_views.xml",
         "views/ong_indicador_views.xml",
         "views/ong_actividades_menus.xml",
     ],

@@ -11,6 +11,8 @@ const COLORES = {
     amarillo: "#FFC000",
     lila: "#BE7DE6",
     gris: "#D9DEE5",
+    // Lo asignado a núcleos que la coordinación no ve: neutro, pero distinto de «Por asignar».
+    grisOscuro: "#8A96A8",
 };
 const SERIE = [COLORES.azul, COLORES.verde, COLORES.naranja, COLORES.amarillo, COLORES.lila];
 
@@ -47,6 +49,14 @@ export class OngTablero extends Component {
 
     colorSerie(indice) {
         return SERIE[indice % SERIE.length];
+    }
+
+    // Color de cada porción de la dona, el mismo en el gráfico y en su leyenda.
+    colorDona(etiqueta, indice, total) {
+        if (indice === total - 1) {
+            return COLORES.gris; // «Por asignar», siempre la última
+        }
+        return etiqueta === "Otros núcleos" ? COLORES.grisOscuro : this.colorSerie(indice);
     }
 
     // --- Navegación ---------------------------------------------------------------
@@ -117,8 +127,8 @@ export class OngTablero extends Component {
                     datasets: [
                         {
                             data: datos.distribucion.valores,
-                            backgroundColor: datos.distribucion.valores.map((_, i) =>
-                                i === datos.distribucion.valores.length - 1 ? COLORES.gris : this.colorSerie(i)
+                            backgroundColor: datos.distribucion.etiquetas.map((etiqueta, i) =>
+                                this.colorDona(etiqueta, i, datos.distribucion.etiquetas.length)
                             ),
                             borderWidth: 3,
                             borderColor: "#FFFFFF",

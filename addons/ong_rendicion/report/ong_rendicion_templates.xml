@@ -33,6 +33,11 @@
                     .ong-rendicion .ong-nowrap { white-space: nowrap; }
                     .ong-rendicion .ong-pildora { display: inline-block; height: 8px; border-radius: 4px; margin-right: 4px; }
                     .ong-rendicion .ong-nota { border-radius: 10px; padding: 12px 14px; background: #F5F7F9; }
+                    /* Un título no queda solo al pie de la página: viaja con su tabla. El motor de los PDF
+                       (wkhtmltopdf) no respeta break-after en los títulos, pero sí page-break-inside en un
+                       bloque. Si una tabla es más larga que una página, se parte igual. */
+                    .ong-rendicion .ong-seccion,
+                    .ong-rendicion .ong-nota { page-break-inside: avoid; }
                 </style>
 
                 <!-- Firma de la marca: píldoras de color sobre el título. -->
@@ -77,43 +82,45 @@
                     </div></div>
                 </div>
 
-                <h5>Distribución por núcleo</h5>
-                <table class="ong-tabla">
-                    <thead>
-                        <tr>
-                            <th>Núcleo</th>
-                            <th class="text-end">Beneficiarios</th>
-                            <th class="text-end">Asignado</th>
-                            <th class="text-end">Pagado</th>
-                            <th class="text-end">Justificado</th>
-                            <th class="text-end">Por justificar</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr t-foreach="lineas" t-as="linea">
-                            <td>
-                                <span t-out="linea['celula']"/>
-                                <div class="small text-muted" t-out="linea['concepto']"/>
-                            </td>
-                            <td class="text-end" t-out="linea['beneficiarios']"/>
-                            <td class="text-end" t-out="linea['asignado']" t-options="moneda"/>
-                            <td class="text-end" t-out="linea['pagado']" t-options="moneda"/>
-                            <td class="text-end" t-out="linea['justificado']" t-options="moneda"/>
-                            <td t-attf-class="text-end #{'text-danger fw-bold' if linea['por_justificar'] else ''}"
-                                t-out="linea['por_justificar']" t-options="moneda"/>
-                        </tr>
-                    </tbody>
-                    <tfoot>
-                        <tr class="fw-bold">
-                            <td>Total</td>
-                            <td class="text-end" t-out="totales['beneficiarios']"/>
-                            <td class="text-end" t-out="totales['asignado']" t-options="moneda"/>
-                            <td class="text-end" t-out="totales['pagado']" t-options="moneda"/>
-                            <td class="text-end" t-out="totales['justificado']" t-options="moneda"/>
-                            <td class="text-end" t-out="totales['por_justificar']" t-options="moneda"/>
-                        </tr>
-                    </tfoot>
-                </table>
+                <div class="ong-seccion">
+                    <h5>Distribución por núcleo</h5>
+                    <table class="ong-tabla">
+                        <thead>
+                            <tr>
+                                <th>Núcleo</th>
+                                <th class="text-end">Beneficiarios</th>
+                                <th class="text-end">Asignado</th>
+                                <th class="text-end">Pagado</th>
+                                <th class="text-end">Justificado</th>
+                                <th class="text-end">Por justificar</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="lineas" t-as="linea">
+                                <td>
+                                    <span t-out="linea['celula']"/>
+                                    <div class="small text-muted" t-out="linea['concepto']"/>
+                                </td>
+                                <td class="text-end" t-out="linea['beneficiarios']"/>
+                                <td class="text-end" t-out="linea['asignado']" t-options="moneda"/>
+                                <td class="text-end" t-out="linea['pagado']" t-options="moneda"/>
+                                <td class="text-end" t-out="linea['justificado']" t-options="moneda"/>
+                                <td t-attf-class="text-end #{'text-danger fw-bold' if linea['por_justificar'] else ''}"
+                                    t-out="linea['por_justificar']" t-options="moneda"/>
+                            </tr>
+                        </tbody>
+                        <tfoot>
+                            <tr class="fw-bold">
+                                <td>Total</td>
+                                <td class="text-end" t-out="totales['beneficiarios']"/>
+                                <td class="text-end" t-out="totales['asignado']" t-options="moneda"/>
+                                <td class="text-end" t-out="totales['pagado']" t-options="moneda"/>
+                                <td class="text-end" t-out="totales['justificado']" t-options="moneda"/>
+                                <td class="text-end" t-out="totales['por_justificar']" t-options="moneda"/>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
                 <p class="small">
                     Saldo del proyecto aún no asignado a núcleos:
                     <strong t-out="totales['saldo']" t-options="moneda"/>
@@ -123,88 +130,94 @@
 
                 <t t-set="partidas" t-value="o._rendicion_partidas()"/>
                 <t t-if="partidas">
-                    <h5>Ejecución por rubro</h5>
-                    <table class="ong-tabla">
-                        <thead>
-                            <tr>
-                                <th>Rubro</th>
-                                <th class="text-end">Presupuesto</th>
-                                <th class="text-end">Ejecutado</th>
-                                <th class="text-end">Saldo</th>
-                                <th class="text-end">% ejecutado</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr t-foreach="partidas" t-as="partida">
-                                <td t-out="partida['partida']"/>
-                                <td class="text-end" t-out="partida['presupuesto']" t-options="moneda"/>
-                                <td class="text-end" t-out="partida['ejecutado']" t-options="moneda"/>
-                                <td class="text-end" t-out="partida['saldo']" t-options="moneda"/>
-                                <td class="text-end"><span t-out="partida['porcentaje']"/> %</td>
-                            </tr>
-                        </tbody>
-                    </table>
+                    <div class="ong-seccion">
+                        <h5>Ejecución por rubro</h5>
+                        <table class="ong-tabla">
+                            <thead>
+                                <tr>
+                                    <th>Rubro</th>
+                                    <th class="text-end">Presupuesto</th>
+                                    <th class="text-end">Ejecutado</th>
+                                    <th class="text-end">Saldo</th>
+                                    <th class="text-end">% ejecutado</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="partidas" t-as="partida">
+                                    <td t-out="partida['partida']"/>
+                                    <td class="text-end" t-out="partida['presupuesto']" t-options="moneda"/>
+                                    <td class="text-end" t-out="partida['ejecutado']" t-options="moneda"/>
+                                    <td class="text-end" t-out="partida['saldo']" t-options="moneda"/>
+                                    <td class="text-end"><span t-out="partida['porcentaje']"/> %</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
                 </t>
 
                 <t t-set="resultados" t-value="o._rendicion_indicadores()"/>
                 <t t-if="resultados">
-                    <h5>Resultados e indicadores (marco lógico)</h5>
+                    <div class="ong-seccion">
+                        <h5>Resultados e indicadores (marco lógico)</h5>
+                        <table class="ong-tabla">
+                            <thead>
+                                <tr>
+                                    <th>Indicador</th>
+                                    <th class="text-end">Meta</th>
+                                    <th class="text-end">Logrado</th>
+                                    <th class="text-end">Avance</th>
+                                    <th>Fuente de verificación</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="resultados" t-as="grupo">
+                                    <tr>
+                                        <td colspan="5" class="fw-bold" t-attf-style="color: #{c1};" t-out="grupo[0]"/>
+                                    </tr>
+                                    <tr t-foreach="grupo[1]" t-as="indicador">
+                                        <td t-out="indicador['nombre']"/>
+                                        <td class="text-end" t-out="indicador['meta']"/>
+                                        <td class="text-end" t-out="indicador['logro']"/>
+                                        <td t-attf-class="text-end #{'text-danger fw-bold' if indicador['avance'] &lt; 70 else ''}">
+                                            <span t-out="indicador['avance']"/> %
+                                        </td>
+                                        <td class="small" t-out="indicador['fuente']"/>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+                    </div>
+                </t>
+
+                <div class="ong-seccion">
+                    <h5>Pagos realizados y su justificación</h5>
                     <table class="ong-tabla">
                         <thead>
                             <tr>
-                                <th>Indicador</th>
-                                <th class="text-end">Meta</th>
-                                <th class="text-end">Logrado</th>
-                                <th class="text-end">Avance</th>
-                                <th>Fuente de verificación</th>
+                                <th class="ong-nowrap">Fecha de pago</th>
+                                <th>Núcleo</th>
+                                <th class="text-end">Monto</th>
+                                <th>Estado</th>
+                                <th>Justificación</th>
                             </tr>
                         </thead>
                         <tbody>
-                            <t t-foreach="resultados" t-as="grupo">
-                                <tr>
-                                    <td colspan="5" class="fw-bold" t-attf-style="color: #{c1};" t-out="grupo[0]"/>
-                                </tr>
-                                <tr t-foreach="grupo[1]" t-as="indicador">
-                                    <td t-out="indicador['nombre']"/>
-                                    <td class="text-end" t-out="indicador['meta']"/>
-                                    <td class="text-end" t-out="indicador['logro']"/>
-                                    <td t-attf-class="text-end #{'text-danger fw-bold' if indicador['avance'] &lt; 70 else ''}">
-                                        <span t-out="indicador['avance']"/> %
-                                    </td>
-                                    <td class="small" t-out="indicador['fuente']"/>
-                                </tr>
-                            </t>
+                            <tr t-foreach="o._rendicion_pagos()" t-as="pago">
+                                <td class="ong-nowrap"><span t-field="pago.fecha_pago"/></td>
+                                <td t-out="pago.proyecto_id.name"/>
+                                <td class="text-end ong-nowrap" t-out="pago.monto" t-options="moneda"/>
+                                <td>
+                                    <span t-if="pago.estado == 'justificado'" class="text-success fw-bold">Justificado</span>
+                                    <span t-elif="pago.estado == 'enviado'">En revisión</span>
+                                    <span t-else="" class="text-danger">
+                                        Pendiente (hasta <span t-field="pago.fecha_limite_justificacion"/>)
+                                    </span>
+                                </td>
+                                <td class="small" t-out="pago.justificacion or '—'"/>
+                            </tr>
                         </tbody>
                     </table>
-                </t>
-
-                <h5>Pagos realizados y su justificación</h5>
-                <table class="ong-tabla">
-                    <thead>
-                        <tr>
-                            <th class="ong-nowrap">Fecha de pago</th>
-                            <th>Núcleo</th>
-                            <th class="text-end">Monto</th>
-                            <th>Estado</th>
-                            <th>Justificación</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr t-foreach="o._rendicion_pagos()" t-as="pago">
-                            <td class="ong-nowrap"><span t-field="pago.fecha_pago"/></td>
-                            <td t-out="pago.proyecto_id.name"/>
-                            <td class="text-end ong-nowrap" t-out="pago.monto" t-options="moneda"/>
-                            <td>
-                                <span t-if="pago.estado == 'justificado'" class="text-success fw-bold">Justificado</span>
-                                <span t-elif="pago.estado == 'enviado'">En revisión</span>
-                                <span t-else="" class="text-danger">
-                                    Pendiente (hasta <span t-field="pago.fecha_limite_justificacion"/>)
-                                </span>
-                            </td>
-                            <td class="small" t-out="pago.justificacion or '—'"/>
-                        </tr>
-                    </tbody>
-                </table>
+                </div>
 
                 <div t-if="o.restricciones" class="ong-nota mt-4">
                     <h5 class="mt-0">Condiciones del financiador</h5>

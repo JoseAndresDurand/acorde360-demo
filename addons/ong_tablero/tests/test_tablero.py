@@ -124,3 +124,14 @@ class TestTablero(TransactionCase):
         nombres = [f["nombre"] for f in self.env["ong.tablero"].with_user(self.coordinadora).obtener_matriz()["filas"]]
         self.assertIn("Núcleo Tablero", nombres)
         self.assertNotIn("Núcleo Ajeno Matriz", nombres)
+
+    def test_dona_suma_el_monto_del_proyecto(self):
+        # La coordinación no ve los núcleos ajenos, pero su parte va aparte: la dona no la confunde
+        # con «Por asignar» ni exagera el peso del núcleo propio.
+        otra = self.env["project.project"].create({"name": "Núcleo Ajeno Dona"})
+        self.env["ong.asignacion"].create({"fondo_id": self.fondo.id, "proyecto_id": otra.id, "monto": 300.0})
+        Tablero = self.env["ong.tablero"].with_user(self.coordinadora)
+        dona = Tablero._distribucion(self.fondo.with_user(self.coordinadora))
+        self.assertEqual(dona["etiquetas"], ["Núcleo Tablero", "Otros núcleos", "Por asignar"])
+        self.assertEqual(dona["valores"], [600.0, 300.0, 100.0])
+        self.assertNotIn("Otros núcleos", self.env["ong.tablero"]._distribucion(self.fondo)["etiquetas"])
