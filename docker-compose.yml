@@ -7,6 +7,8 @@
 #   - Contraseñas desde secrets/ y config/odoo.conf, ambos fuera de git.
 #   - Código montado en solo lectura.
 
+# Nombre interno del proyecto de Compose: de él salen los volúmenes (odoo-ong-demo_db-data…).
+# Se conserva aunque el repo se llame acorde360-demo: cambiarlo dejaría la base de datos "vacía".
 name: odoo-ong-demo
 
 services:

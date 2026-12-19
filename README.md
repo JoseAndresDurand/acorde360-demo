@@ -249,8 +249,8 @@ Lo que está preparado para crecer:
 1. **Clonar:**
 
    ```bash
-   git clone https://github.com/JoseAndresDurand/odoo-ong-demo.git
-   cd odoo-ong-demo
+   git clone https://github.com/JoseAndresDurand/acorde360-demo.git
+   cd acorde360-demo
    ```
 
 2. **Generar las contraseñas locales:**
