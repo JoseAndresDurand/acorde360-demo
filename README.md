@@ -1,8 +1,13 @@
-# Odoo 19 · Gestión de fondos y proyectos para ONG
+# Odoo 19 · Gestión de proyectos financiados y núcleos para ONG
 
 Módulos para **Odoo 19.0 Community** que modelan el ciclo de una organización sin fines de lucro que
-recibe fondos de cooperación internacional y los distribuye a proyectos locales ("células"): desde el
-registro del fondo del donante hasta la rendición de cuentas.
+recibe fondos de financiadores (cooperación, fundaciones, empresas, gobierno y donantes individuales) y
+los distribuye a sus sedes locales, los **núcleos**: desde el registro del proyecto financiado y su
+convenio hasta el marco lógico y la rendición de cuentas al financiador.
+
+Vocabulario: **proyecto** = lo que financia un financiador bajo un convenio (en el código, `ong.fondo`);
+**núcleo** = sede local que ejecuta (en Odoo, un `project.project`); **rubro** = línea del presupuesto
+del proyecto (`ong.partida`).
 
 Todo el proyecto corre en local con Docker, se instala con unos pocos comandos y trae un escenario de
 datos **ficticio** para recorrerlo de inmediato.
@@ -20,15 +25,16 @@ datos **ficticio** para recorrerlo de inmediato.
 
 | Área | Módulo | Estado |
 |---|---|---|
-| Fondos de donantes (multimoneda, vigencia, estados, historial de cambios) | `ong_fondos` | ✅ Disponible |
+| Proyectos financiados: código, convenio, financiador por tipo, multimoneda, próximo informe | `ong_fondos` | ✅ Disponible |
 | Escenario de demostración con datos ficticios | `ong_demo_datos` | ✅ Disponible |
-| Asignación de fondos a proyectos ("células") y saldo por fondo | `ong_asignaciones` | ✅ Disponible |
-| Beneficiarios anónimos por célula (código, rango de edad; sin nombres ni fotos) | `ong_beneficiarios` | ✅ Disponible |
+| Asignación de cada proyecto a núcleos, saldo y matriz núcleo × financiador en USD | `ong_asignaciones` | ✅ Disponible |
+| Beneficiarios anónimos por núcleo (código, rango de edad; sin nombres ni fotos), asistencia y riesgo de deserción | `ong_beneficiarios` |
+| Actividades, rubros del presupuesto y marco lógico (resultados R1–R5 con meta, logro y fuente) | `ong_actividades` | ✅ Disponible |
 | Verificaciones y monitoreo con evidencias | — | 🔜 Planificado |
-| Cronograma de pagos: programado → aprobado → pagado → justificado, con alertas | `ong_pagos` | ✅ Disponible |
-| Trazabilidad contable de cada gasto hasta su fondo (analítica multiplan) | — | 🔜 Planificado |
-| Rendición al donante en PDF | `ong_rendicion` | ✅ Disponible |
-| Tablero de inicio: cifras, gráficos, próximos pagos y justificaciones pendientes | `ong_tablero` | ✅ Disponible |
+| Cronograma de pagos: programado → aprobado → pagado → justificado, con alertas; caja comprometida y disponible | `ong_pagos` | ✅ Disponible |
+| Trazabilidad contable de cada gasto hasta su proyecto (analítica multiplan) | — | 🔜 Planificado |
+| Rendición al financiador en PDF (convenio, rubros, marco lógico, pagos justificados) | `ong_rendicion` | ✅ Disponible |
+| Tablero de inicio: cifras, informes por vencer, gráficos, próximos pagos y justificaciones pendientes | `ong_tablero` | ✅ Disponible |
 | Identidad visual de la organización ficticia *Acorde360* (colores, logotipo, informes) | `ong_marca` | ✅ Disponible |
 
 El diseño de datos y las decisiones pendientes están en [`docs/modelo-datos.md`](docs/modelo-datos.md).
@@ -144,152 +150,166 @@ Desde el menú de aplicaciones (la cuadrícula arriba a la izquierda), entra a *
 
 En pantallas grandes, la navegación está en una **barra lateral fija** (se minimiza con el botón ☰ y
 recuerda la elección). Abajo muestra a la persona conectada, su rol, *Mi perfil* y *Cerrar sesión*. La
-barra superior solo tiene el **buscador** (fondos por nombre o donante, células y códigos de
+barra superior solo tiene el **buscador** (proyectos por nombre, código o financiador, núcleos y códigos de
 beneficiarios, según los permisos de cada quien) y las notificaciones. En el celular se mantiene el
 menú normal de Odoo.
 
 | Menú | Qué hay |
 |---|---|
-| **ONG → Tablero** | La pantalla de inicio: cifras de los fondos vigentes, pagos por mes, distribución del fondo, próximos pagos, beneficiarios por célula y justificaciones pendientes |
-| **ONG → Fondos → Fondos** | La lista de fondos con donante, monto, moneda, vigencia, estado y saldo |
-| **ONG → Fondos → Asignaciones** | Todas las asignaciones de fondos a células, agrupadas por fondo |
-| **ONG → Pagos → Cronograma de pagos** | Los pagos a las células, agrupados por célula, con su estado y plazo de justificación |
-| **ONG → Beneficiarios** | Los beneficiarios anónimos, agrupados por célula, con vista de gráfico |
-| **Proyecto** | Las células: cada proyecto es una célula que recibe fondos |
+| **ONG → Tablero** | La pantalla de inicio: cifras de los proyectos vigentes, informes al financiador por vencer, pagos por mes, distribución del proyecto principal, próximos pagos, beneficiarios por núcleo y justificaciones pendientes |
+| **ONG → Proyectos → Proyectos** | La lista de proyectos con código, financiador, monto, moneda, vigencia, próximo informe y estado |
+| **ONG → Proyectos → Asignaciones** | Todas las asignaciones de cada proyecto a los núcleos, agrupadas por proyecto; y la matriz núcleo × financiador en USD |
+| **ONG → Pagos → Cronograma de pagos** | Los pagos a los núcleos, agrupados por núcleo, con su estado y plazo de justificación |
+| **ONG → Beneficiarios** | Los beneficiarios anónimos, agrupados por núcleo, con vista de gráfico |
+| **Proyecto** (app de Odoo) | Los núcleos: cada proyecto de Odoo es un núcleo que recibe dinero de uno o más proyectos financiados |
 
 **En la lista:**
 
 - Los colores indican el estado: azul para borrador, verde para vigente, gris para cerrado.
 - **Filtros:** *Vigentes* y *Archivados*.
-- **Agrupar por:** *Donante* y *Estado*. Para comparar montos, agrupa también por moneda: cada grupo
+- **Agrupar por:** *Financiador* y *Estado*. Para comparar montos, agrupa también por moneda: cada grupo
   muestra su subtotal y no se mezclan monedas distintas.
-- La búsqueda encuentra por nombre del fondo o por donante.
+- La búsqueda encuentra por nombre o código del proyecto, o por financiador.
 
-**En el formulario de un fondo:**
+**En el formulario de un proyecto:**
 
 - **Encabezado:** los botones **Activar** y **Cerrar**, más la barra de estado.
-- **Cuerpo:** donante, monto y moneda, inicio y fin de vigencia, **monto asignado** y **saldo**.
-- **Pestaña "Asignaciones":** las asignaciones del fondo a cada célula, con su total. Solo se puede
-  editar mientras el fondo está vigente.
-- **Pestaña "Restricciones de uso":** condiciones del donante, como rubros permitidos o plazos de rendición.
+- **Cuerpo:** código, financiador, convenio, origen, monto y moneda (con su tipo de cambio a USD), fondos
+  restringidos o de libre disposición, vigencia, frecuencia e idioma de los informes, **próximo informe**,
+  **monto asignado**, **saldo** y la **caja** (pagado, comprometido y disponible).
+- **Pestaña "Asignaciones":** las asignaciones del proyecto a cada núcleo, con su total. Solo se puede
+  editar mientras el proyecto está vigente.
+- **Pestañas "Rubros" y "Marco lógico":** el presupuesto por rubro y los indicadores por resultado.
+- **Pestaña "Condiciones del financiador":** rubros permitidos, plazos de rendición, idioma, etc.
 - **Panel derecho (chatter):** historial de cambios, mensajes y actividades.
 
 **Escenario incluido** (todo ficticio):
 
-| Fondo | Donante | Monto | Estado |
-|---|---|---|---|
-| Educación Rural 2026-2027 | Agencia Boreal de Cooperación | 100 000 USD | Vigente |
-| Agua Segura en Escuelas | Fundación Aurora del Sur | 45 000 EUR | Borrador |
-| Lectura Comunitaria 2025 | Fundación Aurora del Sur | 20 000 EUR | Cerrado |
+Una ONG genérica de formación musical (orquestas y coros infantiles y juveniles) con 12 núcleos, 7
+financiadores de 5 tipos y 8 proyectos en USD, EUR y soles.
 
-| Célula | Asignado desde *Educación Rural 2026-2027* |
+| Código | Proyecto | Financiador (tipo) | Monto | Estado |
+|---|---|---|---|---|
+| PRY-024 | Orquestas Escolares Andinas 2026-2027 | Agencia Boreal de Cooperación (cooperación) | 100 000 USD | Vigente |
+| PRY-031 | Coros que Suenan 2026 | Fonds Méridien pour l'Enfance (fundación) | 60 000 EUR | Vigente · informe el 23-12 |
+| PRY-018 | Música para Crecer 2026-2027 | Fondo Comunitario Kallpa (fundación) | 180 000 S/ | Vigente |
+| PRY-027 | Ensamble Juvenil del Altiplano | Cementos del Altiplano S.A. (empresa) | 120 000 S/ | Vigente |
+| PRY-035 | Temporada de Conciertos Barriales | Municipalidad Provincial de Valle Alto (gobierno) | 64 000 S/ | Vigente · informe el 30-12 |
+| CAM-001 | Apadrina un Instrumento | Amigos de Acorde360 (personas) | 30 000 S/ | Vigente · libre disposición |
+| PRY-040 | Instrumentos para Todos 2027 | Fundación Aurora del Sur (fundación) | 45 000 EUR | Borrador |
+| PRY-012 | Coro Comunitario 2025 | Fundación Aurora del Sur (fundación) | 20 000 EUR | Cerrado |
+
+| Núcleo | Asignado desde *Orquestas Escolares Andinas 2026-2027* |
 |---|---|
-| Célula Río Claro | 35 000 USD |
-| Célula Valle Alto | 30 000 USD |
-| Célula Las Lomas | 20 000 USD |
+| Núcleo Río Claro | 35 000 USD |
+| Núcleo Valle Alto | 30 000 USD |
+| Núcleo Las Lomas | 20 000 USD |
 
-Del fondo vigente quedan 15 000 USD de saldo por asignar.
+Del proyecto vigente quedan 15 000 USD de saldo por asignar.
 
-Cada asignación tiene su cronograma de pagos: hay al menos un pago en cada estado, y uno de *Célula Río
+Cada asignación tiene su cronograma de pagos: hay al menos un pago en cada estado, y uno de *Núcleo Río
 Claro* tiene la justificación vencida.
 
-Hay 36 beneficiarios anónimos: 14 en *Célula Río Claro*, 12 en *Valle Alto* y 10 en *Las Lomas*.
+Hay unos 970 beneficiarios anónimos (114 en *Núcleo Río Claro*, 99 en *Valle Alto*, 66 en *Las Lomas*…).
+Cada núcleo registra además su asistencia promedio y cuántos alumnos están en riesgo de deserción, como
+cifras del núcleo y nunca por alumno. Cada proyecto vigente o cerrado trae su marco lógico (R1 Formación
+musical, R2 Desarrollo socioemocional, R3 Familias, R4 Presentaciones y comunidad, R5 Gestión del núcleo).
 
 ## Recorridos de usuario
 
 Cada recorrido se puede seguir paso a paso en la aplicación con el escenario incluido.
 
-### 1. Registrar el fondo de un nuevo donante
+### 1. Registrar el proyecto de un nuevo financiador
 
-*Como responsable de finanzas, quiero registrar el fondo comprometido por un donante para tener una
+*Como responsable de finanzas, quiero registrar el proyecto comprometido por un financiador para tener una
 única fuente de verdad sobre cuánto dinero llega, en qué moneda y para qué.*
 
-1. **ONG → Fondos → Nuevo.**
-2. Escribe el nombre del fondo. En **Donante**, escribe un nombre nuevo y elige *Crear*.
-3. Indica el monto, la moneda y la vigencia. En **Restricciones de uso**, anota las condiciones del donante.
-4. Guarda. El fondo queda en **Borrador**.
+1. **ONG → Proyectos → Nuevo.**
+2. Escribe el código (PRY-0xx) y el nombre del proyecto. En **Financiador**, escribe un nombre nuevo y elige *Crear*.
+3. Indica el monto, la moneda y la vigencia. En **Condiciones del financiador**, anota las condiciones del financiador.
+4. Guarda. El proyecto queda en **Borrador**.
 
 **Validaciones:** el monto debe ser mayor que cero y el fin de vigencia no puede ser anterior al inicio.
-Si no se cumplen, el fondo no se guarda.
+Si no se cumplen, el proyecto no se guarda.
 
-### 2. Activar un fondo cuando se firma el convenio
+### 2. Activar un proyecto cuando se firma el convenio
 
-*Como responsable de finanzas, quiero marcar el fondo como vigente para que el equipo sepa que ya puede
+*Como responsable de finanzas, quiero marcar el proyecto como vigente para que el equipo sepa que ya puede
 asignarse.*
 
-1. Abre **Agua Segura en Escuelas**, que está en borrador.
+1. Abre **Instrumentos para Todos 2027**, que está en borrador.
 2. Pulsa **Activar**. El estado pasa a **Vigente** y el chatter registra quién lo hizo y cuándo.
 
-Solo un fondo en borrador puede activarse. La regla se valida en el servidor, no solo ocultando el botón.
+Solo un proyecto en borrador puede activarse. La regla se valida en el servidor, no solo ocultando el botón.
 
-### 3. Consultar los fondos disponibles
+### 3. Consultar los proyectos disponibles
 
-*Como dirección, quiero ver de un vistazo cuánto tenemos vigente por donante y por moneda.*
+*Como dirección, quiero ver de un vistazo cuánto tenemos vigente por financiador y por moneda.*
 
-1. **ONG → Fondos**, filtro **Vigentes**.
-2. **Agrupar por → Donante**, y luego por moneda, para ver los subtotales.
+1. **ONG → Proyectos**, filtro **Vigentes**.
+2. **Agrupar por → Financiador**, y luego por moneda, para ver los subtotales.
 
-### 4. Cerrar un fondo al terminar su vigencia
+### 4. Cerrar un proyecto al terminar su vigencia
 
-*Como responsable de finanzas, quiero cerrar un fondo ya rendido para que nadie lo use por error.*
+*Como responsable de finanzas, quiero cerrar un proyecto ya rendido para que nadie lo use por error.*
 
-1. Abre un fondo **Vigente** y pulsa **Cerrar**.
-2. Un fondo cerrado no puede volver a activarse.
+1. Abre un proyecto **Vigente** y pulsa **Cerrar**.
+2. Un proyecto cerrado no puede volver a activarse.
 
 ### 5. Auditar quién cambió qué
 
-*Como auditor o donante, quiero saber quién modificó el monto o el estado de un fondo y cuándo.*
+*Como auditor o financiador, quiero saber quién modificó el monto o el estado de un proyecto y cuándo.*
 
-1. Abre cualquier fondo y cambia su monto.
+1. Abre cualquier proyecto y cambia su monto.
 2. En el chatter queda el registro con autor, fecha, valor anterior y valor nuevo. Lo mismo ocurre con
-   el nombre, el donante y el estado.
+   el nombre, el financiador y el estado.
 
-### 6. Archivar un fondo
+### 6. Archivar un proyecto
 
-*Como administrador, quiero sacar de la vista un fondo registrado por error sin perder su historial.*
+*Como administrador, quiero sacar de la vista un proyecto registrado por error sin perder su historial.*
 
 1. En el formulario, menú **⚙ Acciones → Archivar**.
-2. El fondo deja de aparecer en la lista. Con el filtro **Archivados** se puede ver y restaurar.
+2. El proyecto deja de aparecer en la lista. Con el filtro **Archivados** se puede ver y restaurar.
 
-### 7. Asignar fondos a una célula
+### 7. Asignar un proyecto a un núcleo
 
-*Como responsable de programas, quiero asignar parte de un fondo vigente a una célula y ver al instante
+*Como responsable de programas, quiero asignar parte de un proyecto vigente a un núcleo y ver al instante
 cuánto queda por asignar.*
 
-1. Abre **Educación Rural 2026-2027**, pestaña **Asignaciones**.
-2. Agrega una línea: célula, monto (por ejemplo 10 000), fecha y concepto. Guarda.
-3. El **saldo** baja de 15 000 a 5 000, en el formulario y en la lista de fondos.
+1. Abre **Orquestas Escolares Andinas 2026-2027**, pestaña **Asignaciones**.
+2. Agrega una línea: núcleo, monto (por ejemplo 10 000), fecha y concepto. Guarda.
+3. El **saldo** baja de 15 000 a 5 000, en el formulario y en la lista de proyectos.
 
 **Validaciones:**
 
 - No se puede asignar más que el saldo disponible: con 20 000 sobre un saldo de 15 000, el registro no
   se guarda.
-- Solo se asigna desde un fondo **vigente**. En un fondo en borrador o cerrado la pestaña es de solo lectura.
-- Tampoco se puede reducir el monto de un fondo por debajo de lo ya asignado.
-- Un fondo con asignaciones no puede cambiar de moneda, y las asignaciones de un fondo cerrado ya no
+- Solo se asigna desde un proyecto **vigente**. En un proyecto en borrador o cerrado la pestaña es de solo lectura.
+- Tampoco se puede reducir el monto de un proyecto por debajo de lo ya asignado.
+- Un proyecto con asignaciones no puede cambiar de moneda, y las asignaciones de un proyecto cerrado ya no
   se modifican.
 
-### 8. Ver qué fondos financian una célula
+### 8. Ver qué proyectos financian un núcleo
 
-*Como coordinador de una célula, quiero saber de qué fondos viene mi presupuesto.*
+*Como coordinador de un núcleo, quiero saber de qué proyectos viene mi presupuesto.*
 
-1. **Proyecto**, y en la tarjeta de *Célula Río Claro* abre el menú **⋮ → Ajustes**.
-2. Arriba a la derecha, el botón **Fondos asignados** muestra cuántas asignaciones tiene. Al pulsarlo se
-   abre la lista, y desde ahí se puede crear una nueva con la célula ya elegida.
+1. **Proyecto**, y en la tarjeta de *Núcleo Río Claro* abre el menú **⋮ → Ajustes**.
+2. Arriba a la derecha, el botón **Proyectos asignados** muestra cuántas asignaciones tiene. Al pulsarlo se
+   abre la lista, y desde ahí se puede crear una nueva con el núcleo ya elegido.
 
-### 9. Revisar la distribución de un fondo
+### 9. Revisar la distribución de un proyecto
 
-*Como dirección, quiero ver cómo se repartió cada fondo entre las células.*
+*Como dirección, quiero ver cómo se repartió cada proyecto entre los núcleos.*
 
-1. **ONG → Fondos → Asignaciones.** La lista viene agrupada por fondo.
-2. **Agrupar por → Célula** para verlo desde el lado de los proyectos.
+1. **ONG → Proyectos → Asignaciones.** La lista viene agrupada por proyecto.
+2. **Agrupar por → Núcleo** para verlo desde el lado de los proyectos.
 
-### 10. Pagar a una célula por cuotas
+### 10. Pagar a un núcleo por cuotas
 
 *Como responsable de finanzas, quiero programar los pagos de cada asignación y registrar cuándo se
 aprueban y se pagan.*
 
-1. **ONG → Fondos → Asignaciones**, abre la de *Célula Valle Alto*.
+1. **ONG → Proyectos → Asignaciones**, abre la de *Núcleo Valle Alto*.
 2. Pestaña **Cronograma de pagos**: dos cuotas de 15 000, una aprobada y otra programada.
 3. Abre la cuota aprobada y pulsa **Registrar pago**. Queda la fecha de pago y la fecha límite para
    justificar (30 días después).
@@ -298,13 +318,13 @@ aprueban y se pagan.*
 **Validaciones:**
 
 - Las cuotas no pueden sumar más que lo asignado, y la asignación no puede bajar de lo programado.
-- No se paga sin aprobar, y solo se aprueba o paga con cargo a un fondo vigente.
+- No se paga sin aprobar, y solo se aprueba o paga con cargo a un proyecto vigente.
 - Un pago aprobado ya no cambia de monto ni de asignación, y no se puede eliminar.
 - Al agregar cuotas que superan lo asignado, el aviso aparece de inmediato y *Por programar* se pone en rojo.
 
 ### 11. Justificar un pago
 
-*Como responsable de una célula, quiero rendir cuentas de un pago recibido con un texto y sus evidencias.*
+*Como responsable de un núcleo, quiero rendir cuentas de un pago recibido con un texto y sus evidencias.*
 
 1. Abre el pago recién registrado, pestaña **Justificación**: describe en qué se usó.
 2. Adjunta las evidencias con el clip del chatter (boletas, fotos de entregas; sin fotos de menores).
@@ -314,34 +334,36 @@ Sin texto de justificación, el pago no puede marcarse como justificado.
 
 ### 12. Perseguir las justificaciones vencidas
 
-*Como dirección, quiero saber qué células no han rendido cuentas a tiempo antes de aprobar un nuevo pago.*
+*Como dirección, quiero saber qué núcleos no han rendido cuentas a tiempo antes de aprobar un nuevo pago.*
 
 1. **ONG → Pagos → Cronograma de pagos**, filtro **Justificación vencida**.
-2. El pago de octubre de *Célula Río Claro* aparece en rojo. Su actividad también está en rojo en el reloj.
+2. El pago de octubre de *Núcleo Río Claro* aparece en rojo. Su actividad también está en rojo en el reloj.
 
 ### 13. Registrar a un beneficiario sin exponer sus datos
 
-*Como coordinadora de una célula, quiero registrar a cada niña o niño que atendemos para informar cuántos
+*Como coordinadora de un núcleo, quiero registrar a cada niña o niño que atendemos para informar cuántos
 son, sin guardar datos que los identifiquen.*
 
 1. **ONG → Beneficiarios → Nuevo.**
-2. Elige la célula, el rango de edad y la fecha de ingreso. El código (`BEN-0037`) se asigna solo.
+2. Elige el núcleo, el rango de edad y la fecha de ingreso. El código (`BEN-0037`) se asigna solo.
 3. No hay campos de nombre, documento, fecha de nacimiento, foto ni notas: lo que no se guarda no se filtra.
 4. Cuando el beneficiario egresa, desactívalo: deja de contarse pero no se borra.
 
-**Quién ve qué:** el grupo *Coordinador de célula* ve solo los beneficiarios de las células que dirige;
-*Gestión central* ve todos. Un usuario sin estos grupos no ve ninguno, pero el número de beneficiarios
-sí aparece en el botón **Beneficiarios** de cada célula (es una cifra agregada).
+**Quién ve qué:** el grupo *Coordinación de núcleo* ve solo los beneficiarios de los núcleos que dirige;
+*Dirección* ve todos. Un usuario sin estos grupos no ve ninguno, pero el número de beneficiarios
+sí aparece en el botón **Beneficiarios** de cada núcleo (es una cifra agregada).
 
-### 14. Rendir cuentas al donante
+### 14. Rendir cuentas al financiador
 
-*Como responsable de cooperación, quiero enviar al donante un informe de qué se hizo con su dinero sin
+*Como responsable de monitoreo y rendición, quiero enviar al financiador un informe de qué se hizo con su dinero sin
 armarlo a mano en una hoja de cálculo.*
 
-1. **ONG → Fondos**, abre *Educación Rural 2026-2027*.
-2. Pulsa **Rendición al donante** (también está en el menú **Imprimir**).
-3. El PDF muestra el monto, lo pagado, lo justificado y los beneficiarios; la distribución por célula con
-   lo pendiente de justificar en rojo; cada pago con su justificación; y las restricciones de uso.
+1. **ONG → Proyectos**, abre *Orquestas Escolares Andinas 2026-2027*.
+2. Pulsa **Rendición al financiador** (también está en el menú **Imprimir**).
+3. El PDF muestra el monto, lo pagado, lo justificado y los beneficiarios; la distribución por núcleo con
+   lo pendiente de justificar en rojo; la ejecución por rubro; el marco lógico con meta, logro y fuente de
+   verificación; cada pago con su justificación; y las condiciones del financiador. El encabezado trae el
+   código, el convenio, la frecuencia e idioma del informe y el tipo de cambio de referencia.
 
 ## Desarrollo
 
@@ -406,11 +428,12 @@ docker compose logs -f odoo
 
 ```
 addons/
-  ong_fondos/         fondos de donantes: modelo, vistas, menús, permisos y pruebas
-  ong_asignaciones/   asignación de fondos a células y saldo
-  ong_pagos/          cronograma de pagos y alertas de justificación
-  ong_beneficiarios/  beneficiarios anónimos con reglas de acceso por célula
-  ong_rendicion/      informe PDF de rendición al donante
+  ong_fondos/         proyectos financiados y financiadores: modelo, vistas, menús, permisos y pruebas
+  ong_asignaciones/   asignación de cada proyecto a núcleos, saldo y matriz núcleo × financiador
+  ong_actividades/    actividades de los núcleos, rubros del presupuesto y marco lógico
+  ong_pagos/          cronograma de pagos, alertas de justificación y caja del proyecto
+  ong_beneficiarios/  beneficiarios anónimos con reglas de acceso por núcleo
+  ong_rendicion/      informe PDF de rendición al financiador
   ong_tablero/        tablero de inicio (acción de cliente OWL + Chart.js)
   ong_marca/          identidad visual: colores, logotipo, ícono y formato de informes
   ong_demo_datos/     escenario ficticio de demostración

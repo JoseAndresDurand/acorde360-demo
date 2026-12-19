@@ -5,19 +5,19 @@ con una ONG de cooperación internacional.
 
 | Necesidad | Pieza de Odoo | Modelo propio | Preguntas abiertas |
 |---|---|---|---|
-| Fondo de un donante (ej. 100k USD) | Contacto + plan analítico "Fondo" | `ong.fondo` | ¿Restricciones de uso por donante? ¿Vigencia? ¿Tipo de cambio al recibir o al gastar? |
-| Asignación a células | Proyecto + cuenta analítica por célula | `ong.asignacion` | ¿Una célula recibe de varios fondos? ¿Reasignaciones? |
+| Proyecto de un financiador (ej. 100k USD) | Contacto + plan analítico "Proyecto" | `ong.fondo` | ¿Restricciones de uso por financiador? ¿Vigencia? ¿Tipo de cambio al recibir o al gastar? |
+| Asignación a núcleos | Proyecto + cuenta analítica por núcleo | `ong.asignacion` | ¿Un núcleo recibe de varios proyectos? ¿Reasignaciones? |
 | Responsables, tiempos, objetivos | `project.project`, tareas, hitos | campos en `project.project` | ¿Qué roles existen (coordinación regional, docente, tesorería)? |
 | Beneficiarios | — | `ong.beneficiario` | ¿Qué datos mínimos se necesitan realmente? |
 | Verificaciones y monitoreo | Tareas + adjuntos | `ong.verificacion` | ¿Quién verifica y cada cuánto? ¿Qué evidencia? |
 | Cronograma de pagos | Facturas de proveedor + pagos | `ong.cronograma.pago` | ¿Docentes por recibo por honorarios o en planilla? ¿Quién aprueba? |
-| Trazabilidad | Distribución analítica multiplan (fondo × célula) | — | |
-| Rendición al donante | Reporte QWeb (PDF) | — | ¿Formato exigido por cada donante? |
+| Trazabilidad | Distribución analítica multiplan (proyecto × núcleo) | — | |
+| Rendición al financiador | Reporte QWeb (PDF) | — | ¿Formato exigido por cada financiador? |
 | Tablero | — | Componente OWL | ¿Qué indicadores mira la dirección? |
 
 Estados del pago: programado → aprobado → pagado → justificado (alerta si vence sin pagar o sin justificar).
 
-Estados del fondo (`ong_fondos`): borrador → vigente → cerrado.
+Estados del proyecto (`ong_fondos`): borrador → vigente → cerrado.
 
 ## Datos de la demo
 
