@@ -12,7 +12,7 @@ class TestAsignacion(TransactionCase):
             {"name": "Fondo de prueba", "donante_id": donante.id, "monto": 1000.0}
         )
         cls.fondo.action_activar()
-        cls.celula = cls.env["project.project"].create({"name": "Célula de prueba"})
+        cls.celula = cls.env["project.project"].create({"name": "Núcleo de prueba"})
 
     def _asignar(self, monto, fondo=None):
         return self.env["ong.asignacion"].create(
@@ -28,7 +28,7 @@ class TestAsignacion(TransactionCase):
 
     def test_nombre_legible(self):
         asignacion = self._asignar(100)
-        self.assertEqual(asignacion.display_name, "Célula de prueba · Fondo de prueba")
+        self.assertEqual(asignacion.display_name, "Núcleo de prueba · Fondo de prueba")
 
     def test_no_se_asigna_mas_que_el_saldo(self):
         self._asignar(800)
@@ -57,3 +57,10 @@ class TestAsignacion(TransactionCase):
         )
         with self.assertRaises(ValidationError):
             self._asignar(100, fondo=borrador)
+
+    def test_monto_en_dolares_para_la_matriz(self):
+        usd = self.env.ref("base.USD")
+        self.fondo.currency_id = usd
+        asignacion = self._asignar(250)
+        self.assertEqual(asignacion.monto_usd, 250)
+        self.assertEqual(asignacion.donante_id, self.fondo.donante_id)

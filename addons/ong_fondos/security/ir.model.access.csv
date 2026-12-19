@@ -1,4 +1,4 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
 access_ong_fondo_user,ong.fondo usuario,model_ong_fondo,base.group_user,1,0,0,0
-access_ong_fondo_central,ong.fondo gestión central,model_ong_fondo,group_ong_gestion_central,1,1,1,0
+access_ong_fondo_central,ong.fondo dirección,model_ong_fondo,group_ong_gestion_central,1,1,1,0
 access_ong_fondo_admin,ong.fondo administrador,model_ong_fondo,base.group_system,1,1,1,1

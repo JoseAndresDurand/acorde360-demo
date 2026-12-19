@@ -4,7 +4,7 @@
         <field name="name">ong.pago.list</field>
         <field name="model">ong.pago</field>
         <field name="arch" type="xml">
-            <!-- Rojo: en manos de la célula y con el plazo de justificación vencido. -->
+            <!-- Rojo: en manos del núcleo y con el plazo de justificación vencido. -->
             <list expand="1" decoration-danger="plazo_vencido" decoration-muted="estado == 'justificado'">
                 <field name="fecha_programada"/>
                 <field name="proyecto_id"/>
@@ -42,17 +42,17 @@
                             groups="ong_fondos.group_ong_gestion_central"/>
                     <button name="action_observar_justificacion" string="Observar" type="object"
                             invisible="estado != 'enviado'" groups="ong_fondos.group_ong_gestion_central"
-                            help="Devuelve la justificación a la célula con lo que debe corregir (escríbelo en «Observación»)."/>
+                            help="Devuelve la justificación al núcleo con lo que debe corregir (escríbelo en «Observación»)."/>
                     <field name="estado" widget="statusbar" statusbar_visible="programado,aprobado,pagado,enviado,justificado"/>
                 </header>
                 <sheet>
                     <div class="alert alert-danger mb-3" role="alert" invisible="not plazo_vencido">
                         <i class="fa fa-exclamation-circle me-1" aria-hidden="true"/>
-                        El plazo para justificar este pago venció. La célula debe enviar su justificación.
+                        El plazo para justificar este pago venció. El núcleo debe enviar su justificación.
                     </div>
                     <div class="alert alert-warning mb-3" role="alert" invisible="estado != 'observado'">
                         <i class="fa fa-undo me-1" aria-hidden="true"/>
-                        Gestión central observó la justificación. Corrige y vuelve a enviarla.
+                        Dirección observó la justificación. Corrige y vuelve a enviarla.
                     </div>
                     <group>
                         <group>
@@ -80,7 +80,7 @@
                         </page>
                         <page string="Observación" name="observacion" invisible="estado not in ('enviado', 'observado') and not observacion">
                             <field name="observacion" readonly="estado != 'enviado'"
-                                   placeholder="Qué debe corregir la célula (solo gestión central)."/>
+                                   placeholder="Qué debe corregir el núcleo (solo dirección)."/>
                         </page>
                     </notebook>
                 </sheet>
@@ -135,14 +135,14 @@
                 <field name="fondo_id"/>
                 <filter name="por_aprobar" string="Por aprobar" domain="[('estado', '=', 'programado')]"/>
                 <filter name="por_pagar" string="Por pagar" domain="[('estado', '=', 'aprobado')]"/>
-                <filter name="por_justificar" string="Por justificar (en la célula)"
+                <filter name="por_justificar" string="Por justificar (en el núcleo)"
                         domain="[('estado', 'in', ('pagado', 'observado'))]"/>
                 <filter name="por_revisar" string="Justificación por revisar" domain="[('estado', '=', 'enviado')]"/>
                 <separator/>
                 <filter name="justificacion_vencida" string="Plazo vencido" domain="[('plazo_vencido', '=', True)]"/>
                 <group>
-                    <filter name="por_celula" string="Célula" context="{'group_by': 'proyecto_id'}"/>
-                    <filter name="por_fondo" string="Fondo" context="{'group_by': 'fondo_id'}"/>
+                    <filter name="por_celula" string="Núcleo" context="{'group_by': 'proyecto_id'}"/>
+                    <filter name="por_fondo" string="Proyecto" context="{'group_by': 'fondo_id'}"/>
                     <filter name="por_estado" string="Estado" context="{'group_by': 'estado'}"/>
                 </group>
             </search>
@@ -169,7 +169,7 @@
         <field name="context">{'search_default_por_estado': 1}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">No hay pagos esperando justificación</p>
-            <p>Aquí aparecen los pagos realizados hasta que gestión central aprueba su justificación.</p>
+            <p>Aquí aparecen los pagos realizados hasta que dirección aprueba su justificación.</p>
         </field>
     </record>
 

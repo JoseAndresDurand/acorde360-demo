@@ -4,13 +4,18 @@
         <field name="name">ong.fondo.list</field>
         <field name="model">ong.fondo</field>
         <field name="arch" type="xml">
+            <!-- Rojo: el próximo informe al financiador vence en 15 días o menos (o ya venció). -->
             <list decoration-muted="estado == 'cerrado'" decoration-info="estado == 'borrador'">
+                <field name="codigo"/>
                 <field name="name"/>
                 <field name="donante_id"/>
                 <field name="monto"/>
                 <field name="currency_id" optional="hide"/>
-                <field name="fecha_inicio"/>
+                <field name="fecha_inicio" optional="hide"/>
                 <field name="fecha_fin"/>
+                <field name="fecha_proximo_informe" optional="show"
+                       decoration-danger="estado == 'vigente' and dias_proximo_informe &lt;= 15"/>
+                <field name="dias_proximo_informe" column_invisible="True"/>
                 <field name="estado" widget="badge"
                        decoration-success="estado == 'vigente'"
                        decoration-info="estado == 'borrador'"/>
@@ -34,26 +39,42 @@
                     <widget name="web_ribbon" title="Archivado" bg_color="text-bg-danger"
                             invisible="active"/>
                     <field name="active" invisible="1"/>
-                    <div class="oe_title">
-                        <label for="name"/>
-                        <h1><field name="name" placeholder="p. ej. Fondo Educación Rural 2027"/></h1>
+                    <div class="oe_title mw-100">
+                        <field name="codigo" placeholder="PRY-024" class="text-muted"/>
+                        <h1><field name="name" placeholder="p. ej. Orquestas Escolares 2027"/></h1>
                     </div>
                     <group>
-                        <group>
+                        <group string="Financiamiento" name="financiamiento">
                             <field name="donante_id"/>
+                            <field name="convenio" placeholder="CONV-2026-003"/>
+                            <field name="origen"/>
                             <field name="monto"/>
                             <field name="currency_id"/>
+                            <field name="tipo_cambio" invisible="not tipo_cambio"/>
+                            <field name="restringido"/>
                         </group>
-                        <group>
+                        <group string="Vigencia e informes" name="vigencia">
                             <field name="fecha_inicio"/>
                             <field name="fecha_fin"/>
+                            <field name="frecuencia_informe"/>
+                            <field name="idioma_informe"/>
+                            <label for="fecha_proximo_informe"/>
+                            <div class="o_row">
+                                <field name="fecha_proximo_informe"/>
+                                <span class="badge text-bg-danger"
+                                      invisible="not fecha_proximo_informe or estado != 'vigente' or dias_proximo_informe &gt;= 0">vencido</span>
+                                <span class="badge text-bg-warning"
+                                      invisible="not fecha_proximo_informe or estado != 'vigente' or dias_proximo_informe &lt; 0 or dias_proximo_informe &gt; 15">
+                                    en <field name="dias_proximo_informe" class="d-inline"/> días
+                                </span>
+                            </div>
                             <field name="ods" placeholder="ODS 4 · ODS 5"/>
                         </group>
                     </group>
                     <notebook>
-                        <page string="Restricciones de uso" name="restricciones">
+                        <page string="Condiciones del financiador" name="restricciones">
                             <field name="restricciones"
-                                   placeholder="Condiciones del donante: rubros permitidos, plazos de rendición…"/>
+                                   placeholder="Rubros permitidos, plazos de rendición, idioma, porcentaje mínimo de niñas…"/>
                         </page>
                     </notebook>
                 </sheet>
@@ -67,38 +88,69 @@
         <field name="model">ong.fondo</field>
         <field name="arch" type="xml">
             <search>
-                <field name="name"/>
+                <field name="name" filter_domain="['|', ('name', 'ilike', self), ('codigo', 'ilike', self)]"/>
                 <field name="donante_id"/>
+                <field name="convenio"/>
                 <filter name="vigentes" string="Vigentes" domain="[('estado', '=', 'vigente')]"/>
+                <filter name="restringidos" string="Fondos restringidos" domain="[('restringido', '=', True)]"/>
                 <separator/>
                 <filter name="archivados" string="Archivados" domain="[('active', '=', False)]"/>
                 <group>
-                    <filter name="por_donante" string="Donante" context="{'group_by': 'donante_id'}"/>
+                    <filter name="por_donante" string="Financiador" context="{'group_by': 'donante_id'}"/>
                     <filter name="por_estado" string="Estado" context="{'group_by': 'estado'}"/>
+                    <filter name="por_origen" string="¿Cómo nace?" context="{'group_by': 'origen'}"/>
                 </group>
             </search>
         </field>
     </record>
 
     <record id="ong_fondo_action" model="ir.actions.act_window">
-        <field name="name">Fondos</field>
+        <field name="name">Proyectos</field>
         <field name="res_model">ong.fondo</field>
         <field name="view_mode">list,form</field>
         <field name="help" type="html">
-            <p class="o_view_nocontent_smiling_face">Registra el primer fondo de un donante</p>
-            <p>Cada fondo es el origen del dinero que luego se asigna a las células.</p>
+            <p class="o_view_nocontent_smiling_face">Registra el primer proyecto de un financiador</p>
+            <p>Cada proyecto es el origen del dinero que luego se asigna a los núcleos.</p>
         </field>
     </record>
 
-    <!-- Donantes: los contactos que tienen al menos un fondo. -->
+    <!-- Financiadores: los contactos que tienen al menos un proyecto, con su tipo. -->
+    <record id="ong_financiador_view_list" model="ir.ui.view">
+        <field name="name">res.partner.list.ong.financiador</field>
+        <field name="model">res.partner</field>
+        <field name="priority">50</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name" string="Financiador"/>
+                <field name="ong_tipo_financiador"/>
+                <field name="country_id"/>
+                <field name="email" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="ong_financiador_view_form" model="ir.ui.view">
+        <field name="name">res.partner.form.ong.financiador</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='category_id']" position="before">
+                <field name="ong_tipo_financiador" invisible="not ong_tipo_financiador and not ong_fondo_ids"/>
+                <field name="ong_fondo_ids" invisible="1"/>
+            </xpath>
+        </field>
+    </record>
+
     <record id="ong_donante_action" model="ir.actions.act_window">
-        <field name="name">Donantes</field>
+        <field name="name">Financiadores</field>
         <field name="res_model">res.partner</field>
         <field name="view_mode">list,kanban,form</field>
         <field name="domain">[('ong_fondo_ids', '!=', False)]</field>
         <field name="context">{'default_is_company': True}</field>
+        <field name="view_ids" eval="[Command.clear(),
+            Command.create({'view_mode': 'list', 'view_id': ref('ong_financiador_view_list')})]"/>
         <field name="help" type="html">
-            <p class="o_view_nocontent_smiling_face">Los donantes aparecen aquí al registrar su primer fondo</p>
+            <p class="o_view_nocontent_smiling_face">Los financiadores aparecen aquí al registrar su primer proyecto</p>
         </field>
     </record>
 </odoo>

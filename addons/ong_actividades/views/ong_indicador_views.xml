@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="ong_indicador_view_list" model="ir.ui.view">
+        <field name="name">ong.indicador.list</field>
+        <field name="model">ong.indicador</field>
+        <field name="arch" type="xml">
+            <list expand="1" decoration-danger="avance &lt; 70" decoration-success="avance &gt;= 100">
+                <field name="sequence" widget="handle"/>
+                <field name="fondo_id" optional="hide"/>
+                <field name="resultado"/>
+                <field name="name"/>
+                <field name="meta"/>
+                <field name="logro"/>
+                <field name="avance" widget="progressbar" options="{'overflow_class': 'bg-success'}"/>
+                <field name="fuente" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="ong_indicador_view_form" model="ir.ui.view">
+        <field name="name">ong.indicador.form</field>
+        <field name="model">ong.indicador</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name" placeholder="Alumnos con asistencia de 80 % o más"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="fondo_id" options="{'no_create': True}"/>
+                            <field name="resultado"/>
+                            <field name="fuente" placeholder="Registro de asistencia"/>
+                        </group>
+                        <group>
+                            <field name="meta"/>
+                            <field name="logro"/>
+                            <field name="avance" widget="progressbar" options="{'overflow_class': 'bg-success'}"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="ong_indicador_view_search" model="ir.ui.view">
+        <field name="name">ong.indicador.search</field>
+        <field name="model">ong.indicador</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="fondo_id"/>
+                <filter name="vigentes" string="Proyectos vigentes" domain="[('fondo_id.estado', '=', 'vigente')]"/>
+                <filter name="atrasados" string="Por debajo del 70 %" domain="[('avance', '&lt;', 70)]"/>
+                <group>
+                    <filter name="por_fondo" string="Proyecto" context="{'group_by': 'fondo_id'}"/>
+                    <filter name="por_resultado" string="Resultado" context="{'group_by': 'resultado'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="ong_indicador_action" model="ir.actions.act_window">
+        <field name="name">Marco lógico</field>
+        <field name="res_model">ong.indicador</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_vigentes': 1, 'search_default_por_fondo': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Define los indicadores de cada proyecto</p>
+            <p>Meta, logro y fuente de verificación, agrupados por resultado (R1 a R5).</p>
+        </field>
+    </record>
+
+    <!-- En el proyecto: pestaña con su marco lógico. -->
+    <record id="ong_fondo_view_form_indicadores" model="ir.ui.view">
+        <field name="name">ong.fondo.form.indicadores</field>
+        <field name="model">ong.fondo</field>
+        <field name="inherit_id" ref="ong_fondos.ong_fondo_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='restricciones']" position="before">
+                <page string="Marco lógico" name="marco_logico">
+                    <field name="indicador_ids">
+                        <list editable="bottom" decoration-danger="avance &lt; 70">
+                            <field name="sequence" widget="handle"/>
+                            <field name="resultado"/>
+                            <field name="name"/>
+                            <field name="meta"/>
+                            <field name="logro"/>
+                            <field name="avance" widget="progressbar" options="{'overflow_class': 'bg-success'}"/>
+                            <field name="fuente"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

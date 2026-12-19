@@ -1,4 +1,5 @@
 from odoo.exceptions import UserError, ValidationError
+from odoo import fields
 from odoo.tests import TransactionCase, tagged
 
 
@@ -45,3 +46,20 @@ class TestOngFondo(TransactionCase):
         fondo = self._crear_fondo()
         with self.assertRaises(UserError):
             fondo.action_cerrar()
+
+    def test_dias_para_el_proximo_informe(self):
+        hoy = fields.Date.context_today(self.env.user)
+        fondo = self._crear_fondo(fecha_proximo_informe=fields.Date.add(hoy, days=5))
+        self.assertEqual(fondo.dias_proximo_informe, 5)
+        fondo.fecha_proximo_informe = fields.Date.subtract(hoy, days=2)
+        self.assertEqual(fondo.dias_proximo_informe, -2)
+
+    def test_tipo_de_cambio_solo_si_no_es_dolar(self):
+        self.assertFalse(self._crear_fondo(currency_id=self.env.ref("base.USD").id).tipo_cambio)
+        euro = self.env.ref("base.EUR")
+        euro.active = True
+        self.assertRegex(self._crear_fondo(currency_id=euro.id).tipo_cambio, r"^1 EUR = \d+,\d{2} USD$")
+
+    def test_se_encuentra_por_codigo(self):
+        fondo = self._crear_fondo(codigo="PRY-999")
+        self.assertIn(fondo, self.env["ong.fondo"].search([("display_name", "ilike", "PRY-999")]))

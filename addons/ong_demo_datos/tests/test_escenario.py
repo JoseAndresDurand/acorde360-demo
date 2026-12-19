@@ -5,7 +5,7 @@ from odoo.tests import TransactionCase, tagged
 @tagged("post_install", "-at_install")
 class TestEscenario(TransactionCase):
     def test_fondo_principal_vigente_en_dolares(self):
-        fondo = self.env.ref("ong_demo_datos.fondo_educacion_rural")
+        fondo = self.env.ref("ong_demo_datos.fondo_orquestas")
         self.assertEqual(fondo.estado, "vigente")
         self.assertEqual(fondo.currency_id, self.env.ref("base.USD"))
 
@@ -14,16 +14,16 @@ class TestEscenario(TransactionCase):
         self.assertLessEqual(self.env.ref("base.USD") | self.env.ref("base.EUR") | self.env.ref("base.PEN"), monedas)
         self.assertEqual(self.env.ref("base.main_company").currency_id, self.env.ref("base.PEN"))
 
-    def test_hay_un_fondo_por_estado(self):
+    def test_hay_un_proyecto_por_estado(self):
         fondos = (
-            self.env.ref("ong_demo_datos.fondo_educacion_rural")
-            | self.env.ref("ong_demo_datos.fondo_agua_segura")
-            | self.env.ref("ong_demo_datos.fondo_lectura_2025")
+            self.env.ref("ong_demo_datos.fondo_orquestas")
+            | self.env.ref("ong_demo_datos.fondo_instrumentos")
+            | self.env.ref("ong_demo_datos.fondo_coro_2025")
         )
         self.assertEqual(set(fondos.mapped("estado")), {"vigente", "borrador", "cerrado"})
 
-    def test_saldo_del_fondo_principal(self):
-        fondo = self.env.ref("ong_demo_datos.fondo_educacion_rural")
+    def test_saldo_del_proyecto_principal(self):
+        fondo = self.env.ref("ong_demo_datos.fondo_orquestas")
         self.assertEqual(fondo.monto_asignado, 85000)
         self.assertEqual(fondo.saldo, 15000)
 
@@ -40,9 +40,11 @@ class TestEscenario(TransactionCase):
         for pago in self.env["ong.pago"].search([("estado", "in", ("enviado", "observado", "justificado"))]):
             self.assertTrue(pago._evidencias(), f"Sin evidencia: {pago.display_name}")
 
-    def test_siete_celulas_y_coordinacion(self):
-        celulas = self.env["project.project"].search([("name", "=like", "Célula %")])
-        self.assertEqual(len(celulas), 7)
+    def test_doce_nucleos_con_codigo_y_coordinacion(self):
+        celulas = self.env["project.project"].search([("name", "=like", "Núcleo %")])
+        self.assertEqual(len(celulas), 12)
+        self.assertTrue(all(celulas.mapped("ong_codigo")))
+        self.assertTrue(all(0 < a <= 100 for a in celulas.mapped("ong_asistencia")))
         self.assertEqual(self.env.ref("ong_demo_datos.celula_rio_claro").user_id, self.env.ref("ong_demo_datos.usuario_francisco"))
 
     def test_beneficiarios_anonimos_por_celula(self):
@@ -50,12 +52,13 @@ class TestEscenario(TransactionCase):
             self.env.ref(f"ong_demo_datos.celula_{c}").ong_beneficiario_count
             for c in ("rio_claro", "valle_alto", "las_lomas")
         ]
-        self.assertEqual(conteo, [38, 33, 22])
+        self.assertEqual(conteo, [114, 99, 66])
 
-    def test_actividades_con_monto_y_partida(self):
+    def test_actividades_con_monto_rubro_y_resultado(self):
         actividades = self.env["project.task"].search([("ong_asignacion_id", "!=", False)])
         self.assertGreaterEqual(len(actividades), 30)
         self.assertTrue(all(actividades.mapped("ong_partida_id")))
+        self.assertTrue(all(actividades.mapped("ong_resultado")))
 
     def test_sin_tour_ni_odoobot(self):
         admin = self.env.ref("base.user_admin")
@@ -64,3 +67,23 @@ class TestEscenario(TransactionCase):
 
     def test_nombre_de_la_organizacion(self):
         self.assertEqual(self.env.ref("base.main_company").name, "Acorde360")
+
+    def test_financiadores_de_cinco_tipos(self):
+        tipos = set(self.env["ong.fondo"].search([]).mapped("donante_id.ong_tipo_financiador"))
+        self.assertEqual(tipos, {"cooperacion", "fundacion", "empresa", "gobierno", "personas"})
+
+    def test_proyecto_principal_con_codigo_convenio_y_marco_logico(self):
+        fondo = self.env.ref("ong_demo_datos.fondo_orquestas")
+        self.assertEqual((fondo.codigo, fondo.convenio), ("PRY-024", "CONV-2026-003"))
+        self.assertEqual(set(fondo.indicador_ids.mapped("resultado")), {"r1", "r2", "r3", "r4", "r5"})
+
+    def test_hay_informes_por_vencer(self):
+        # Fechas fijas del escenario: el 23-12-2026 vence el informe anual de «Coros que Suenan».
+        fondo = self.env.ref("ong_demo_datos.fondo_coros")
+        self.assertEqual(fondo.fecha_proximo_informe, fields.Date.to_date("2026-12-23"))
+        self.assertEqual(fondo.idioma_informe, "fr")
+
+    def test_campana_de_libre_disposicion(self):
+        fondo = self.env.ref("ong_demo_datos.fondo_apadrina")
+        self.assertFalse(fondo.restringido)
+        self.assertEqual(fondo.origen, "campana")

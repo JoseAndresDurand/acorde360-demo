@@ -1,10 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- Paso 2: el fondo se reparte entre las células. Paso 3: las células que lo ejecutan. -->
+    <!-- Paso 2: cada proyecto se reparte entre los núcleos. Paso 3: los núcleos que lo ejecutan. -->
     <menuitem id="ong_asignacion_menu"
               parent="ong_fondos.ong_menu_distribucion"
               action="ong_asignacion_action"
               sequence="10"/>
+    <menuitem id="ong_matriz_menu"
+              parent="ong_fondos.ong_menu_distribucion"
+              action="ong_matriz_action"
+              sequence="15"/>
     <menuitem id="ong_celula_menu"
               parent="ong_fondos.ong_menu_celulas"
               action="ong_celula_action"

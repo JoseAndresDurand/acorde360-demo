@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- En el proyecto: la caja (pagado, comprometido, disponible) junto al monto. -->
+    <record id="ong_fondo_view_form_caja" model="ir.ui.view">
+        <field name="name">ong.fondo.form.caja</field>
+        <field name="model">ong.fondo</field>
+        <field name="inherit_id" ref="ong_fondos.ong_fondo_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='vigencia']" position="after">
+                <group string="Caja del proyecto" name="caja">
+                    <field name="monto_pagado"/>
+                    <field name="monto_comprometido"/>
+                    <field name="monto_disponible" decoration-bf="1"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,3 +1,4 @@
+from odoo import fields
 from odoo.tests import TransactionCase, new_test_user, tagged
 
 
@@ -14,7 +15,7 @@ class TestTablero(TransactionCase):
         cls.coordinadora = new_test_user(
             cls.env, login="coord_cifras", groups="base.group_user,project.group_project_user,ong_fondos.group_ong_coordinador_celula"
         )
-        celula = cls.env["project.project"].create({"name": "Célula Tablero", "user_id": cls.coordinadora.id})
+        celula = cls.env["project.project"].create({"name": "Núcleo Tablero", "user_id": cls.coordinadora.id})
         asignacion = cls.env["ong.asignacion"].create({"fondo_id": cls.fondo.id, "proyecto_id": celula.id, "monto": 600.0})
         cls.env["ong.beneficiario"].create([{"proyecto_id": celula.id, "rango_edad": "06_08", "sexo": "nina"} for _ in range(2)])
         pago = cls.env["ong.pago"].create({"asignacion_id": asignacion.id, "monto": 250, "fecha_programada": "2026-03-01"})
@@ -26,12 +27,12 @@ class TestTablero(TransactionCase):
         return next(c for c in datos["cifras"] if c["clave"] == clave)
 
     def test_cifras_del_fondo(self):
-        # Como la coordinadora de la célula: solo ve lo suyo, aunque la base traiga el escenario de la demo.
+        # Como la coordinadora del núcleo: solo ve lo suyo, aunque la base traiga el escenario de la demo.
         datos = self.env["ong.tablero"].with_user(self.coordinadora).obtener_datos()
-        celula = next(f for f in datos["por_celula"] if f["celula"] == "Célula Tablero")
+        celula = next(f for f in datos["por_celula"] if f["celula"] == "Núcleo Tablero")
         self.assertEqual((celula["asignado"], celula["pagado"], celula["justificado"]), (600, 250, 0))
-        self.assertEqual({p["celula"] for p in datos["pendientes"]}, {"Célula Tablero"})
-        self.assertTrue(any(p["celula"] == "Célula Tablero" for p in datos["proximos_pagos"]))
+        self.assertEqual({p["celula"] for p in datos["pendientes"]}, {"Núcleo Tablero"})
+        self.assertTrue(any(p["celula"] == "Núcleo Tablero" for p in datos["proximos_pagos"]))
 
     def test_pendientes_vencidos_primero(self):
         pendientes = self.env["ong.tablero"].obtener_datos()["pendientes"]
@@ -45,7 +46,7 @@ class TestTablero(TransactionCase):
         )
         datos = self.env["ong.tablero"].with_user(coordinadora).obtener_datos()
         self.assertEqual(datos["usuario"]["nombre"], coordinadora.name)
-        self.assertEqual(datos["usuario"]["rol"], "Coordinación de célula")
+        self.assertEqual(datos["usuario"]["rol"], "Coordinación de núcleo")
 
     def test_navegacion_segun_rol(self):
         coordinadora = new_test_user(
@@ -65,7 +66,7 @@ class TestTablero(TransactionCase):
         self.assertEqual(Tablero.buscar("a"), [], "Con menos de 2 letras no se busca")
         por_donante = Tablero.buscar("Donante Ficticio")
         self.assertIn("Fondo Tablero", [r["nombre"] for r in por_donante])
-        self.assertIn("Célula Tablero", [r["nombre"] for r in Tablero.buscar("Célula Tab")])
+        self.assertIn("Núcleo Tablero", [r["nombre"] for r in Tablero.buscar("Núcleo Tab")])
 
     def test_selector_ver_como(self):
         Tablero = self.env["ong.tablero"]
@@ -81,7 +82,7 @@ class TestTablero(TransactionCase):
         self.assertIn(cooperacion.name, nombres)
         self.assertNotIn(self.env.ref("base.user_admin").name, nombres, "Un administrador técnico nunca aparece")
         actual = next(p for p in personas if p["actual"])
-        self.assertEqual(actual["rol"], "Coordinación de célula")
+        self.assertEqual(actual["rol"], "Coordinación de núcleo")
 
         otro = new_test_user(self.env, login="otro_vc", groups="base.group_user")
         self.assertEqual(Tablero.with_user(otro).obtener_ver_como(), [], "Fuera del selector no se ve")
@@ -90,8 +91,36 @@ class TestTablero(TransactionCase):
 
     def test_impacto(self):
         datos = self.env["ong.tablero"].obtener_impacto()
-        fila = next(f for f in datos["tabla"] if f["celula"] == "Célula Tablero")
+        fila = next(f for f in datos["tabla"] if f["celula"] == "Núcleo Tablero")
         self.assertEqual((fila["alcanzados"], fila["ninas"]), (2, 2))
         self.assertEqual(fila["pagado"], 250)
         titulos = [k["titulo"] for k in datos["kpis"]]
         self.assertIn("Costo por beneficiario", titulos)
+
+    def test_informes_por_vencer_solo_para_quien_rinde(self):
+        self.fondo.write({"codigo": "PRY-T01", "fecha_proximo_informe": fields.Date.context_today(self.fondo)})
+        cifra = self._cifra(self.env["ong.tablero"].obtener_datos(), "informes")
+        self.assertTrue(cifra["alerta"])
+        self.assertGreaterEqual(int(cifra["valor"]), 1)
+        claves = [c["clave"] for c in self.env["ong.tablero"].with_user(self.coordinadora).obtener_datos()["cifras"]]
+        self.assertNotIn("informes", claves, "La coordinación de un núcleo no rinde a financiadores")
+
+    def test_buscador_por_codigo(self):
+        self.fondo.codigo = "PRY-T02"
+        self.assertIn("Fondo Tablero", [r["nombre"] for r in self.env["ong.tablero"].buscar("PRY-T02")])
+
+    def test_matriz_nucleo_por_financiador(self):
+        datos = self.env["ong.tablero"].obtener_matriz()
+        fila = next(f for f in datos["filas"] if f["nombre"] == "Núcleo Tablero")
+        columna = next(c for c in datos["columnas"] if c["nombre"] == "Donante Ficticio")
+        posicion = datos["columnas"].index(columna)
+        self.assertEqual(fila["celdas"][posicion]["texto"], "600")
+        self.assertEqual(fila["dependencia"], 100)
+        self.assertTrue(fila["riesgo"], "Un núcleo con un solo financiador depende de él")
+
+    def test_matriz_respeta_permisos(self):
+        otra = self.env["project.project"].create({"name": "Núcleo Ajeno Matriz"})
+        self.env["ong.asignacion"].create({"fondo_id": self.fondo.id, "proyecto_id": otra.id, "monto": 100.0})
+        nombres = [f["nombre"] for f in self.env["ong.tablero"].with_user(self.coordinadora).obtener_matriz()["filas"]]
+        self.assertIn("Núcleo Tablero", nombres)
+        self.assertNotIn("Núcleo Ajeno Matriz", nombres)

@@ -1,16 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- En la tarea del núcleo: de dónde sale el dinero de la actividad y cuánto se ejecutó. -->
+    <!-- En la tarea de Odoo: de dónde sale el dinero de la actividad y cuánto se ejecutó. -->
     <record id="project_task_view_form_ong" model="ir.ui.view">
         <field name="name">project.task.form.ong</field>
         <field name="model">project.task</field>
         <field name="inherit_id" ref="project.view_task_form2"/>
         <field name="arch" type="xml">
+            <!-- En la ONG, el proyecto de Odoo es el núcleo: «Proyecto» se reserva para lo financiado. -->
+            <xpath expr="//group/group/field[@name='project_id']" position="attributes">
+                <attribute name="string">Núcleo</attribute>
+            </xpath>
             <xpath expr="//notebook" position="before">
                 <group string="Financiamiento" name="ong_financiamiento">
                     <group>
                         <field name="ong_asignacion_id" options="{'no_create': True}"/>
                         <field name="ong_partida_id" options="{'no_create': True}" invisible="not ong_asignacion_id"/>
+                        <field name="ong_resultado"/>
                     </group>
                     <group>
                         <field name="ong_monto_presupuestado"/>
@@ -29,11 +34,12 @@
         <field name="arch" type="xml">
             <list expand="1" decoration-muted="state in ('1_done', '1_canceled')">
                 <field name="name" string="Actividad"/>
-                <field name="project_id" string="Célula"/>
+                <field name="project_id" string="Núcleo"/>
                 <field name="user_ids" widget="many2many_avatar_user" optional="show"/>
                 <field name="date_deadline" string="Fecha" widget="datetime" options="{'show_time': false}"/>
                 <field name="ong_fondo_id" optional="show"/>
                 <field name="ong_partida_id" optional="show"/>
+                <field name="ong_resultado" optional="show"/>
                 <field name="ong_monto_presupuestado"/>
                 <field name="ong_monto_ejecutado"/>
                 <field name="ong_currency_id" column_invisible="True"/>
@@ -51,7 +57,7 @@
         <field name="view_ids" eval="[Command.clear(),
             Command.create({'view_mode': 'list', 'view_id': ref('ong_actividad_view_list')})]"/>
         <field name="help" type="html">
-            <p class="o_view_nocontent_smiling_face">Registra la primera actividad de una célula</p>
+            <p class="o_view_nocontent_smiling_face">Registra la primera actividad de un núcleo</p>
             <p>Cada actividad dice quién la hace, para cuándo y cuánto cuesta.</p>
         </field>
     </record>

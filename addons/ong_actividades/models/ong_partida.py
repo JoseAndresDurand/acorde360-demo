@@ -4,19 +4,20 @@ from odoo.tools import format_amount
 
 
 class OngPartida(models.Model):
-    """Partida presupuestaria de un fondo: en qué rubros acordó gastar el donante.
+    """Rubro del presupuesto de un proyecto: en qué acordó gastar el financiador.
 
-    Los donantes piden la rendición por partida (materiales, docentes, alimentación…). Cada
-    actividad de una célula se carga a una partida; así se sabe cuánto se ejecutó de cada rubro.
+    Los financiadores piden la rendición por rubro (formación, instrumentos, familias…). Cada
+    actividad de un núcleo se carga a un rubro; así se sabe cuánto se ejecutó de cada uno.
+    El modelo técnico se llama ong.partida; en la interfaz es «Rubro».
     """
 
     _name = "ong.partida"
-    _description = "Partida presupuestaria"
+    _description = "Rubro del presupuesto"
     _order = "fondo_id, sequence, id"
 
     sequence = fields.Integer(default=10)
-    name = fields.Char(string="Partida", required=True)
-    fondo_id = fields.Many2one("ong.fondo", string="Fondo", required=True, index=True, ondelete="cascade")
+    name = fields.Char(string="Rubro", required=True)
+    fondo_id = fields.Many2one("ong.fondo", string="Proyecto", required=True, index=True, ondelete="cascade")
     currency_id = fields.Many2one(related="fondo_id.currency_id", string="Moneda")
     monto = fields.Monetary(string="Presupuesto", currency_field="currency_id", required=True)
     actividad_ids = fields.One2many("project.task", "ong_partida_id", string="Actividades")
@@ -44,7 +45,7 @@ class OngPartida(models.Model):
             if fondo.currency_id.compare_amounts(total, fondo.monto) > 0:
                 raise ValidationError(
                     self.env._(
-                        "Las partidas de %(fondo)s suman %(total)s y el fondo es de %(monto)s.",
+                        "Los rubros de %(fondo)s suman %(total)s y el proyecto es de %(monto)s.",
                         fondo=fondo.name,
                         total=format_amount(self.env, total, fondo.currency_id),
                         monto=format_amount(self.env, fondo.monto, fondo.currency_id),
@@ -55,4 +56,4 @@ class OngPartida(models.Model):
 class OngFondo(models.Model):
     _inherit = "ong.fondo"
 
-    partida_ids = fields.One2many("ong.partida", "fondo_id", string="Partidas presupuestarias")
+    partida_ids = fields.One2many("ong.partida", "fondo_id", string="Rubros del presupuesto")

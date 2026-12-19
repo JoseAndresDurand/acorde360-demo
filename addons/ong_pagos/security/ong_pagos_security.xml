@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- La coordinación ve y justifica solo los pagos de sus células. Cooperación lee todos, pero no
-         escribe: su regla solo concede lectura. Gestión central hereda esa lectura y además tiene la suya. -->
+    <!-- La coordinación ve y justifica solo los pagos de sus núcleos. Monitoreo y rendición lee todos, pero no
+         escribe: su regla solo concede lectura. Dirección hereda esa lectura y además tiene la suya. -->
     <record id="rule_ong_pago_coordinador" model="ir.rule">
-        <field name="name">Pagos: solo los de mis células</field>
+        <field name="name">Pagos: solo los de mis núcleos</field>
         <field name="model_id" ref="model_ong_pago"/>
         <field name="domain_force">[('proyecto_id.user_id', '=', user.id)]</field>
         <field name="groups" eval="[Command.set([ref('ong_fondos.group_ong_coordinador_celula')])]"/>

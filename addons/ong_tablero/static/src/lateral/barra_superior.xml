@@ -16,7 +16,7 @@
             </button>
             <div class="o_ong_buscador">
                 <i class="fa fa-search" aria-hidden="true"/>
-                <input t-ref="entrada" type="search" placeholder="Buscar fondos, donantes, células…"
+                <input t-ref="entrada" type="search" placeholder="Buscar proyectos, financiadores, núcleos…"
                        aria-label="Buscar" autocomplete="off"
                        t-on-input="alEscribir" t-on-keydown="alTeclear" t-on-blur="cerrar"
                        t-on-focus="() => this.state.abierto = !!this.state.texto"/>

@@ -9,17 +9,17 @@
                         <h1>Hola, <t t-out="datos.usuario.nombre.split(' ')[0]"/></h1>
                         <p>
                             Hoy es <t t-out="datos.hoy"/>.
-                            <t t-if="datos.principal">Fondo principal: <strong t-out="datos.principal.nombre"/>.</t>
+                            <t t-if="datos.principal">Proyecto principal: <strong t-out="datos.principal.nombre"/>.</t>
                         </p>
                     </div>
                     <button t-if="datos.principal and datos.puede_rendir" type="button" class="btn btn-primary btn-lg o_ong_pildora"
                             t-on-click="descargarRendicion">
-                        <i class="fa fa-file-pdf-o me-2" aria-hidden="true"/>Descargar rendición al donante
+                        <i class="fa fa-file-pdf-o me-2" aria-hidden="true"/>Descargar rendición al financiador
                     </button>
                 </header>
 
                 <!-- Cifras clave -->
-                <section class="o_ong_cifras">
+                <section t-attf-class="o_ong_cifras o_ong_cifras_#{datos.cifras.length}">
                     <t t-foreach="datos.cifras" t-as="cifra" t-key="cifra.clave">
                         <div t-attf-class="o_ong_tarjeta o_ong_cifra o_ong_borde_#{cifra.color}">
                             <div class="o_ong_cifra_cabecera">
@@ -30,7 +30,7 @@
                             </div>
                             <div class="o_ong_cifra_valor" t-out="cifra.valor"/>
                             <div t-if="cifra.alerta" class="o_ong_cifra_detalle o_ong_alerta"
-                                 role="button" t-on-click="abrirPagosVencidos">
+                                 role="button" t-on-click="() => this.abrirAlerta(cifra)">
                                 <i class="fa fa-exclamation-circle me-1" aria-hidden="true"/>
                                 <t t-out="cifra.detalle"/> · Ver
                             </div>
@@ -41,17 +41,17 @@
 
                 <section class="o_ong_fila o_ong_fila_1">
                     <div class="o_ong_tarjeta o_ong_ancho">
-                        <h2>Pagos a células, mes a mes</h2>
+                        <h2>Pagos a núcleos, mes a mes</h2>
                         <p class="o_ong_ayuda">Azul: lo ya pagado. Naranja: lo que toca pagar en los próximos meses. Todo en <t t-out="datos.moneda"/>.</p>
                         <div class="o_ong_grafico"><canvas t-ref="lienzoMeses"/></div>
                     </div>
                     <div class="o_ong_tarjeta">
-                        <h2>¿A dónde va el fondo principal?</h2>
+                        <h2>¿A dónde va el proyecto principal?</h2>
                         <div class="o_ong_dona">
                             <canvas t-ref="lienzoDistribucion"/>
                             <div class="o_ong_dona_centro">
                                 <strong t-out="datos.distribucion.total"/>
-                                <span>monto del fondo</span>
+                                <span>monto del proyecto</span>
                             </div>
                         </div>
                         <ul class="o_ong_leyenda">
@@ -68,7 +68,7 @@
                         <h2>Próximos pagos</h2>
                         <p t-if="!datos.proximos_pagos.length" class="o_ong_ayuda">No hay pagos pendientes.</p>
                         <table t-else="" class="o_ong_tabla">
-                            <thead><tr><th>Célula</th><th>Fecha</th><th class="text-end">Monto</th></tr></thead>
+                            <thead><tr><th>Núcleo</th><th>Fecha</th><th class="text-end">Monto</th></tr></thead>
                             <tbody>
                                 <t t-foreach="datos.proximos_pagos" t-as="pago" t-key="pago.id">
                                     <tr role="button" t-on-click="() => this.abrirPago(pago.id)">
@@ -87,7 +87,7 @@
 
                 <section class="o_ong_fila">
                     <div class="o_ong_tarjeta">
-                        <h2>Beneficiarios por célula</h2>
+                        <h2>Beneficiarios por núcleo</h2>
                         <p class="o_ong_ayuda">Cifras anónimas: solo conteos, sin datos personales.</p>
                         <t t-foreach="datos.por_celula" t-as="fila" t-key="fila.id">
                             <div class="o_ong_barra">
@@ -103,8 +103,8 @@
                         </t>
                     </div>
                     <div class="o_ong_tarjeta o_ong_ancho">
-                        <h2>Asignado, pagado y justificado por célula (USD)</h2>
-                        <p class="o_ong_ayuda">Si la barra amarilla es más baja que la verde, la célula tiene gastos por justificar.</p>
+                        <h2>Asignado, pagado y justificado por núcleo (USD)</h2>
+                        <p class="o_ong_ayuda">Si la barra amarilla es más baja que la verde, el núcleo tiene gastos por justificar.</p>
                         <div class="o_ong_grafico"><canvas t-ref="lienzoCelulas"/></div>
                     </div>
                     <div class="o_ong_tarjeta">
@@ -120,8 +120,8 @@
                                     <div>
                                         <strong t-out="corto(pendiente.celula)"/> · <t t-out="pendiente.monto"/>
                                         <div class="o_ong_ayuda mb-0">
-                                            <t t-if="pendiente.estado == 'enviado'">Enviada: espera la revisión de gestión central</t>
-                                            <t t-elif="pendiente.estado == 'observado' and pendiente.dias &gt;= 0">Observada: la célula debe corregirla</t>
+                                            <t t-if="pendiente.estado == 'enviado'">Enviada: espera la revisión de dirección</t>
+                                            <t t-elif="pendiente.estado == 'observado' and pendiente.dias &gt;= 0">Observada: el núcleo debe corregirla</t>
                                             <t t-elif="pendiente.dias &lt; 0">Venció el <t t-out="pendiente.limite"/> (hace <t t-out="-pendiente.dias"/> días)</t>
                                             <t t-else="">Plazo hasta el <t t-out="pendiente.limite"/> (quedan <t t-out="pendiente.dias"/> días)</t>
                                         </div>

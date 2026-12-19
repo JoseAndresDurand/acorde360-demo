@@ -1,4 +1,4 @@
-from odoo.exceptions import AccessError
+from odoo.exceptions import AccessError, ValidationError
 from odoo.tests import TransactionCase, new_test_user, tagged
 
 
@@ -12,8 +12,8 @@ class TestBeneficiario(TransactionCase):
         )
         cls.finanzas = new_test_user(cls.env, login="finanzas", groups="base.group_user,project.group_project_user")
         Proyecto = cls.env["project.project"]
-        cls.celula_propia = Proyecto.create({"name": "Célula propia", "user_id": cls.coordinadora.id})
-        cls.celula_ajena = Proyecto.create({"name": "Célula ajena"})
+        cls.celula_propia = Proyecto.create({"name": "Núcleo propio", "user_id": cls.coordinadora.id})
+        cls.celula_ajena = Proyecto.create({"name": "Núcleo ajeno"})
         Beneficiario = cls.env["ong.beneficiario"]
         cls.propio = Beneficiario.create({"proyecto_id": cls.celula_propia.id, "rango_edad": "09_11", "sexo": "nina"})
         cls.ajeno = Beneficiario.create({"proyecto_id": cls.celula_ajena.id, "rango_edad": "12_14", "sexo": "nino"})
@@ -34,3 +34,9 @@ class TestBeneficiario(TransactionCase):
     def test_conteo_visible_sin_ver_registros(self):
         celula = self.celula_propia.with_user(self.finanzas)
         self.assertEqual(celula.ong_beneficiario_count, 1)
+
+    def test_riesgo_de_desercion_solo_como_cifra_del_nucleo(self):
+        self.celula_propia.write({"ong_asistencia": 88.5, "ong_alumnos_riesgo": 1})
+        self.assertEqual(self.celula_propia.ong_pct_riesgo, 100, "1 de 1 beneficiario activo")
+        with self.assertRaises(ValidationError):
+            self.celula_propia.ong_asistencia = 120

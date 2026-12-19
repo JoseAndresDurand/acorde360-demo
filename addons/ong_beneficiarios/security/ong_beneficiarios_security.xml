@@ -5,14 +5,14 @@
 
     <!-- Reglas de registro: el permiso de acceso dice QUÉ se puede hacer; la regla, SOBRE CUÁLES registros. -->
     <record id="rule_ong_beneficiario_coordinador" model="ir.rule">
-        <field name="name">Beneficiarios: solo de mis células</field>
+        <field name="name">Beneficiarios: solo de mis núcleos</field>
         <field name="model_id" ref="model_ong_beneficiario"/>
         <field name="domain_force">[('proyecto_id.user_id', '=', user.id)]</field>
         <field name="groups" eval="[Command.set([ref('ong_fondos.group_ong_coordinador_celula')])]"/>
     </record>
-    <!-- Cooperación cuenta beneficiarios de todas las células para el impacto, pero no los edita. -->
+    <!-- Monitoreo y rendición cuenta beneficiarios de todos los núcleos para el impacto, pero no los edita. -->
     <record id="rule_ong_beneficiario_cooperacion" model="ir.rule">
-        <field name="name">Beneficiarios: leer todas las células</field>
+        <field name="name">Beneficiarios: leer todos los núcleos</field>
         <field name="model_id" ref="model_ong_beneficiario"/>
         <field name="domain_force">[(1, '=', 1)]</field>
         <field name="groups" eval="[Command.set([ref('ong_fondos.group_ong_cooperacion')])]"/>
@@ -21,7 +21,7 @@
         <field name="perm_unlink" eval="False"/>
     </record>
     <record id="rule_ong_beneficiario_central" model="ir.rule">
-        <field name="name">Beneficiarios: todas las células</field>
+        <field name="name">Beneficiarios: todos los núcleos</field>
         <field name="model_id" ref="model_ong_beneficiario"/>
         <field name="domain_force">[(1, '=', 1)]</field>
         <field name="groups" eval="[Command.set([ref('ong_fondos.group_ong_gestion_central')])]"/>

@@ -12,9 +12,9 @@ class TestPago(TransactionCase):
     def setUpClass(cls):
         super().setUpClass()
         donante = cls.env["res.partner"].create({"name": "Donante Ficticio"})
-        fondo = cls.env["ong.fondo"].create({"name": "Fondo de prueba", "donante_id": donante.id, "monto": 1000.0})
+        cls.fondo = fondo = cls.env["ong.fondo"].create({"name": "Fondo de prueba", "donante_id": donante.id, "monto": 1000.0})
         fondo.action_activar()
-        celula = cls.env["project.project"].create({"name": "Célula de prueba"})
+        celula = cls.env["project.project"].create({"name": "Núcleo de prueba"})
         cls.asignacion = cls.env["ong.asignacion"].create(
             {"fondo_id": fondo.id, "proyecto_id": celula.id, "monto": 600.0}
         )
@@ -38,7 +38,7 @@ class TestPago(TransactionCase):
         adjuntar_evidencia(pago)
         pago.action_enviar_justificacion()
         self.assertEqual(pago.estado, "enviado")
-        self.assertEqual(pago.activity_ids.summary, "Revisar justificación", "Pasa a gestión central para revisar")
+        self.assertEqual(pago.activity_ids.summary, "Revisar justificación", "Pasa a dirección para revisar")
 
         pago.action_aprobar_justificacion()
         self.assertEqual(pago.estado, "justificado")
@@ -59,7 +59,7 @@ class TestPago(TransactionCase):
         self.assertEqual(pago.estado, "observado")
         self.assertEqual(pago.activity_ids.summary, "Corregir justificación")
         pago.action_enviar_justificacion()
-        self.assertEqual(pago.estado, "enviado", "La célula corrige y vuelve a enviar")
+        self.assertEqual(pago.estado, "enviado", "El núcleo corrige y vuelve a enviar")
 
     def test_plazo_vencido(self):
         pago = self._programar(100)
@@ -115,3 +115,13 @@ class TestPago(TransactionCase):
         self.asignacion.fondo_id.action_cerrar()
         with self.assertRaises(UserError):
             pago.action_pagar()
+
+    def test_caja_del_proyecto(self):
+        pagado = self._programar(300)
+        pagado.action_aprobar()
+        pagado.action_pagar()
+        self._programar(200).action_aprobar()
+        self._programar(50)
+        self.assertEqual(self.fondo.monto_pagado, 300)
+        self.assertEqual(self.fondo.monto_comprometido, 200, "Aprobado y aún no pagado")
+        self.assertEqual(self.fondo.monto_disponible, 500, "1000 − 300 pagado − 200 comprometido")

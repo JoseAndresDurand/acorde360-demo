@@ -21,11 +21,11 @@ class OngFondo(models.Model):
             fondo.saldo = fondo.monto - fondo.monto_asignado
 
     def write(self, vals):
-        # Las asignaciones toman la moneda del fondo: cambiarla reinterpretaría sus montos (USD → EUR).
+        # Las asignaciones toman la moneda del proyecto: cambiarla reinterpretaría sus montos (USD → EUR).
         if "currency_id" in vals:
             if self.filtered(lambda f: f.asignacion_ids and f.currency_id.id != vals["currency_id"]):
                 raise UserError(
-                    self.env._("No se puede cambiar la moneda de un fondo que ya tiene asignaciones.")
+                    self.env._("No se puede cambiar la moneda de un proyecto que ya tiene asignaciones.")
                 )
         return super().write(vals)
 
@@ -38,7 +38,7 @@ class OngFondo(models.Model):
             if fondo.currency_id.compare_amounts(fondo.monto_asignado, fondo.monto) > 0:
                 raise ValidationError(
                     self.env._(
-                        "Lo asignado (%(asignado)s) supera el monto del fondo %(fondo)s (%(monto)s).",
+                        "Lo asignado (%(asignado)s) supera el monto del proyecto %(fondo)s (%(monto)s).",
                         asignado=format_amount(self.env, fondo.monto_asignado, fondo.currency_id),
                         fondo=fondo.name,
                         monto=format_amount(self.env, fondo.monto, fondo.currency_id),

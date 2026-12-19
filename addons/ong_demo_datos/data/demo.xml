@@ -37,8 +37,8 @@
         </record>
     </data>
 
-    <!-- El resto del escenario (donantes, 5 fondos en USD, EUR y S/, 7 células, actividades, pagos
-         y ~180 beneficiarios anónimos) lo genera models/ong_escenario.py, una sola vez. -->
+    <!-- El resto del escenario (7 financiadores, 8 proyectos en USD, EUR y S/, 12 núcleos, marco lógico,
+         actividades, pagos y ~970 beneficiarios anónimos) lo genera models/ong_escenario.py, una sola vez. -->
     <function model="ong.escenario" name="cargar"/>
     <function model="ong.escenario" name="marcar_canal_general_leido"/>
     <function model="ong.escenario" name="nombrar_actividades"/>

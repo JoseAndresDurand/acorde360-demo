@@ -14,11 +14,11 @@ def porcentaje(parte, total):
 
 
 class OngTablero(models.AbstractModel):
-    """Impacto: la "rentabilidad social" de la ONG, global y por célula.
+    """Impacto: la "rentabilidad social" de la ONG, global y por núcleo.
 
     Los indicadores siguen los criterios de evaluación del CAD-OCDE que se pueden medir con datos
     (eficacia, eficiencia, impacto). Todo se lee con los permisos del usuario: la coordinación de
-    una célula ve solo la suya, sin código especial; las reglas de registro hacen el trabajo.
+    un núcleo ve solo el suyo, sin código especial; las reglas de registro hacen el trabajo.
     Los montos se consolidan en USD.
     """
 
@@ -70,7 +70,7 @@ class OngTablero(models.AbstractModel):
         def usd(monto, moneda):
             return self._a_usd(monto, moneda)
 
-        # --- Por célula ---------------------------------------------------------------
+        # --- Por núcleo ---------------------------------------------------------------
         filas = []
         for celula in celulas:
             de_celula = asignaciones.filtered(lambda a, c=celula: a.proyecto_id == c)
@@ -106,6 +106,9 @@ class OngTablero(models.AbstractModel):
                 "actividades_total": len(a_cel),
                 "pct_justificado": porcentaje(justificado, pagado),
                 "dias_justificar": round(sum(dias) / len(dias)) if dias else None,
+                "asistencia": celula.ong_asistencia,
+                "riesgo": celula.ong_alumnos_riesgo,
+                "pct_riesgo": round(celula.ong_pct_riesgo),
             })
 
         def total(clave):
@@ -116,8 +119,8 @@ class OngTablero(models.AbstractModel):
         dias = [(p.fecha_envio - p.fecha_pago).days for p in realizados if p.fecha_envio and p.fecha_pago]
         hechas, exigibles = total("actividades_hechas"), total("actividades_exigibles")
 
-        # Ejecución del presupuesto frente al tiempo transcurrido, por fondo vigente. La base es
-        # lo asignado a las células que se miran (no el fondo entero): así la coordinación ve
+        # Ejecución del presupuesto frente al tiempo transcurrido, por proyecto vigente. La base es
+        # lo asignado a los núcleos que se miran (no el fondo entero): así la coordinación ve
         # cuánto ejecutó de lo suyo, y la dirección, cuánto se ejecutó de lo ya distribuido.
         ejecucion = []
         for fondo in fondos.filtered(lambda f: f.estado == "vigente").sorted("name"):
@@ -142,7 +145,7 @@ class OngTablero(models.AbstractModel):
         )
         tiempo_medio = round(sum(e["tiempo"] for e in ejecucion) / len(ejecucion)) if ejecucion else 0
 
-        # Fondos por donante (sostenibilidad: ¿dependemos de uno solo?).
+        # Proyectos por financiador (sostenibilidad: ¿dependemos de uno solo?).
         por_donante = defaultdict(float)
         for fondo in fondos:
             por_donante[fondo.donante_id.name] += usd(fondo.monto, fondo.currency_id)

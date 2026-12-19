@@ -6,20 +6,20 @@
                 <t t-set="datos" t-value="state.datos"/>
                 <header class="o_ong_encabezado">
                     <div>
-                        <h1>Impacto <t t-if="datos.alcance == 'celula'">de tu célula</t></h1>
+                        <h1>Impacto <t t-if="datos.alcance == 'celula'">de tu núcleo</t></h1>
                         <p>La rentabilidad social: a quién llegó el dinero y con qué eficiencia. Montos en USD.</p>
                     </div>
                     <div class="o_ong_filtros">
-                        <select t-if="datos.filtros.fondos.length > 1" class="form-select" aria-label="Fondo"
+                        <select t-if="datos.filtros.fondos.length > 1" class="form-select" aria-label="Proyecto"
                                 t-on-change="(ev) => this.filtrar('fondo_id', ev)">
-                            <option value="">Todos los fondos</option>
+                            <option value="">Todos los proyectos</option>
                             <t t-foreach="datos.filtros.fondos" t-as="f" t-key="f.id">
                                 <option t-att-value="f.id" t-att-selected="f.id === datos.filtros.fondo_id" t-out="f.nombre"/>
                             </t>
                         </select>
-                        <select t-if="datos.filtros.celulas.length > 1" class="form-select" aria-label="Célula"
+                        <select t-if="datos.filtros.celulas.length > 1" class="form-select" aria-label="Núcleo"
                                 t-on-change="(ev) => this.filtrar('celula_id', ev)">
-                            <option value="">Todas las células</option>
+                            <option value="">Todos los núcleos</option>
                             <t t-foreach="datos.filtros.celulas" t-as="c" t-key="c.id">
                                 <option t-att-value="c.id" t-att-selected="c.id === datos.filtros.celula_id" t-out="corto(c.nombre)"/>
                             </t>
@@ -50,7 +50,7 @@
                 <section class="o_ong_fila o_ong_fila_impacto">
                     <div class="o_ong_tarjeta o_ong_ancho">
                         <h2>Niñas y niños alcanzados frente a la meta</h2>
-                        <p class="o_ong_ayuda">Por célula y por sexo. La línea punteada es la meta comprometida.</p>
+                        <p class="o_ong_ayuda">Por núcleo y por sexo. La línea punteada es la meta comprometida.</p>
                         <div class="o_ong_grafico"><canvas t-ref="alcance"/></div>
                     </div>
                     <div class="o_ong_tarjeta">
@@ -68,14 +68,14 @@
                     </div>
                     <div class="o_ong_tarjeta o_ong_ancho">
                         <h2>Ejecución del presupuesto frente al tiempo</h2>
-                        <p class="o_ong_ayuda">Si la barra azul es mucho más corta que la gris, el fondo va atrasado.</p>
+                        <p class="o_ong_ayuda">Si la barra azul es mucho más corta que la gris, el proyecto va atrasado.</p>
                         <div class="o_ong_grafico"><canvas t-ref="ejecucion"/></div>
                     </div>
                 </section>
 
                 <section class="o_ong_fila o_ong_fila_impacto3">
                     <div class="o_ong_tarjeta">
-                        <h2>Actividades por célula</h2>
+                        <h2>Actividades por núcleo</h2>
                         <div class="o_ong_grafico"><canvas t-ref="actividades"/></div>
                     </div>
                     <div class="o_ong_tarjeta">
@@ -84,20 +84,22 @@
                     </div>
                     <div class="o_ong_tarjeta">
                         <h2>¿Quién financia?</h2>
-                        <p class="o_ong_ayuda">Depender de un solo donante es un riesgo para la sostenibilidad.</p>
+                        <p class="o_ong_ayuda">Depender de un solo financiador es un riesgo para la sostenibilidad.</p>
                         <div class="o_ong_grafico"><canvas t-ref="donantes"/></div>
                     </div>
                 </section>
 
                 <section class="o_ong_tarjeta o_ong_tabla_impacto">
-                    <h2>Impacto por célula</h2>
+                    <h2>Impacto por núcleo</h2>
                     <div class="table-responsive">
                         <table class="o_ong_tabla">
                             <thead>
                                 <tr>
-                                    <th>Célula</th>
+                                    <th>Núcleo</th>
                                     <th class="text-end">Alcanzados / meta</th>
                                     <th class="text-end">Niñas</th>
+                                    <th class="text-end">Asistencia</th>
+                                    <th class="text-end">En riesgo</th>
                                     <th class="text-end">Ejecutado</th>
                                     <th class="text-end">Costo por beneficiario</th>
                                     <th class="text-end">Por cada 1 000 USD</th>
@@ -120,6 +122,8 @@
                                             </div>
                                         </td>
                                         <td class="text-end"><t t-out="fila.pct_ninas"/> %</td>
+                                        <td t-attf-class="text-end #{fila.asistencia and fila.asistencia &lt; 80 ? 'text-danger fw-bold' : ''}"><t t-out="fila.asistencia ? Math.round(fila.asistencia) + ' %' : '—'"/></td>
+                                        <td t-attf-class="text-end #{fila.pct_riesgo &gt;= 10 ? 'text-danger fw-bold' : ''}"><t t-out="fila.riesgo"/> <small class="text-muted">(<t t-out="fila.pct_riesgo"/> %)</small></td>
                                         <td class="text-end text-nowrap" t-out="fila.ejecutado_texto"/>
                                         <td class="text-end text-nowrap" t-out="fila.costo_texto"/>
                                         <td class="text-end" t-out="fila.por_mil"/>
@@ -139,7 +143,8 @@
                     </div>
                     <p class="o_ong_ayuda mt-3 mb-0">
                         Indicadores según los criterios de evaluación del CAD-OCDE (eficacia, eficiencia e impacto).
-                        Los beneficiarios se cuentan de forma anónima; nunca se muestran uno por uno.
+                        Los beneficiarios se cuentan de forma anónima; nunca se muestran uno por uno. Asistencia y riesgo
+                        de deserción son cifras del núcleo (último mes): riesgo = faltó a más de la mitad de las clases.
                     </p>
                 </section>
             </main>

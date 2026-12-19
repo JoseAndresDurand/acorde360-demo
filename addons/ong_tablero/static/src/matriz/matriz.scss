@@ -1,0 +1,104 @@
+// Doble clase: el tablero.scss se carga después (orden alfabético) y debe perder ante estas reglas.
+.o_ong_tablero.o_ong_matriz {
+    $tinta: #1B1F27;
+    $suave: #5B6472;
+    $linea: #E6E9EE;
+    $fondo: #F4F6F9;
+    $colores: (azul: #0073D6, verde: #00C59A, naranja: #FF521A, amarillo: #FFC000, lila: #BE7DE6, gris: #9AA3AF);
+
+    .o_ong_filtros {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+        .form-select { width: auto; min-width: 168px; border-radius: 999px; }
+    }
+    .o_ong_cifras_3 { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 18px; }
+    .o_ong_texto_alerta { color: #C2380A; font-weight: 600; }
+
+    .o_ong_matriz_cabecera {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+    }
+    .o_ong_leyenda { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: $suave; }
+    .o_ong_tipo { display: inline-flex; align-items: center; gap: 6px; }
+    @each $nombre, $color in $colores {
+        .o_ong_muestra_#{$nombre} { background: $color; }
+        .o_ong_linea_#{$nombre} { box-shadow: inset 0 4px 0 $color; }
+    }
+
+    // La tabla se desplaza a lo ancho si hay muchos financiadores; la columna del núcleo queda fija.
+    .o_ong_matriz_marco { overflow-x: auto; margin-top: 6px; }
+    .o_ong_mapa {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 4px;
+        font-size: 14px;
+
+        th, td { padding: 9px 8px; border-radius: 10px; }
+        thead th {
+            vertical-align: bottom;
+            color: $suave;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        tfoot th, tfoot td { border-top: 2px solid $linea; border-radius: 0; font-weight: 700; text-align: right; }
+        tfoot small { font-weight: 500; }
+    }
+    .o_ong_mapa_nucleo {
+        position: sticky;
+        left: 0;
+        z-index: 1;
+        min-width: 168px;
+        background: #FFFFFF;
+        text-align: left !important;
+        font-weight: 400;
+        small { white-space: nowrap; }
+        &[role="button"] { cursor: pointer; &:hover { background: $fondo; } }
+    }
+    .o_ong_mapa_financiador {
+        min-width: 92px;
+        max-width: 128px;
+        padding-top: 14px !important;
+        text-align: right;
+        cursor: pointer;
+        &:hover { background: $fondo; }
+    }
+    .o_ong_mapa_nombre { display: block; color: $tinta; line-height: 1.25; white-space: normal; }
+    .o_ong_celda {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+        font-weight: 600;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: transform 0.12s ease, box-shadow 0.12s ease;
+        &:hover { transform: scale(1.04); box-shadow: 0 4px 12px rgba(0, 115, 214, 0.25); }
+    }
+    .o_ong_celda_vacia {
+        background: $fondo;
+        color: #C3C9D2;
+        text-align: center;
+        font-weight: 400;
+        cursor: default;
+        &:hover { transform: none; box-shadow: none; }
+    }
+    .o_ong_mapa_total {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+    .o_ong_mapa_dependencia {
+        min-width: 128px;
+        text-align: left;
+        .o_ong_barra_texto { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 4px; font-size: 13.5px; white-space: nowrap; }
+        .o_ong_barra_fondo { height: 8px; }
+    }
+
+    @media (max-width: 1279.98px) {
+        .o_ong_cifras_3 { grid-template-columns: minmax(0, 1fr); }
+    }
+}

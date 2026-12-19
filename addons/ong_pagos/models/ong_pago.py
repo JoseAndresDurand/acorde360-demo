@@ -4,31 +4,31 @@ from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tools import format_date
 
-# Días que tiene la célula para justificar un pago. Pregunta abierta para el cliente:
-# ¿es fijo, depende del donante o del tipo de gasto?
+# Días que tiene el núcleo para justificar un pago. Pregunta abierta para el cliente:
+# ¿es fijo, depende del financiador o del tipo de gasto?
 PLAZO_JUSTIFICACION_DIAS = 30
-# Días que tiene la célula para corregir una justificación observada.
+# Días que tiene el núcleo para corregir una justificación observada.
 PLAZO_CORRECCION_DIAS = 7
 
-# Estados que cuentan como dinero ya entregado a la célula, y los que aún esperan su justificación.
+# Estados que cuentan como dinero ya entregado al núcleo, y los que aún esperan su justificación.
 ESTADOS_REALIZADOS = ("pagado", "enviado", "observado", "justificado")
 ESTADOS_POR_JUSTIFICAR = ("pagado", "enviado", "observado")
-# Con el plazo vencido solo cuentan los que siguen en manos de la célula (no los enviados a revisión).
+# Con el plazo vencido solo cuentan los que siguen en manos del núcleo (no los enviados a revisión).
 ESTADOS_EN_LA_CELULA = ("pagado", "observado")
 
 
 class OngPago(models.Model):
     _name = "ong.pago"
-    _description = "Pago a célula"
+    _description = "Pago a núcleo"
     _inherit = ["mail.thread", "mail.activity.mixin"]
     _order = "fecha_programada, id"
 
     asignacion_id = fields.Many2one(
         "ong.asignacion", string="Asignación", required=True, index=True, ondelete="restrict"
     )
-    # store=True en los relacionados: permite agrupar y filtrar por célula o fondo.
-    proyecto_id = fields.Many2one(related="asignacion_id.proyecto_id", string="Célula", store=True)
-    fondo_id = fields.Many2one(related="asignacion_id.fondo_id", string="Fondo", store=True)
+    # store=True en los relacionados: permite agrupar y filtrar por núcleo o proyecto.
+    proyecto_id = fields.Many2one(related="asignacion_id.proyecto_id", string="Núcleo", store=True)
+    fondo_id = fields.Many2one(related="asignacion_id.fondo_id", string="Proyecto", store=True)
     currency_id = fields.Many2one(related="asignacion_id.currency_id", string="Moneda")
     monto = fields.Monetary(currency_field="currency_id", required=True, tracking=True)
     fecha_programada = fields.Date(required=True, tracking=True)
@@ -59,7 +59,7 @@ class OngPago(models.Model):
     observacion = fields.Text(
         string="Observación",
         tracking=True,
-        help="Qué debe corregir la célula. Lo escribe gestión central antes de observar la justificación.",
+        help="Qué debe corregir el núcleo. Lo escribe dirección antes de observar la justificación.",
     )
     # Fechas de cada paso: arman la línea de tiempo del pago.
     fecha_aprobacion = fields.Date(string="Aprobado el", readonly=True, copy=False)
@@ -119,7 +119,7 @@ class OngPago(models.Model):
             pasos = [
                 ("programado", self.env._("Programado para"), pago.fecha_programada),
                 ("aprobado", self.env._("Aprobado"), pago.fecha_aprobacion),
-                ("pagado", self.env._("Pagado a la célula"), pago.fecha_pago),
+                ("pagado", self.env._("Pagado al núcleo"), pago.fecha_pago),
                 ("enviado", self.env._("Justificación enviada"), pago.fecha_envio),
                 ("justificado", self.env._("Justificación aprobada"), pago.fecha_justificacion),
             ]
@@ -167,15 +167,15 @@ class OngPago(models.Model):
         if any(pago.estado != "programado" for pago in self):
             raise UserError(self.env._("Solo se puede eliminar un pago programado."))
 
-    # Lo único que la coordinación de una célula escribe en un pago es su justificación (y el estado
-    # "enviado", con el botón "Enviar justificación"). Montos, fechas y aprobaciones son de gestión central.
+    # Lo único que la coordinación de un núcleo escribe en un pago es su justificación (y el estado
+    # "enviado", con el botón "Enviar justificación"). Montos, fechas y aprobaciones son de dirección.
     # message_main_attachment_id: el chatter lo escribe al adjuntar la primera evidencia.
     CAMPOS_COORDINACION = {"justificacion", "estado", "fecha_envio", "message_main_attachment_id"}
 
     def write(self, vals):
         if not self.env.su and not self.env.user.has_group("ong_fondos.group_ong_gestion_central"):
             if vals.keys() - self.CAMPOS_COORDINACION or vals.get("estado", "enviado") != "enviado":
-                raise AccessError(self.env._("Solo gestión central modifica montos, fechas y asignaciones de un pago."))
+                raise AccessError(self.env._("Solo dirección modifica montos, fechas y asignaciones de un pago."))
         # Un pago aprobado ya no cambia de monto ni de asignación: se aprobó eso, no otra cosa.
         if {"monto", "asignacion_id"} & vals.keys() and any(p.estado != "programado" for p in self):
             raise UserError(self.env._("Solo un pago programado puede cambiar de monto o de asignación."))
@@ -190,11 +190,11 @@ class OngPago(models.Model):
     def _check_gestion_central(self):
         # El botón se oculta en la vista con groups=, pero la regla real está aquí, en el servidor.
         if not self.env.user.has_group("ong_fondos.group_ong_gestion_central"):
-            raise AccessError(self.env._("Solo gestión central aprueba y registra pagos."))
+            raise AccessError(self.env._("Solo dirección aprueba y registra pagos."))
 
     def _check_fondo_vigente(self):
         if any(pago.fondo_id.estado != "vigente" for pago in self):
-            raise UserError(self.env._("Solo se aprueba o se paga con cargo a un fondo vigente."))
+            raise UserError(self.env._("Solo se aprueba o se paga con cargo a un proyecto vigente."))
 
     def action_aprobar(self):
         self._check_gestion_central()
@@ -211,7 +211,7 @@ class OngPago(models.Model):
         self._check_estado("aprobado", self.env._("Solo un pago aprobado puede pagarse."))
         self._check_fondo_vigente()
         self.write({"estado": "pagado", "fecha_pago": fields.Date.context_today(self)})
-        # La alerta: una actividad para el responsable de la célula, con vencimiento en la fecha límite.
+        # La alerta: una actividad para el responsable del núcleo, con vencimiento en la fecha límite.
         for pago in self:
             pago.activity_schedule(
                 "mail.mail_activity_data_todo",
@@ -224,7 +224,7 @@ class OngPago(models.Model):
         return self.env["ir.attachment"].search_count([("res_model", "=", self._name), ("res_id", "=", self.id)])
 
     def action_enviar_justificacion(self):
-        """La célula envía su justificación a gestión central. Exige texto y al menos una evidencia."""
+        """El núcleo envía su justificación a dirección. Exige texto y al menos una evidencia."""
         if any(pago.estado not in ("pagado", "observado") for pago in self):
             raise UserError(self.env._("Solo se envía la justificación de un pago realizado u observado."))
         for pago in self:
@@ -249,11 +249,11 @@ class OngPago(models.Model):
         self.activity_feedback(["mail.mail_activity_data_todo"])
 
     def action_observar_justificacion(self):
-        """Gestión central devuelve la justificación con lo que falta: vuelve a la célula."""
+        """Dirección devuelve la justificación con lo que falta: vuelve al núcleo."""
         self._check_gestion_central()
         self._check_estado("enviado", self.env._("Solo se observa una justificación enviada."))
         if any(not (pago.observacion or "").strip() for pago in self):
-            raise UserError(self.env._("Escribe en «Observación» qué debe corregir la célula."))
+            raise UserError(self.env._("Escribe en «Observación» qué debe corregir el núcleo."))
         self.write({"estado": "observado"})
         self.activity_feedback(["mail.mail_activity_data_todo"])
         for pago in self:

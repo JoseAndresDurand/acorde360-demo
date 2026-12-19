@@ -29,8 +29,8 @@ class OngTablero(models.AbstractModel):
         return self.env.ref("base.USD")
 
     def _a_usd(self, monto, moneda, fecha=None):
-        """Convierte a USD con el tipo de cambio de Odoo: los fondos llegan en USD, EUR y soles,
-        y el donante compara en dólares. Cada registro guarda su moneda original."""
+        """Convierte a USD con el tipo de cambio de Odoo: los proyectos llegan en USD, EUR y soles,
+        y el financiador compara en dólares. Cada registro guarda su moneda original."""
         usd = self._usd()
         if not monto or not moneda or moneda == usd:
             return monto or 0.0
@@ -59,19 +59,19 @@ class OngTablero(models.AbstractModel):
         pagado = en_usd(realizados)
         monedas = sorted(set(fondos.currency_id.mapped("name")))
         saldo = sum(self._a_usd(f.saldo, f.currency_id) for f in fondos)
-        # La coordinación de una célula no decide la distribución: en vez del total de los fondos
-        # y lo que falta asignar, ve lo que se asignó a su célula.
+        # La coordinación de un núcleo no decide la distribución: en vez del total de los fondos
+        # y lo que falta asignar, ve lo que se asignó a su núcleo.
         vista_celula = not self.env.user.has_group("ong_fondos.group_ong_cooperacion")
         if vista_celula:
             monto_total = en_usd(self._asignaciones(fondos))
             primera = {
-                "titulo": "Asignado a tu célula",
-                "detalle": f"de {plural(len(fondos), 'fondo vigente', 'fondos vigentes')} en {', '.join(monedas)}",
+                "titulo": "Asignado a tu núcleo",
+                "detalle": f"de {plural(len(fondos), 'proyecto vigente', 'proyectos vigentes')} en {', '.join(monedas)}",
             }
         else:
             primera = {
-                "titulo": "Fondos vigentes",
-                "detalle": f"{plural(len(fondos), 'fondo', 'fondos')} en {', '.join(monedas)} · {dinero(saldo)} por asignar",
+                "titulo": "Proyectos vigentes",
+                "detalle": f"{plural(len(fondos), 'proyecto', 'proyectos')} en {', '.join(monedas)} · {dinero(saldo)} por asignar",
             }
         return {
             "hoy": format_date(self.env, hoy, date_format="EEEE d 'de' MMMM"),
@@ -90,10 +90,10 @@ class OngTablero(models.AbstractModel):
                 },
                 {
                     "clave": "pagado",
-                    "titulo": "Pagado a células",
+                    "titulo": "Pagado a núcleos",
                     "valor": dinero(pagado),
                     "detalle": f"{round(100 * pagado / monto_total) if monto_total else 0} % de lo "
-                    + ("asignado" if vista_celula else "recibido de los donantes"),
+                    + ("asignado" if vista_celula else "recibido de los financiadores"),
                     "color": "verde",
                     "icono": "fa-money",
                 },
@@ -110,11 +110,12 @@ class OngTablero(models.AbstractModel):
                     "clave": "beneficiarios",
                     "titulo": "Niñas y niños atendidos",
                     "valor": str(sum(celulas.mapped("ong_beneficiario_count"))),
-                    "detalle": f"en {plural(len(celulas), 'célula', 'células')}",
+                    "detalle": f"en {plural(len(celulas), 'núcleo', 'núcleos')}",
                     "color": "lila",
                     "icono": "fa-child",
                 },
-            ],
+            ]
+            + self._cifra_informes(fondos),
             "pagos_por_mes": self._pagos_por_mes(pagos, hoy),
             "distribucion": self._distribucion(principal),
             "por_celula": self._por_celula(fondos, dinero),
@@ -145,22 +146,50 @@ class OngTablero(models.AbstractModel):
             ],
         }
 
+    def _cifra_informes(self, fondos):
+        """Informes al financiador que vencen en 15 días o menos (o ya vencieron).
+
+        Solo para quien rinde: la coordinación de un núcleo no emite informes a financiadores.
+        """
+        if not self.env.user.has_group("ong_fondos.group_ong_cooperacion"):
+            return []
+        proximos = fondos.filtered(
+            lambda f: f.fecha_proximo_informe and f.dias_proximo_informe <= 15
+        ).sorted("fecha_proximo_informe")
+        if proximos:
+            primero = proximos[0]
+            dias = primero.dias_proximo_informe
+            cuando = f"venció hace {-dias} días" if dias < 0 else ("vence hoy" if dias == 0 else f"vence en {plural(dias, 'día', 'días')}")
+            detalle = f"{primero.codigo or primero.name} · {cuando}"
+        else:
+            detalle = "Ninguno en los próximos 15 días"
+        return [{
+            "clave": "informes",
+            "titulo": "Informes por vencer",
+            "valor": str(len(proximos)),
+            "detalle": detalle,
+            "color": "amarillo",
+            "alerta": bool(proximos),
+            "icono": "fa-calendar",
+        }]
+
     # --- Barra lateral y buscador (en todas las pantallas) ---------------------------
 
     # La barra lateral sigue el recorrido del dinero: cada paso es un "compás" numerado.
     # (paso, número, ícono, color, [(pantalla, acción, grupo requerido)])
     PASOS = [
         ("Inicio", "", "fa-th-large", "azul", [("Tablero", "ong_tablero.ong_tablero_action", None)]),
-        ("Fondos", "1", "fa-university", "azul", [
-            ("Fondos", "ong_fondos.ong_fondo_action", None),
-            ("Donantes", "ong_fondos.ong_donante_action", None),
+        ("Proyectos", "1", "fa-university", "azul", [
+            ("Proyectos", "ong_fondos.ong_fondo_action", None),
+            ("Financiadores", "ong_fondos.ong_donante_action", None),
         ]),
         ("Distribución", "2", "fa-random", "verde", [
-            ("Por célula", "ong_asignaciones.ong_asignacion_action", None),
-            ("Partidas", "ong_actividades.ong_partida_action", None),
+            ("Por núcleo", "ong_asignaciones.ong_asignacion_action", None),
+            ("Núcleo × financiador", "ong_tablero.ong_matriz_action", None),
+            ("Rubros", "ong_actividades.ong_partida_action", None),
         ]),
-        ("Células", "3", "fa-users", "lila", [
-            ("Células", "ong_asignaciones.ong_celula_action", "project.group_project_user"),
+        ("Núcleos", "3", "fa-users", "lila", [
+            ("Núcleos", "ong_asignaciones.ong_celula_action", "project.group_project_user"),
             ("Actividades", "ong_actividades.ong_actividad_action", "project.group_project_user"),
         ]),
         ("Pagos y justificaciones", "4", "fa-calendar-check-o", "naranja", [
@@ -170,10 +199,11 @@ class OngTablero(models.AbstractModel):
         ]),
         ("Impacto", "5", "fa-heart", "amarillo", [
             ("Indicadores", "ong_tablero.ong_impacto_action", None),
+            ("Marco lógico", "ong_actividades.ong_indicador_action", None),
             ("Beneficiarios", "ong_beneficiarios.ong_beneficiario_action", "ong_fondos.group_ong_coordinador_celula"),
         ]),
         ("Rendición", "6", "fa-file-pdf-o", "azul", [
-            ("Informe al donante", "ong_rendicion.ong_rendicion_action", "ong_fondos.group_ong_cooperacion"),
+            ("Informe al financiador", "ong_rendicion.ong_rendicion_action", "ong_fondos.group_ong_cooperacion"),
         ]),
     ]
     HERRAMIENTAS = [
@@ -208,7 +238,7 @@ class OngTablero(models.AbstractModel):
 
     @api.model
     def buscar(self, texto):
-        """Buscador de la barra superior: fondos (por nombre o donante), células y beneficiarios.
+        """Buscador de la barra superior: proyectos (por nombre, código o financiador), núcleos y beneficiarios.
 
         Cada búsqueda respeta los permisos: si el usuario no puede leer un modelo, ese
         grupo de resultados simplemente no aparece.
@@ -217,8 +247,9 @@ class OngTablero(models.AbstractModel):
         if len(texto) < 2:
             return []
         consultas = [
-            ("ong.fondo", ["|", ("name", "ilike", texto), ("donante_id.name", "ilike", texto)], "Fondo", "fa-university"),
-            ("project.project", [("name", "ilike", texto)], "Célula", "fa-users"),
+            ("ong.fondo", ["|", "|", ("name", "ilike", texto), ("codigo", "ilike", texto), ("donante_id.name", "ilike", texto)],
+             "Proyecto", "fa-university"),
+            ("project.project", ["|", ("name", "ilike", texto), ("ong_codigo", "ilike", texto)], "Núcleo", "fa-users"),
             ("ong.beneficiario", [("codigo", "ilike", texto)], "Beneficiario", "fa-child"),
         ]
         resultados = []
@@ -235,11 +266,11 @@ class OngTablero(models.AbstractModel):
     def _usuario(self):
         user = self.env.user
         if user.has_group("ong_fondos.group_ong_gestion_central"):
-            rol = "Gestión central"
+            rol = "Dirección"
         elif user.has_group("ong_fondos.group_ong_cooperacion"):
-            rol = "Cooperación y rendición"
+            rol = "Monitoreo y rendición"
         elif user.has_group("ong_fondos.group_ong_coordinador_celula"):
-            rol = "Coordinación de célula"
+            rol = "Coordinación de núcleo"
         else:
             rol = "Equipo de la ONG"
         return {"id": user.id, "nombre": user.name, "rol": rol, "empresa": self.env.company.name}
@@ -251,7 +282,7 @@ class OngTablero(models.AbstractModel):
         usuarios = self.env["res.users"].search([("ong_ver_como", "=", True)], order="id")
         return usuarios.filtered(lambda u: not u._is_system())
 
-    # sudo(): la lista del selector debe ser la misma para todos; la coordinación de una célula no
+    # sudo(): la lista del selector debe ser la misma para todos; la coordinación de un núcleo no
     # necesariamente puede leer a los demás usuarios. Solo se leen nombre y rol.
     def _ver_como_permitido(self):
         activo = self.env["ir.config_parameter"].sudo().get_param("ong_tablero.selector_roles")
@@ -299,7 +330,7 @@ class OngTablero(models.AbstractModel):
 
     def _asignaciones(self, fondos):
         # Con search() y no con fondos.asignacion_ids: un One2many trae TODAS las asignaciones del
-        # fondo, también las de otras células, y la coordinación no puede leerlas. search() aplica
+        # fondo, también las de otros núcleos, y la coordinación no puede leerlas. search() aplica
         # las reglas de registro y devuelve solo las que el usuario puede ver.
         return self.env["ong.asignacion"].search([("fondo_id", "in", fondos.ids)])
 

@@ -17,7 +17,7 @@ class OngFondo(models.Model):
             fondo.rendicion_fecha = hoy
 
     def _rendicion_lineas(self):
-        """Una línea por asignación con lo que el donante quiere saber de cada célula.
+        """Una línea por asignación con lo que el financiador quiere saber de cada núcleo.
 
         La lógica vive en Python y no en la plantilla: así se prueba con TransactionCase
         y la plantilla QWeb solo presenta.
@@ -58,7 +58,7 @@ class OngFondo(models.Model):
         )
 
     def _rendicion_partidas(self):
-        """Ejecución por partida presupuestaria: así la piden los donantes."""
+        """Ejecución por rubro del presupuesto: así la piden los financiadores."""
         self.ensure_one()
         return [
             {
@@ -70,6 +70,21 @@ class OngFondo(models.Model):
             }
             for partida in self.partida_ids
         ]
+
+    def _rendicion_indicadores(self):
+        """Marco lógico agrupado por resultado: [(resultado, [indicadores])], en el orden R1…R5."""
+        self.ensure_one()
+        nombres = dict(self.env["ong.indicador"]._fields["resultado"].selection)
+        grupos = {}
+        for indicador in self.indicador_ids.sorted(lambda i: (i.resultado, i.sequence, i.id)):
+            grupos.setdefault(indicador.resultado, []).append({
+                "nombre": indicador.name,
+                "meta": indicador.meta,
+                "logro": indicador.logro,
+                "avance": round(indicador.avance),
+                "fuente": indicador.fuente or "",
+            })
+        return [(nombres[clave], filas) for clave, filas in grupos.items()]
 
     def action_rendicion_pdf(self):
         return self.env.ref("ong_rendicion.action_report_rendicion_fondo").report_action(self)

@@ -1,7 +1,7 @@
 {
-    "name": "ONG · Actividades y partidas",
-    "summary": "Actividades de cada célula con monto, cargadas a las partidas presupuestarias del fondo",
-    "version": "19.0.1.0.0",
+    "name": "ONG · Actividades, rubros y marco lógico",
+    "summary": "Actividades de cada núcleo con monto y resultado, rubros del presupuesto e indicadores del marco lógico",
+    "version": "19.0.1.1.0",
     "category": "Services",
     "author": "Jose Andres Durand",
     "license": "LGPL-3",
@@ -11,6 +11,7 @@
         "security/ong_actividades_security.xml",
         "views/ong_partida_views.xml",
         "views/project_task_views.xml",
+        "views/ong_indicador_views.xml",
         "views/ong_actividades_menus.xml",
     ],
     "installable": True,

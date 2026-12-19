@@ -42,23 +42,29 @@
                     <span class="ong-pildora" t-attf-style="width: 24px; background: #{c1}; opacity: 0.45;"/>
                 </div>
                 <p class="text-uppercase small mb-1" t-attf-style="color: #{c1}; letter-spacing: 0.08em;">
-                    Rendición de cuentas al donante
+                    Rendición de cuentas al financiador<t t-if="o.codigo"> · <t t-out="o.codigo"/></t>
                 </p>
                 <h2 class="mb-2" t-out="o.name"/>
-                <p class="mb-4">
-                    Donante: <strong t-out="o.donante_id.name"/> ·
-                    Vigencia: <span t-field="o.fecha_inicio"/> al <span t-field="o.fecha_fin"/> ·
+                <p class="mb-1">
+                    Financiador: <strong t-out="o.donante_id.name"/>
+                    <t t-if="o.convenio"> · Convenio <strong t-out="o.convenio"/></t> ·
+                    Vigencia: <span t-field="o.fecha_inicio"/> al <span t-field="o.fecha_fin"/>
+                </p>
+                <p class="small text-muted mb-4">
+                    <t t-if="o.frecuencia_informe">Frecuencia de informes: <span t-field="o.frecuencia_informe"/> · Idioma: <span t-field="o.idioma_informe"/> · </t>
+                    <t t-if="o.tipo_cambio">Tipo de cambio de referencia: <t t-out="o.tipo_cambio"/> · </t>
+                    <t t-out="'Fondos restringidos' if o.restringido else 'Fondos de libre disposición'"/> ·
                     Emitido el <span t-field="o.rendicion_fecha"/>
                 </p>
 
                 <!-- Cifras clave: cada tarjeta con su franja de color arriba. -->
                 <div class="row mb-3">
                     <div class="col-3"><div class="ong-cifra" t-attf-style="border-top: 5px solid #{c1};">
-                        <div class="etiqueta">Monto del fondo</div>
+                        <div class="etiqueta">Monto del proyecto</div>
                         <div class="valor" t-out="o.monto" t-options="moneda"/>
                     </div></div>
                     <div class="col-3"><div class="ong-cifra" t-attf-style="border-top: 5px solid #{c1};">
-                        <div class="etiqueta">Pagado a células</div>
+                        <div class="etiqueta">Pagado a núcleos</div>
                         <div class="valor" t-out="totales['pagado']" t-options="moneda"/>
                     </div></div>
                     <div class="col-3"><div class="ong-cifra" t-attf-style="border-top: 5px solid #{c2};">
@@ -71,11 +77,11 @@
                     </div></div>
                 </div>
 
-                <h5>Distribución por célula</h5>
+                <h5>Distribución por núcleo</h5>
                 <table class="ong-tabla">
                     <thead>
                         <tr>
-                            <th>Célula</th>
+                            <th>Núcleo</th>
                             <th class="text-end">Beneficiarios</th>
                             <th class="text-end">Asignado</th>
                             <th class="text-end">Pagado</th>
@@ -109,17 +115,19 @@
                     </tfoot>
                 </table>
                 <p class="small">
-                    Saldo del fondo aún no asignado a células:
+                    Saldo del proyecto aún no asignado a núcleos:
                     <strong t-out="totales['saldo']" t-options="moneda"/>
+                    <t t-if="o.monto_comprometido"> · Comprometido (aprobado, aún no pagado):
+                        <strong t-out="o.monto_comprometido" t-options="moneda"/></t>
                 </p>
 
                 <t t-set="partidas" t-value="o._rendicion_partidas()"/>
                 <t t-if="partidas">
-                    <h5>Ejecución por partida presupuestaria</h5>
+                    <h5>Ejecución por rubro</h5>
                     <table class="ong-tabla">
                         <thead>
                             <tr>
-                                <th>Partida</th>
+                                <th>Rubro</th>
                                 <th class="text-end">Presupuesto</th>
                                 <th class="text-end">Ejecutado</th>
                                 <th class="text-end">Saldo</th>
@@ -138,12 +146,44 @@
                     </table>
                 </t>
 
+                <t t-set="resultados" t-value="o._rendicion_indicadores()"/>
+                <t t-if="resultados">
+                    <h5>Resultados e indicadores (marco lógico)</h5>
+                    <table class="ong-tabla">
+                        <thead>
+                            <tr>
+                                <th>Indicador</th>
+                                <th class="text-end">Meta</th>
+                                <th class="text-end">Logrado</th>
+                                <th class="text-end">Avance</th>
+                                <th>Fuente de verificación</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-foreach="resultados" t-as="grupo">
+                                <tr>
+                                    <td colspan="5" class="fw-bold" t-attf-style="color: #{c1};" t-out="grupo[0]"/>
+                                </tr>
+                                <tr t-foreach="grupo[1]" t-as="indicador">
+                                    <td t-out="indicador['nombre']"/>
+                                    <td class="text-end" t-out="indicador['meta']"/>
+                                    <td class="text-end" t-out="indicador['logro']"/>
+                                    <td t-attf-class="text-end #{'text-danger fw-bold' if indicador['avance'] &lt; 70 else ''}">
+                                        <span t-out="indicador['avance']"/> %
+                                    </td>
+                                    <td class="small" t-out="indicador['fuente']"/>
+                                </tr>
+                            </t>
+                        </tbody>
+                    </table>
+                </t>
+
                 <h5>Pagos realizados y su justificación</h5>
                 <table class="ong-tabla">
                     <thead>
                         <tr>
                             <th class="ong-nowrap">Fecha de pago</th>
-                            <th>Célula</th>
+                            <th>Núcleo</th>
                             <th class="text-end">Monto</th>
                             <th>Estado</th>
                             <th>Justificación</th>
@@ -167,7 +207,7 @@
                 </table>
 
                 <div t-if="o.restricciones" class="ong-nota mt-4">
-                    <h5 class="mt-0">Restricciones de uso acordadas</h5>
+                    <h5 class="mt-0">Condiciones del financiador</h5>
                     <p class="small mb-0" t-out="o.restricciones"/>
                 </div>
 

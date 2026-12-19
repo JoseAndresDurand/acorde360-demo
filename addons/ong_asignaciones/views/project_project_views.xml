@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- Botón inteligente en el formulario de proyecto (célula): herencia por xpath, sin tocar el núcleo. -->
+    <!-- Botón inteligente en el formulario de proyecto (núcleo): herencia por xpath, sin tocar el código de Odoo. -->
     <record id="project_project_view_form_ong" model="ir.ui.view">
         <field name="name">project.project.form.ong</field>
         <field name="model">project.project</field>
@@ -9,24 +9,25 @@
             <xpath expr="//div[@name='button_box']" position="inside">
                 <button name="action_ver_ong_asignaciones" type="object"
                         class="oe_stat_button" icon="fa-money">
-                    <field name="ong_asignacion_count" widget="statinfo" string="Fondos asignados"/>
+                    <field name="ong_asignacion_count" widget="statinfo" string="Proyectos"/>
                 </button>
             </xpath>
             <xpath expr="//field[@name='user_id']" position="after">
+                <field name="ong_codigo" placeholder="NUC-RCL"/>
                 <field name="ong_region"/>
                 <field name="ong_pais_id" options="{'no_create': True}"/>
             </xpath>
         </field>
     </record>
 
-    <!-- Células: los proyectos del núcleo, con el nombre del negocio. La tarjeta abre sus actividades. -->
+    <!-- Núcleos: los proyectos de Odoo, con el nombre del negocio. La tarjeta abre sus actividades. -->
     <record id="ong_celula_action" model="ir.actions.act_window">
-        <field name="name">Células</field>
+        <field name="name">Núcleos</field>
         <field name="res_model">project.project</field>
         <field name="view_mode">kanban,list,form</field>
         <field name="help" type="html">
-            <p class="o_view_nocontent_smiling_face">Crea la primera célula</p>
-            <p>Cada célula es un equipo local que recibe fondos y ejecuta actividades.</p>
+            <p class="o_view_nocontent_smiling_face">Crea el primer núcleo</p>
+            <p>Cada núcleo es una sede local que recibe dinero de uno o varios proyectos y ejecuta actividades.</p>
         </field>
     </record>
 </odoo>

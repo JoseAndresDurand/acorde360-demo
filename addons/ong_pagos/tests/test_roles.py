@@ -21,8 +21,8 @@ class TestRoles(TransactionCase):
         cls.fondo_propio = cls.env["ong.fondo"].create({"name": "Fondo propio", "donante_id": donante.id, "monto": 1000})
         cls.fondo_ajeno = cls.env["ong.fondo"].create({"name": "Fondo ajeno", "donante_id": donante.id, "monto": 1000})
         (cls.fondo_propio | cls.fondo_ajeno).action_activar()
-        propia = cls.env["project.project"].create({"name": "Célula propia", "user_id": cls.coordinador.id})
-        ajena = cls.env["project.project"].create({"name": "Célula ajena"})
+        propia = cls.env["project.project"].create({"name": "Núcleo propio", "user_id": cls.coordinador.id})
+        ajena = cls.env["project.project"].create({"name": "Núcleo ajeno"})
         Asignacion = cls.env["ong.asignacion"]
         a_propia = Asignacion.create({"fondo_id": cls.fondo_propio.id, "proyecto_id": propia.id, "monto": 500})
         a_ajena = Asignacion.create({"fondo_id": cls.fondo_ajeno.id, "proyecto_id": ajena.id, "monto": 500})
@@ -54,7 +54,7 @@ class TestRoles(TransactionCase):
         adjuntar_evidencia(pago)
         pago.action_enviar_justificacion()
         self.assertEqual(self.pago_propio.estado, "enviado")
-        with self.assertRaises(AccessError, msg="La célula no aprueba su propia justificación"):
+        with self.assertRaises(AccessError, msg="El núcleo no aprueba su propia justificación"):
             pago.action_aprobar_justificacion()
 
     def test_cooperacion_lee_todo_pero_no_escribe(self):

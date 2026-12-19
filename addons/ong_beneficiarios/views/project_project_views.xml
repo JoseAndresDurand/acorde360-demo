@@ -13,6 +13,8 @@
             </xpath>
             <xpath expr="//field[@name='user_id']" position="after">
                 <field name="ong_meta_beneficiarios"/>
+                <field name="ong_asistencia"/>
+                <field name="ong_alumnos_riesgo"/>
             </xpath>
         </field>
     </record>

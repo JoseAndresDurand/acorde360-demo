@@ -4,7 +4,7 @@
         <field name="name">ong.partida.list</field>
         <field name="model">ong.partida</field>
         <field name="arch" type="xml">
-            <!-- Sin totales al pie: la lista mezcla fondos en distintas monedas. Los subtotales por fondo sí valen. -->
+            <!-- Sin totales al pie: la lista mezcla proyectos en distintas monedas. Los subtotales por proyecto sí valen. -->
             <list expand="1" decoration-danger="saldo &lt; 0">
                 <field name="sequence" widget="handle"/>
                 <field name="fondo_id"/>
@@ -12,7 +12,7 @@
                 <field name="monto"/>
                 <field name="monto_ejecutado"/>
                 <field name="saldo"/>
-                <field name="porcentaje_ejecucion" widget="progressbar"/>
+                <field name="porcentaje_ejecucion" widget="progressbar" options="{'overflow_class': 'bg-danger'}"/>
                 <field name="currency_id" column_invisible="True"/>
             </list>
         </field>
@@ -24,7 +24,7 @@
         <field name="arch" type="xml">
             <form>
                 <sheet>
-                    <div class="oe_title"><h1><field name="name" placeholder="Materiales educativos"/></h1></div>
+                    <div class="oe_title"><h1><field name="name" placeholder="Instrumentos y materiales"/></h1></div>
                     <group>
                         <group>
                             <field name="fondo_id" options="{'no_create': True}"/>
@@ -34,7 +34,7 @@
                         <group>
                             <field name="monto_ejecutado"/>
                             <field name="saldo"/>
-                            <field name="porcentaje_ejecucion" widget="progressbar"/>
+                            <field name="porcentaje_ejecucion" widget="progressbar" options="{'overflow_class': 'bg-danger'}"/>
                         </group>
                     </group>
                     <field name="actividad_ids" readonly="1">
@@ -59,38 +59,38 @@
                 <field name="name"/>
                 <field name="fondo_id"/>
                 <group>
-                    <filter name="por_fondo" string="Fondo" context="{'group_by': 'fondo_id'}"/>
+                    <filter name="por_fondo" string="Proyecto" context="{'group_by': 'fondo_id'}"/>
                 </group>
             </search>
         </field>
     </record>
 
     <record id="ong_partida_action" model="ir.actions.act_window">
-        <field name="name">Partidas presupuestarias</field>
+        <field name="name">Rubros del presupuesto</field>
         <field name="res_model">ong.partida</field>
         <field name="view_mode">list,form</field>
         <field name="context">{'search_default_por_fondo': 1}</field>
         <field name="help" type="html">
-            <p class="o_view_nocontent_smiling_face">Define los rubros del presupuesto de cada fondo</p>
-            <p>Materiales, docentes, alimentación… Así el donante recibe la rendición por partida.</p>
+            <p class="o_view_nocontent_smiling_face">Define los rubros del presupuesto de cada proyecto</p>
+            <p>Formación, instrumentos, familias… Así el financiador recibe la rendición por rubro.</p>
         </field>
     </record>
 
-    <!-- En el fondo: pestaña con su presupuesto por partida. -->
+    <!-- En el proyecto: pestaña con su presupuesto por rubro. -->
     <record id="ong_fondo_view_form_partidas" model="ir.ui.view">
         <field name="name">ong.fondo.form.partidas</field>
         <field name="model">ong.fondo</field>
         <field name="inherit_id" ref="ong_fondos.ong_fondo_view_form"/>
         <field name="arch" type="xml">
             <xpath expr="//page[@name='restricciones']" position="before">
-                <page string="Partidas" name="partidas">
+                <page string="Rubros" name="partidas">
                     <field name="partida_ids">
                         <list editable="bottom">
                             <field name="sequence" widget="handle"/>
                             <field name="name"/>
                             <field name="monto" sum="Presupuesto"/>
                             <field name="monto_ejecutado" sum="Ejecutado"/>
-                            <field name="porcentaje_ejecucion" widget="progressbar"/>
+                            <field name="porcentaje_ejecucion" widget="progressbar" options="{'overflow_class': 'bg-danger'}"/>
                             <field name="currency_id" column_invisible="True"/>
                         </list>
                     </field>

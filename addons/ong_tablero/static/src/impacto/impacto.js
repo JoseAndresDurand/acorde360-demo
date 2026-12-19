@@ -14,8 +14,8 @@ const COLORES = {
 const SERIE = [COLORES.azul, COLORES.verde, COLORES.naranja, COLORES.amarillo, COLORES.lila];
 
 /**
- * Impacto: la "rentabilidad social", global y por célula. El servidor calcula todo con los
- * permisos de quien mira (la coordinación ve solo su célula); aquí solo se presenta.
+ * Impacto: la "rentabilidad social", global y por núcleo. El servidor calcula todo con los
+ * permisos de quien mira (la coordinación ve solo su núcleo); aquí solo se presenta.
  */
 export class OngImpacto extends Component {
     static template = "ong_tablero.Impacto";
@@ -63,7 +63,7 @@ export class OngImpacto extends Component {
     }
 
     corto(nombre) {
-        return (nombre || "").replace(/^Célula\s+/, "");
+        return (nombre || "").replace(/^Núcleo\s+/, "");
     }
 
     abrirCelula(id) {

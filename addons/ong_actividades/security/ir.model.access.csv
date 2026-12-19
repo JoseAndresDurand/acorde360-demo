@@ -1,3 +1,6 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
 access_ong_partida_user,ong.partida usuario,model_ong_partida,base.group_user,1,0,0,0
-access_ong_partida_central,ong.partida gestión central,model_ong_partida,ong_fondos.group_ong_gestion_central,1,1,1,1
+access_ong_partida_central,ong.partida dirección,model_ong_partida,ong_fondos.group_ong_gestion_central,1,1,1,1
+access_ong_indicador_user,ong.indicador usuario,model_ong_indicador,base.group_user,1,0,0,0
+access_ong_indicador_central,ong.indicador dirección,model_ong_indicador,ong_fondos.group_ong_gestion_central,1,1,1,1
+access_ong_indicador_cooperacion,ong.indicador monitoreo,model_ong_indicador,ong_fondos.group_ong_cooperacion,1,1,1,0

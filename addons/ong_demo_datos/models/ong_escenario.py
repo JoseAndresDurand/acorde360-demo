@@ -8,154 +8,283 @@ from odoo import api, fields, models
 
 _logger = logging.getLogger(__name__)
 
-# Escenario ficticio de Acorde360. Todos los nombres son inventados; los beneficiarios son solo
-# conteos anónimos (código, célula, sexo, rango de edad). Lo genera este código y no cientos de
-# registros XML: así es determinista (semilla fija), legible y fácil de ajustar.
+# Escenario ficticio de Acorde360: una ONG genérica de formación musical para niñas, niños y jóvenes,
+# con núcleos en varias regiones. Todos los nombres (personas, núcleos, financiadores) son inventados;
+# los beneficiarios son solo conteos anónimos (código, núcleo, sexo, rango de edad). Lo genera este
+# código y no cientos de registros XML: así es determinista (semilla fija), legible y fácil de ajustar.
 SEMILLA = 360
-VERSION = "2"
+VERSION = "3"
 
+# (clave, nombre, país, tipo de financiador)
 DONANTES = [
-    ("donante_boreal", "Agencia Boreal de Cooperación", "base.no"),
-    ("donante_aurora", "Fundación Aurora del Sur", "base.es"),
-    ("donante_meridien", "Fonds Méridien pour l'Enfance", "base.fr"),
-    ("donante_kallpa", "Fondo Comunitario Kallpa", "base.pe"),
+    ("donante_boreal", "Agencia Boreal de Cooperación", "base.no", "cooperacion"),
+    ("donante_aurora", "Fundación Aurora del Sur", "base.es", "fundacion"),
+    ("donante_meridien", "Fonds Méridien pour l'Enfance", "base.fr", "fundacion"),
+    ("donante_kallpa", "Fondo Comunitario Kallpa", "base.pe", "fundacion"),
+    ("donante_altiplano", "Cementos del Altiplano S.A.", "base.pe", "empresa"),
+    ("donante_municipio", "Municipalidad Provincial de Valle Alto", "base.pe", "gobierno"),
+    ("donante_amigos", "Amigos de Acorde360", "base.pe", "personas"),
 ]
 
-# (clave, nombre, donante, moneda, monto, inicio, fin, estado final, ODS, restricciones, partidas)
+# Rubros genéricos: sirven para cualquier programa de formación musical.
+FORMACION = "Formación musical (docentes y clases)"
+INSTRUMENTOS = "Instrumentos y materiales"
+FAMILIAS = "Bienestar y familias"
+LOGISTICA = "Logística y conciertos"
+GESTION = "Gestión y monitoreo"
+
 FONDOS = [
-    ("educacion_rural", "Educación Rural 2026-2027", "donante_boreal", "base.USD", 100000,
-     "2026-03-01", "2027-02-28", "vigente", "ODS 4 · ODS 10",
-     "Solo para docentes, materiales educativos, alimentación escolar y transporte. Rendición trimestral con evidencias.",
-     [("Docentes y facilitadores", 40000), ("Materiales educativos", 30000), ("Alimentación escolar", 15000),
-      ("Transporte", 8000), ("Monitoreo y evaluación", 7000)]),
-    ("ninas_leen", "Niñas que Leen 2026", "donante_meridien", "base.EUR", 60000,
-     "2026-01-01", "2026-12-31", "vigente", "ODS 4 · ODS 5",
-     "Al menos el 60 % de las becas para niñas. Informe final en francés o inglés.",
-     [("Bibliotecas de aula", 20000), ("Talleres de lectura", 18000), ("Becas para niñas", 15000),
-      ("Monitoreo y evaluación", 7000)]),
-    ("nutricion_andina", "Nutrición Escolar Andina", "donante_kallpa", "base.PEN", 180000,
-     "2026-04-01", "2027-03-31", "vigente", "ODS 2 · ODS 4",
-     "Alimentos de productores locales. Rendición mensual con actas de entrega.",
-     [("Alimentos", 110000), ("Cocinas escolares", 40000), ("Capacitación a familias", 20000),
-      ("Monitoreo nutricional", 10000)]),
-    ("agua_segura", "Agua Segura en Escuelas", "donante_aurora", "base.EUR", 45000,
-     "2027-01-01", "2027-12-31", "borrador", "ODS 6",
-     "Infraestructura de agua y capacitación en higiene. No cubre sueldos.", []),
-    ("lectura_2025", "Lectura Comunitaria 2025", "donante_aurora", "base.EUR", 20000,
-     "2025-01-01", "2025-12-31", "cerrado", "ODS 4",
-     "Bibliotecas comunitarias y talleres.",
-     [("Bibliotecas comunitarias", 12000), ("Talleres de lectura", 8000)]),
+    {
+        "clave": "orquestas", "nombre": "Orquestas Escolares Andinas 2026-2027", "codigo": "PRY-024",
+        "donante": "donante_boreal", "moneda": "base.USD", "monto": 100000,
+        "inicio": "2026-03-01", "fin": "2027-02-28", "estado": "vigente", "ods": "ODS 4 · ODS 10",
+        "convenio": "CONV-2026-003", "origen": "renovacion", "frecuencia": "semestral", "idioma": "en",
+        "proximo_informe": "2027-01-15",
+        "restricciones": "Solo para formación musical, instrumentos, bienestar de las familias y gestión. "
+                         "Informe semestral en inglés con evidencias de cada pago.",
+        "rubros": [(FORMACION, 40000), (INSTRUMENTOS, 30000), (FAMILIAS, 15000), (LOGISTICA, 8000), (GESTION, 7000)],
+    },
+    {
+        "clave": "coros", "nombre": "Coros que Suenan 2026", "codigo": "PRY-031",
+        "donante": "donante_meridien", "moneda": "base.EUR", "monto": 60000,
+        "inicio": "2026-01-01", "fin": "2026-12-31", "estado": "vigente", "ods": "ODS 4 · ODS 5",
+        "convenio": "CONV-2025-014", "origen": "postulacion", "frecuencia": "anual", "idioma": "fr",
+        "proximo_informe": "2026-12-23",
+        "restricciones": "Al menos la mitad de las plazas y de las becas para niñas. Informe final en francés.",
+        "rubros": [("Instrumentos y partituras", 20000), ("Talleres de canto", 18000), ("Becas para niñas", 15000),
+                   (GESTION, 7000)],
+    },
+    {
+        "clave": "crecer", "nombre": "Música para Crecer 2026-2027", "codigo": "PRY-018",
+        "donante": "donante_kallpa", "moneda": "base.PEN", "monto": 180000,
+        "inicio": "2026-04-01", "fin": "2027-03-31", "estado": "vigente", "ods": "ODS 3 · ODS 4",
+        "convenio": "CONV-2026-009", "origen": "solicitud", "frecuencia": "trimestral", "idioma": "es",
+        "proximo_informe": "2027-01-10",
+        "restricciones": "Clases de iniciación musical y escuela de familias. Rendición trimestral con actas.",
+        "rubros": [(FORMACION, 110000), (INSTRUMENTOS, 40000), (FAMILIAS, 20000), (GESTION, 10000)],
+    },
+    {
+        "clave": "ensamble", "nombre": "Ensamble Juvenil del Altiplano", "codigo": "PRY-027",
+        "donante": "donante_altiplano", "moneda": "base.PEN", "monto": 120000,
+        "inicio": "2026-04-01", "fin": "2027-03-31", "estado": "vigente", "ods": "ODS 4 · ODS 8",
+        "convenio": "CONV-2026-011", "origen": "solicitud", "frecuencia": "anual", "idioma": "es",
+        "proximo_informe": "2027-03-31",
+        "restricciones": "Convenio de responsabilidad social: ensambles juveniles de vientos, percusión y cuerdas.",
+        "rubros": [(FORMACION, 70000), (INSTRUMENTOS, 30000), (LOGISTICA, 12000), (GESTION, 8000)],
+    },
+    {
+        "clave": "temporada", "nombre": "Temporada de Conciertos Barriales", "codigo": "PRY-035",
+        "donante": "donante_municipio", "moneda": "base.PEN", "monto": 64000,
+        "inicio": "2026-05-01", "fin": "2027-04-30", "estado": "vigente", "ods": "ODS 11",
+        "convenio": "CONV-2026-017", "origen": "postulacion", "frecuencia": "semestral", "idioma": "es",
+        "proximo_informe": "2026-12-30",
+        "restricciones": "Conciertos gratuitos en espacios públicos del distrito. Informe semestral con fotos.",
+        "rubros": [(LOGISTICA, 44000), (FORMACION, 14000), (GESTION, 6000)],
+    },
+    {
+        "clave": "apadrina", "nombre": "Apadrina un Instrumento", "codigo": "CAM-001",
+        "donante": "donante_amigos", "moneda": "base.PEN", "monto": 30000,
+        "inicio": "2026-01-01", "fin": "2026-12-31", "estado": "vigente", "ods": "ODS 4",
+        "convenio": False, "origen": "campana", "frecuencia": "anual", "idioma": "es",
+        "proximo_informe": "2027-01-31", "restringido": False,
+        "restricciones": "Campaña de donaciones individuales: la ONG decide en qué instrumentos se usa.",
+        "rubros": [(INSTRUMENTOS, 30000)],
+    },
+    {
+        "clave": "instrumentos", "nombre": "Instrumentos para Todos 2027", "codigo": "PRY-040",
+        "donante": "donante_aurora", "moneda": "base.EUR", "monto": 45000,
+        "inicio": "2027-01-01", "fin": "2027-12-31", "estado": "borrador", "ods": "ODS 4",
+        "convenio": False, "origen": "postulacion", "frecuencia": "anual", "idioma": "es",
+        "proximo_informe": False,
+        "restricciones": "Compra y mantenimiento de instrumentos. No cubre sueldos.",
+        "rubros": [],
+    },
+    {
+        "clave": "coro_2025", "nombre": "Coro Comunitario 2025", "codigo": "PRY-012",
+        "donante": "donante_aurora", "moneda": "base.EUR", "monto": 20000,
+        "inicio": "2025-01-01", "fin": "2025-12-31", "estado": "cerrado", "ods": "ODS 4 · ODS 11",
+        "convenio": "CONV-2024-021", "origen": "postulacion", "frecuencia": "anual", "idioma": "es",
+        "proximo_informe": False,
+        "restricciones": "Coros comunitarios y concierto de fin de año.",
+        "rubros": [("Coros y ensambles", 12000), ("Conciertos comunitarios", 8000)],
+    },
 ]
 
-# Coordinación de células que no aparece en el selector «Ver como».
+# Coordinación de núcleos que no aparece en el selector «Ver como».
 COORDINACION = [
     ("usuario_rosa", "Rosa Condori", "rosa"),
     ("usuario_julio", "Julio Vargas", "julio"),
     ("usuario_ana", "Ana Mamani", "ana"),
+    ("usuario_luis", "Luis Ccori", "luis"),
 ]
 
-# (clave, nombre, región, país, coordinación, meta, alcanzados, % niñas)
+# (clave, nombre, código, región, país, coordinación, meta, alcanzados, % niñas, % asistencia, en riesgo)
 CELULAS = [
-    ("rio_claro", "Célula Río Claro", "Cusco", "base.pe", "usuario_francisco", 40, 38, 0.55),
-    ("valle_alto", "Célula Valle Alto", "Ayacucho", "base.pe", "usuario_rosa", 35, 33, 0.48),
-    ("las_lomas", "Célula Las Lomas", "Piura", "base.pe", "usuario_rosa", 30, 22, 0.50),
-    ("pampa_verde", "Célula Pampa Verde", "Puno", "base.pe", "usuario_julio", 32, 30, 0.53),
-    ("cerro_blanco", "Célula Cerro Blanco", "Cajamarca", "base.pe", "usuario_julio", 28, 27, 0.44),
-    ("laguna_azul", "Célula Laguna Azul", "Loreto", "base.pe", "usuario_ana", 25, 14, 0.43),
-    ("lago_sagrado", "Célula Lago Sagrado", "La Paz", "base.bo", "usuario_ana", 24, 20, 0.60),
+    ("rio_claro", "Núcleo Río Claro", "NUC-RCL", "Cusco", "base.pe", "usuario_francisco", 120, 114, 0.55, 91.5, 4),
+    ("valle_alto", "Núcleo Valle Alto", "NUC-VAL", "Ayacucho", "base.pe", "usuario_rosa", 105, 99, 0.48, 88.0, 6),
+    ("las_lomas", "Núcleo Las Lomas", "NUC-LLO", "Piura", "base.pe", "usuario_rosa", 90, 66, 0.50, 76.5, 11),
+    ("pampa_verde", "Núcleo Pampa Verde", "NUC-PVE", "Puno", "base.pe", "usuario_julio", 96, 90, 0.53, 89.0, 5),
+    ("cerro_blanco", "Núcleo Cerro Blanco", "NUC-CBL", "Cajamarca", "base.pe", "usuario_julio", 84, 81, 0.44, 90.5, 3),
+    ("laguna_azul", "Núcleo Laguna Azul", "NUC-LAZ", "Loreto", "base.pe", "usuario_ana", 75, 42, 0.43, 72.0, 9),
+    ("lago_sagrado", "Núcleo Lago Sagrado", "NUC-LSA", "La Paz", "base.bo", "usuario_ana", 72, 60, 0.60, 93.0, 2),
+    ("puerto_esperanza", "Núcleo Puerto Esperanza", "NUC-PES", "Ucayali", "base.pe", "usuario_luis", 80, 71, 0.52, 84.0, 7),
+    ("altamar", "Núcleo Altamar", "NUC-ALT", "Arequipa", "base.pe", "usuario_luis", 110, 104, 0.51, 92.0, 3),
+    ("cuatro_vientos", "Núcleo Cuatro Vientos", "NUC-CVI", "Lima", "base.pe", "usuario_luis", 130, 122, 0.49, 87.5, 8),
+    ("mirador", "Núcleo Mirador", "NUC-MIR", "Áncash", "base.pe", "usuario_rosa", 70, 63, 0.47, 86.0, 4),
+    ("pampa_florida", "Núcleo Pampa Florida", "NUC-PFL", "Junín", "base.pe", "usuario_julio", 65, 58, 0.55, 90.0, 2),
 ]
 
-# (fondo, célula, monto, fecha, concepto)
+# (proyecto, núcleo, monto, fecha, concepto)
 ASIGNACIONES = [
-    ("educacion_rural", "rio_claro", 35000, "2026-03-15", "Docentes y materiales, año escolar 2026"),
-    ("educacion_rural", "valle_alto", 30000, "2026-03-15", "Docentes y refrigerios, año escolar 2026"),
-    ("educacion_rural", "las_lomas", 20000, "2026-04-01", "Materiales educativos"),
-    ("ninas_leen", "rio_claro", 12000, "2026-01-20", "Club de lectura y becas para niñas"),
-    ("ninas_leen", "pampa_verde", 18000, "2026-01-20", "Biblioteca itinerante y talleres"),
-    ("ninas_leen", "lago_sagrado", 20000, "2026-01-20", "Bibliotecas de aula y becas"),
-    ("nutricion_andina", "cerro_blanco", 60000, "2026-04-05", "Desayuno escolar y cocina mejorada"),
-    ("nutricion_andina", "laguna_azul", 50000, "2026-04-05", "Almuerzo escolar y cocina"),
-    ("nutricion_andina", "pampa_verde", 40000, "2026-04-05", "Desayuno escolar"),
-    ("lectura_2025", "valle_alto", 10000, "2025-02-01", "Biblioteca comunitaria"),
-    ("lectura_2025", "las_lomas", 10000, "2025-02-01", "Talleres de lectura"),
+    ("orquestas", "rio_claro", 35000, "2026-03-15", "Orquesta infantil y escuela de familias, año 2026"),
+    ("orquestas", "valle_alto", 30000, "2026-03-15", "Docentes, atriles y acompañamiento, año 2026"),
+    ("orquestas", "las_lomas", 20000, "2026-04-01", "Instrumentos de percusión y reuniones con familias"),
+    ("coros", "rio_claro", 12000, "2026-01-20", "Coro de niñas y becas"),
+    ("coros", "pampa_verde", 18000, "2026-01-20", "Coro bilingüe y becas para niñas"),
+    ("coros", "lago_sagrado", 20000, "2026-01-20", "Instrumentos andinos y talleres de canto"),
+    ("crecer", "cerro_blanco", 60000, "2026-04-05", "Iniciación musical y reparación de instrumentos"),
+    ("crecer", "laguna_azul", 50000, "2026-04-05", "Clases e instrumentos para el ensamble"),
+    ("crecer", "pampa_verde", 40000, "2026-04-05", "Clases de iniciación musical"),
+    ("crecer", "puerto_esperanza", 20000, "2026-05-20", "Iniciación musical para el núcleo nuevo"),
+    ("ensamble", "cuatro_vientos", 50000, "2026-04-10", "Ensamble de vientos y percusión"),
+    ("ensamble", "altamar", 40000, "2026-04-10", "Ensamble de cuerdas"),
+    ("temporada", "cuatro_vientos", 24000, "2026-05-15", "Conciertos barriales y temporada de Navidad"),
+    ("temporada", "mirador", 20000, "2026-05-15", "Conciertos en la plaza y ensayos generales"),
+    ("apadrina", "puerto_esperanza", 12000, "2026-02-01", "Violines y violonchelos para alumnos nuevos"),
+    ("apadrina", "pampa_florida", 10000, "2026-02-01", "Mantenimiento de instrumentos"),
+    ("coro_2025", "valle_alto", 10000, "2025-02-01", "Coro comunitario"),
+    ("coro_2025", "las_lomas", 10000, "2025-02-01", "Concierto de fin de año"),
 ]
 
-# (clave o None, fondo, célula, monto, programado, estado, pagado, enviado, justificado, texto, observación)
+# (clave o None, proyecto, núcleo, monto, programado, estado, pagado, enviado, justificado, texto, observación)
 PAGOS = [
-    ("pago_rio_claro_1", "educacion_rural", "rio_claro", 15000, "2026-04-01", "justificado", "2026-04-02", "2026-04-25", "2026-04-28",
-     "Honorarios de 3 docentes (abril-junio) y compra de cuadernos y libros de texto.", None),
-    ("pago_rio_claro_2", "educacion_rural", "rio_claro", 10000, "2026-10-01", "pagado", "2026-10-02", None, None, None, None),
-    (None, "educacion_rural", "rio_claro", 10000, "2027-01-15", "programado", None, None, None, None, None),
-    (None, "educacion_rural", "valle_alto", 10000, "2026-04-01", "justificado", "2026-04-02", "2026-04-28", "2026-05-02",
-     "Capacitación docente en lectura y kits escolares.", None),
-    ("pago_valle_alto_enviado", "educacion_rural", "valle_alto", 10000, "2026-11-10", "enviado", "2026-11-11", "2026-12-09", None,
-     "Refrigerio escolar de noviembre y planilla de asistencia de 33 estudiantes.", None),
-    (None, "educacion_rural", "valle_alto", 10000, "2027-02-01", "programado", None, None, None, None, None),
-    ("pago_las_lomas_1", "educacion_rural", "las_lomas", 10000, "2026-12-01", "pagado", "2026-12-02", None, None, None, None),
-    (None, "educacion_rural", "las_lomas", 10000, "2027-03-01", "programado", None, None, None, None, None),
-    (None, "ninas_leen", "rio_claro", 6000, "2026-02-01", "justificado", "2026-02-02", "2026-02-27", "2026-03-03",
-     "Club de lectura para 20 niñas: libros, cuadernos y refrigerio.", None),
-    (None, "ninas_leen", "rio_claro", 6000, "2026-12-20", "aprobado", None, None, None, None, None),
-    (None, "ninas_leen", "pampa_verde", 9000, "2026-02-01", "justificado", "2026-02-03", "2026-03-01", "2026-03-04",
-     "Compra de 300 libros para la biblioteca itinerante.", None),
-    ("pago_pampa_observado", "ninas_leen", "pampa_verde", 9000, "2026-11-19", "observado", "2026-11-20", "2026-12-05", None,
-     "Talleres de lectura en quechua y aimara (octubre-noviembre).",
-     "Falta la boleta del transporte de libros a las comunidades de Huancané."),
-    (None, "ninas_leen", "lago_sagrado", 10000, "2026-03-01", "justificado", "2026-03-02", "2026-03-30", "2026-04-02",
-     "Bibliotecas de aula en 4 escuelas.", None),
-    (None, "ninas_leen", "lago_sagrado", 10000, "2026-11-01", "enviado", "2026-11-02", "2026-11-28", None,
-     "Talleres de lectura bilingüe y becas para 12 niñas.", None),
-    (None, "nutricion_andina", "cerro_blanco", 20000, "2026-04-15", "justificado", "2026-04-16", "2026-05-10", "2026-05-12",
-     "Desayuno escolar de abril a julio para 27 estudiantes.", None),
-    (None, "nutricion_andina", "cerro_blanco", 20000, "2026-08-15", "justificado", "2026-08-16", "2026-09-12", "2026-09-15",
-     "Cocina escolar mejorada y desayuno de agosto.", None),
-    (None, "nutricion_andina", "cerro_blanco", 20000, "2027-01-15", "aprobado", None, None, None, None, None),
-    (None, "nutricion_andina", "laguna_azul", 25000, "2026-05-01", "justificado", "2026-05-02", "2026-05-30", "2026-06-03",
-     "Almuerzo escolar de mayo y capacitación a madres cocineras.", None),
-    ("pago_laguna_vencido", "nutricion_andina", "laguna_azul", 25000, "2026-11-15", "pagado", "2026-11-16", None, None, None, None),
-    (None, "nutricion_andina", "pampa_verde", 20000, "2026-05-01", "justificado", "2026-05-02", "2026-06-01", "2026-06-04",
-     "Desayuno escolar de mayo a septiembre.", None),
-    (None, "nutricion_andina", "pampa_verde", 20000, "2027-02-01", "programado", None, None, None, None, None),
-    (None, "lectura_2025", "valle_alto", 10000, "2025-03-01", "justificado", "2025-03-02", "2025-03-28", "2025-04-01",
-     "Biblioteca comunitaria: estantes y 400 libros.", None),
-    (None, "lectura_2025", "las_lomas", 10000, "2025-03-01", "justificado", "2025-03-02", "2025-03-30", "2025-04-03",
-     "Talleres de lectura con 22 estudiantes.", None),
+    ("pago_rio_claro_1", "orquestas", "rio_claro", 15000, "2026-04-01", "justificado", "2026-04-02", "2026-04-25", "2026-04-28",
+     "Honorarios de 3 docentes de cuerdas (abril-junio) y compra de partituras.", None),
+    ("pago_rio_claro_2", "orquestas", "rio_claro", 10000, "2026-10-01", "pagado", "2026-10-02", None, None, None, None),
+    (None, "orquestas", "rio_claro", 10000, "2027-01-15", "programado", None, None, None, None, None),
+    (None, "orquestas", "valle_alto", 10000, "2026-04-01", "justificado", "2026-04-02", "2026-04-28", "2026-05-02",
+     "Capacitación de docentes en dirección de orquesta y compra de atriles.", None),
+    ("pago_valle_alto_enviado", "orquestas", "valle_alto", 10000, "2026-11-10", "enviado", "2026-11-11", "2026-12-09", None,
+     "Refrigerio de los ensayos de noviembre y registro de asistencia de 99 alumnos.", None),
+    (None, "orquestas", "valle_alto", 10000, "2027-02-01", "programado", None, None, None, None, None),
+    ("pago_las_lomas_1", "orquestas", "las_lomas", 10000, "2026-12-01", "pagado", "2026-12-02", None, None, None, None),
+    (None, "orquestas", "las_lomas", 10000, "2027-03-01", "programado", None, None, None, None, None),
+    (None, "coros", "rio_claro", 6000, "2026-02-01", "justificado", "2026-02-02", "2026-02-27", "2026-03-03",
+     "Coro de niñas: partituras, cuadernos de solfeo y refrigerio.", None),
+    (None, "coros", "rio_claro", 6000, "2026-12-20", "aprobado", None, None, None, None, None),
+    (None, "coros", "pampa_verde", 9000, "2026-02-01", "justificado", "2026-02-03", "2026-03-01", "2026-03-04",
+     "Compra de un teclado y 40 atriles para el coro.", None),
+    ("pago_pampa_observado", "coros", "pampa_verde", 9000, "2026-11-19", "observado", "2026-11-20", "2026-12-05", None,
+     "Talleres de canto en quechua y aimara (octubre-noviembre).",
+     "Falta la boleta del traslado del coro a las comunidades de Huancané."),
+    (None, "coros", "lago_sagrado", 10000, "2026-03-01", "justificado", "2026-03-02", "2026-03-30", "2026-04-02",
+     "Instrumentos andinos y partituras para 4 escuelas.", None),
+    (None, "coros", "lago_sagrado", 10000, "2026-11-01", "enviado", "2026-11-02", "2026-11-28", None,
+     "Talleres de canto bilingüe y becas para 12 niñas.", None),
+    (None, "crecer", "cerro_blanco", 20000, "2026-04-15", "justificado", "2026-04-16", "2026-05-10", "2026-05-12",
+     "Clases de iniciación musical de abril a julio para 81 alumnos.", None),
+    (None, "crecer", "cerro_blanco", 20000, "2026-08-15", "justificado", "2026-08-16", "2026-09-12", "2026-09-15",
+     "Reparación de instrumentos y clases de agosto.", None),
+    (None, "crecer", "cerro_blanco", 20000, "2027-01-15", "aprobado", None, None, None, None, None),
+    (None, "crecer", "laguna_azul", 25000, "2026-05-01", "justificado", "2026-05-02", "2026-05-30", "2026-06-03",
+     "Clases de mayo y taller con madres y padres.", None),
+    ("pago_laguna_vencido", "crecer", "laguna_azul", 25000, "2026-11-15", "pagado", "2026-11-16", None, None, None, None),
+    (None, "crecer", "pampa_verde", 20000, "2026-05-01", "justificado", "2026-05-02", "2026-06-01", "2026-06-04",
+     "Clases de iniciación musical de mayo a septiembre.", None),
+    (None, "crecer", "pampa_verde", 20000, "2027-02-01", "programado", None, None, None, None, None),
+    (None, "crecer", "puerto_esperanza", 10000, "2026-06-01", "justificado", "2026-06-02", "2026-06-28", "2026-07-01",
+     "Docentes de iniciación musical de junio a septiembre.", None),
+    (None, "crecer", "puerto_esperanza", 10000, "2027-01-10", "programado", None, None, None, None, None),
+    (None, "ensamble", "cuatro_vientos", 25000, "2026-05-01", "justificado", "2026-05-02", "2026-05-30", "2026-06-03",
+     "Clases de vientos y percusión de mayo a julio para 60 alumnos.", None),
+    (None, "ensamble", "cuatro_vientos", 25000, "2026-11-01", "enviado", "2026-11-02", "2026-12-01", None,
+     "Clases de agosto a octubre y mantenimiento de instrumentos.", None),
+    (None, "ensamble", "altamar", 20000, "2026-05-01", "justificado", "2026-05-02", "2026-05-29", "2026-06-02",
+     "Docentes de cuerdas y compra de 20 atriles.", None),
+    (None, "ensamble", "altamar", 20000, "2027-01-15", "aprobado", None, None, None, None, None),
+    (None, "temporada", "cuatro_vientos", 12000, "2026-06-01", "justificado", "2026-06-02", "2026-07-01", "2026-07-03",
+     "Tres conciertos barriales: sonido, escenario y traslado de instrumentos.", None),
+    (None, "temporada", "cuatro_vientos", 12000, "2027-02-01", "programado", None, None, None, None, None),
+    (None, "temporada", "mirador", 10000, "2026-06-01", "justificado", "2026-06-02", "2026-07-15", "2026-07-17",
+     "Concierto de medio año y presentaciones en la plaza.", None),
+    (None, "temporada", "mirador", 10000, "2026-12-10", "pagado", "2026-12-11", None, None, None, None),
+    (None, "apadrina", "puerto_esperanza", 6000, "2026-03-01", "justificado", "2026-03-02", "2026-03-30", "2026-04-01",
+     "Compra de 8 violines y 2 violonchelos para alumnos nuevos.", None),
+    (None, "apadrina", "puerto_esperanza", 6000, "2026-12-28", "aprobado", None, None, None, None, None),
+    (None, "apadrina", "pampa_florida", 5000, "2026-03-01", "justificado", "2026-03-02", "2026-04-28", "2026-04-30",
+     "Mantenimiento de instrumentos y cuerdas de repuesto.", None),
+    (None, "apadrina", "pampa_florida", 5000, "2027-01-20", "programado", None, None, None, None, None),
+    (None, "coro_2025", "valle_alto", 10000, "2025-03-01", "justificado", "2025-03-02", "2025-03-28", "2025-04-01",
+     "Coro comunitario: atriles y 60 partituras.", None),
+    (None, "coro_2025", "las_lomas", 10000, "2025-03-01", "justificado", "2025-03-02", "2025-03-30", "2025-04-03",
+     "Ensayos y concierto de fin de año con 22 coristas.", None),
 ]
 
-# (fondo, célula, actividad, partida, presupuestado, ejecutado, fecha, hecha)
+# (proyecto, núcleo, actividad, rubro, presupuestado, ejecutado, fecha, hecha, resultado del marco lógico)
 ACTIVIDADES = [
-    ("educacion_rural", "rio_claro", "Honorarios de docentes (abril-julio)", "Docentes y facilitadores", 12000, 12000, "2026-07-31", True),
-    ("educacion_rural", "rio_claro", "Compra de cuadernos y libros de texto", "Materiales educativos", 6000, 5800, "2026-04-30", True),
-    ("educacion_rural", "rio_claro", "Refrigerio escolar (segundo semestre)", "Alimentación escolar", 5000, 3200, "2026-12-20", False),
-    ("educacion_rural", "rio_claro", "Honorarios de docentes (agosto-diciembre)", "Docentes y facilitadores", 9000, 4000, "2026-12-31", False),
-    ("educacion_rural", "rio_claro", "Transporte de materiales a comunidades altas", "Transporte", 3000, 0, "2027-01-31", False),
-    ("educacion_rural", "valle_alto", "Capacitación docente en lectura", "Docentes y facilitadores", 8000, 8000, "2026-05-30", True),
-    ("educacion_rural", "valle_alto", "Refrigerio escolar (primer semestre)", "Alimentación escolar", 6000, 6000, "2026-07-15", True),
-    ("educacion_rural", "valle_alto", "Kits escolares", "Materiales educativos", 5000, 4500, "2026-04-20", True),
-    ("educacion_rural", "valle_alto", "Monitoreo de asistencia", "Monitoreo y evaluación", 2000, 800, "2026-11-30", False),
-    ("educacion_rural", "las_lomas", "Biblioteca de aula", "Materiales educativos", 7000, 6500, "2026-12-15", True),
-    ("educacion_rural", "las_lomas", "Taller con madres y padres", "Monitoreo y evaluación", 1500, 0, "2026-12-10", False),
-    ("educacion_rural", "las_lomas", "Útiles escolares 2027", "Materiales educativos", 8000, 0, "2027-03-01", False),
-    ("ninas_leen", "rio_claro", "Club de lectura para niñas", "Talleres de lectura", 4000, 3800, "2026-06-30", True),
-    ("ninas_leen", "rio_claro", "Becas para 10 niñas", "Becas para niñas", 5000, 2000, "2026-12-31", False),
-    ("ninas_leen", "pampa_verde", "Biblioteca itinerante", "Bibliotecas de aula", 8000, 8000, "2026-05-31", True),
-    ("ninas_leen", "pampa_verde", "Talleres de lectura en quechua y aimara", "Talleres de lectura", 6000, 5500, "2026-10-31", True),
-    ("ninas_leen", "pampa_verde", "Becas para niñas", "Becas para niñas", 4000, 3000, "2026-12-31", False),
-    ("ninas_leen", "lago_sagrado", "Bibliotecas de aula en 4 escuelas", "Bibliotecas de aula", 9000, 9000, "2026-06-30", True),
-    ("ninas_leen", "lago_sagrado", "Talleres de lectura bilingüe", "Talleres de lectura", 6000, 6000, "2026-09-30", True),
-    ("ninas_leen", "lago_sagrado", "Becas para 12 niñas", "Becas para niñas", 5000, 4200, "2026-11-30", True),
-    ("nutricion_andina", "cerro_blanco", "Desayuno escolar (abril-julio)", "Alimentos", 20000, 20000, "2026-07-31", True),
-    ("nutricion_andina", "cerro_blanco", "Desayuno escolar (agosto-diciembre)", "Alimentos", 20000, 5000, "2026-12-20", False),
-    ("nutricion_andina", "cerro_blanco", "Cocina escolar mejorada", "Cocinas escolares", 15000, 14500, "2026-06-30", True),
-    ("nutricion_andina", "cerro_blanco", "Taller de nutrición con familias", "Capacitación a familias", 5000, 0, "2027-01-30", False),
-    ("nutricion_andina", "laguna_azul", "Almuerzo escolar (mayo-octubre)", "Alimentos", 25000, 24000, "2026-10-31", True),
-    ("nutricion_andina", "laguna_azul", "Cocina escolar", "Cocinas escolares", 15000, 9000, "2026-11-30", False),
-    ("nutricion_andina", "laguna_azul", "Capacitación a madres cocineras", "Capacitación a familias", 5000, 5000, "2026-08-15", True),
-    ("nutricion_andina", "pampa_verde", "Desayuno escolar (mayo-septiembre)", "Alimentos", 18000, 17500, "2026-09-30", True),
-    ("nutricion_andina", "pampa_verde", "Monitoreo nutricional", "Monitoreo nutricional", 4000, 1200, "2026-12-31", False),
-    ("lectura_2025", "valle_alto", "Biblioteca comunitaria", "Bibliotecas comunitarias", 10000, 10000, "2025-09-30", True),
-    ("lectura_2025", "las_lomas", "Talleres de lectura 2025", "Talleres de lectura", 8000, 8000, "2025-10-31", True),
+    ("orquestas", "rio_claro", "Clases de cuerdas (abril-julio)", FORMACION, 12000, 12000, "2026-07-31", True, "r1"),
+    ("orquestas", "rio_claro", "Partituras y cuerdas de repuesto", INSTRUMENTOS, 6000, 5800, "2026-04-30", True, "r1"),
+    ("orquestas", "rio_claro", "Escuela de familias (segundo semestre)", FAMILIAS, 5000, 3200, "2026-12-20", False, "r3"),
+    ("orquestas", "rio_claro", "Clases de cuerdas (agosto-diciembre)", FORMACION, 9000, 4000, "2026-12-31", False, "r1"),
+    ("orquestas", "rio_claro", "Traslado de instrumentos a comunidades altas", LOGISTICA, 3000, 0, "2027-01-31", False, "r4"),
+    ("orquestas", "valle_alto", "Capacitación de docentes en dirección de orquesta", FORMACION, 8000, 8000, "2026-05-30", True, "r1"),
+    ("orquestas", "valle_alto", "Acompañamiento socioemocional (primer semestre)", FAMILIAS, 6000, 6000, "2026-07-15", True, "r2"),
+    ("orquestas", "valle_alto", "Atriles y métodos de iniciación", INSTRUMENTOS, 5000, 4500, "2026-04-20", True, "r1"),
+    ("orquestas", "valle_alto", "Informes mensuales del núcleo", GESTION, 2000, 800, "2026-11-30", False, "r5"),
+    ("orquestas", "las_lomas", "Instrumentos de percusión", INSTRUMENTOS, 7000, 6500, "2026-12-15", True, "r1"),
+    ("orquestas", "las_lomas", "Reunión con madres y padres", FAMILIAS, 1500, 0, "2026-12-10", False, "r3"),
+    ("orquestas", "las_lomas", "Instrumentos para alumnos nuevos 2027", INSTRUMENTOS, 8000, 0, "2027-03-01", False, "r1"),
+    ("coros", "rio_claro", "Coro de niñas", "Talleres de canto", 4000, 3800, "2026-06-30", True, "r1"),
+    ("coros", "rio_claro", "Becas para 10 niñas", "Becas para niñas", 5000, 2000, "2026-12-31", False, "r2"),
+    ("coros", "pampa_verde", "Teclado y atriles para el coro", "Instrumentos y partituras", 8000, 8000, "2026-05-31", True, "r1"),
+    ("coros", "pampa_verde", "Talleres de canto en quechua y aimara", "Talleres de canto", 6000, 5500, "2026-10-31", True, "r4"),
+    ("coros", "pampa_verde", "Becas para niñas", "Becas para niñas", 4000, 3000, "2026-12-31", False, "r2"),
+    ("coros", "lago_sagrado", "Instrumentos andinos para 4 escuelas", "Instrumentos y partituras", 9000, 9000, "2026-06-30", True, "r1"),
+    ("coros", "lago_sagrado", "Talleres de canto bilingüe", "Talleres de canto", 6000, 6000, "2026-09-30", True, "r1"),
+    ("coros", "lago_sagrado", "Becas para 12 niñas", "Becas para niñas", 5000, 4200, "2026-11-30", True, "r2"),
+    ("crecer", "cerro_blanco", "Iniciación musical (abril-julio)", FORMACION, 20000, 20000, "2026-07-31", True, "r1"),
+    ("crecer", "cerro_blanco", "Iniciación musical (agosto-diciembre)", FORMACION, 20000, 5000, "2026-12-20", False, "r1"),
+    ("crecer", "cerro_blanco", "Reparación de instrumentos", INSTRUMENTOS, 15000, 14500, "2026-06-30", True, "r1"),
+    ("crecer", "cerro_blanco", "Escuela de familias", FAMILIAS, 5000, 0, "2027-01-30", False, "r3"),
+    ("crecer", "laguna_azul", "Clases de mayo a octubre", FORMACION, 25000, 24000, "2026-10-31", True, "r1"),
+    ("crecer", "laguna_azul", "Instrumentos para el ensamble", INSTRUMENTOS, 15000, 9000, "2026-11-30", False, "r1"),
+    ("crecer", "laguna_azul", "Taller con madres y padres", FAMILIAS, 5000, 5000, "2026-08-15", True, "r3"),
+    ("crecer", "pampa_verde", "Clases de mayo a septiembre", FORMACION, 18000, 17500, "2026-09-30", True, "r1"),
+    ("crecer", "pampa_verde", "Informes mensuales del núcleo", GESTION, 4000, 1200, "2026-12-31", False, "r5"),
+    ("crecer", "puerto_esperanza", "Iniciación musical (junio-septiembre)", FORMACION, 10000, 9500, "2026-09-30", True, "r1"),
+    ("ensamble", "cuatro_vientos", "Clases de vientos y percusión", FORMACION, 30000, 26000, "2026-11-30", True, "r1"),
+    ("ensamble", "cuatro_vientos", "Concierto de medio año", LOGISTICA, 6000, 6000, "2026-07-20", True, "r4"),
+    ("ensamble", "cuatro_vientos", "Mantenimiento de instrumentos", INSTRUMENTOS, 8000, 3000, "2026-12-31", False, "r1"),
+    ("ensamble", "altamar", "Clases de cuerdas", FORMACION, 25000, 22000, "2026-11-30", True, "r1"),
+    ("ensamble", "altamar", "Atriles para el ensamble", INSTRUMENTOS, 5000, 5000, "2026-06-15", True, "r1"),
+    ("ensamble", "altamar", "Informes mensuales del núcleo", GESTION, 3000, 2500, "2026-12-31", False, "r5"),
+    ("temporada", "cuatro_vientos", "Tres conciertos barriales", LOGISTICA, 15000, 12000, "2026-10-31", True, "r4"),
+    ("temporada", "cuatro_vientos", "Temporada de Navidad", LOGISTICA, 8000, 0, "2026-12-23", False, "r4"),
+    ("temporada", "mirador", "Concierto de medio año en la plaza", LOGISTICA, 10000, 9800, "2026-07-10", True, "r4"),
+    ("temporada", "mirador", "Ensayos generales", FORMACION, 6000, 4000, "2026-12-15", False, "r1"),
+    ("apadrina", "puerto_esperanza", "8 violines y 2 violonchelos", INSTRUMENTOS, 6000, 6000, "2026-03-30", True, "r1"),
+    ("apadrina", "pampa_florida", "Mantenimiento y cuerdas de repuesto", INSTRUMENTOS, 5000, 5000, "2026-04-30", True, "r1"),
+    ("coro_2025", "valle_alto", "Coro comunitario", "Coros y ensambles", 10000, 10000, "2025-09-30", True, "r1"),
+    ("coro_2025", "las_lomas", "Concierto de fin de año 2025", "Conciertos comunitarios", 8000, 8000, "2025-10-31", True, "r4"),
 ]
+
+# Marco lógico de cada proyecto: la meta se calcula con los alumnos de sus núcleos y el logro con un
+# avance propio de cada proyecto (así no todos se ven iguales). (resultado, indicador, meta, fuente, ajuste)
+INDICADORES = [
+    ("r1", "Horas de formación musical dictadas", lambda alumnos, nucleos: alumnos * 12,
+     "Registro de asistencia de clases", 1.0),
+    ("r1", "Alumnos con asistencia de 80 % o más", lambda alumnos, nucleos: round(alumnos * 0.8),
+     "Registro de asistencia", 0.95),
+    ("r2", "Alumnos con acompañamiento socioemocional", lambda alumnos, nucleos: round(alumnos * 0.35),
+     "Ficha anónima de seguimiento", 1.02),
+    ("r3", "Familias que asistieron al menos a una reunión", lambda alumnos, nucleos: round(alumnos * 0.6),
+     "Registro de familias (cada familia se cuenta una vez)", 0.85),
+    ("r4", "Conciertos y presentaciones", lambda alumnos, nucleos: nucleos * 6,
+     "Registro de actividades y fotos", 1.1),
+    ("r5", "Informes mensuales del núcleo validados a tiempo", lambda alumnos, nucleos: nucleos * 10,
+     "Monitoreo mensual", 0.97),
+]
+AVANCE = {"orquestas": 0.86, "coros": 0.93, "crecer": 0.78, "ensamble": 0.9, "temporada": 0.95, "coro_2025": 1.05}
 
 # Tipos de cambio ficticios, por cada sol (moneda de la empresa): 1 USD = 3,70 S/ y 1 EUR = 4,08 S/.
 TASAS = {"base.USD": 0.27, "base.EUR": 0.245}
@@ -174,11 +303,15 @@ class OngEscenario(models.AbstractModel):
         """Carga el escenario una sola vez (lo marca un parámetro de sistema). Sin historial
         automático (tracking_disable): el chatter no se llena de «creado por OdooBot»."""
         Parametro = self.env["ir.config_parameter"].sudo()
-        if Parametro.get_param("ong_demo_datos.escenario") == VERSION:
+        cargado = Parametro.get_param("ong_demo_datos.escenario")
+        if cargado == VERSION:
             return
-        if self.env.ref("ong_demo_datos.celula_rio_claro", raise_if_not_found=False):
-            # Base creada con el escenario anterior (registros XML): no se mezclan. Crea una base nueva.
-            _logger.warning("La base ya tiene el escenario anterior de la demo: no se carga el nuevo.")
+        if cargado or self.env.ref("ong_demo_datos.celula_rio_claro", raise_if_not_found=False):
+            # Base creada con un escenario anterior: no se mezclan. Hay que crear una base nueva.
+            _logger.warning(
+                "La base tiene el escenario %s de la demo y el código trae el %s: crea una base nueva.",
+                cargado or "1", VERSION,
+            )
             return
         self = self.with_context(tracking_disable=True, mail_create_nolog=True, mail_notrack=True)
         self._empresa_y_monedas()
@@ -190,9 +323,10 @@ class OngEscenario(models.AbstractModel):
         self._pagos(asignaciones)
         self._actividades(asignaciones, partidas, celulas)
         self._beneficiarios(celulas)
-        for clave, *_resto, estado_final, _ods, _restricciones, _rubros in FONDOS:
-            if estado_final == "cerrado":
-                fondos[clave].write({"estado": "cerrado"})
+        self._indicadores(fondos)
+        for datos in FONDOS:
+            if datos["estado"] == "cerrado":
+                fondos[datos["clave"]].write({"estado": "cerrado"})
         Parametro.set_param("ong_demo_datos.escenario", VERSION)
 
     # --- Ayudas -------------------------------------------------------------------------
@@ -219,7 +353,7 @@ class OngEscenario(models.AbstractModel):
         for xmlid, tasa in TASAS.items():
             moneda = self.env.ref(xmlid)
             if not Tasa.search_count([("currency_id", "=", moneda.id), ("company_id", "=", empresa.id)]):
-                Tasa.create({"currency_id": moneda.id, "company_id": empresa.id, "name": "2026-01-01", "rate": tasa})
+                Tasa.create({"currency_id": moneda.id, "company_id": empresa.id, "name": "2025-01-01", "rate": tasa})
 
     def _coordinacion(self):
         grupos = [self.env.ref("base.group_user").id, self.env.ref("ong_fondos.group_ong_coordinador_celula").id,
@@ -239,8 +373,11 @@ class OngEscenario(models.AbstractModel):
 
     def _donantes(self):
         donantes = {}
-        for clave, nombre, pais in DONANTES:
-            socio = self.env["res.partner"].create({"name": nombre, "is_company": True, "country_id": self.env.ref(pais).id})
+        for clave, nombre, pais, tipo in DONANTES:
+            socio = self.env["res.partner"].create({
+                "name": nombre, "is_company": True, "country_id": self.env.ref(pais).id,
+                "ong_tipo_financiador": tipo,
+            })
             donantes[clave] = self._xmlid(socio, clave)
         return donantes
 
@@ -252,15 +389,18 @@ class OngEscenario(models.AbstractModel):
         ])
         celulas = {}
         seguidores_comunes = usuarios["usuario_mariana"].partner_id | usuarios["usuario_lucia"].partner_id
-        for clave, nombre, region, pais, coordinador, meta, _alcanzados, _ninas in CELULAS:
+        for clave, nombre, codigo, region, pais, coordinador, meta, _alcanzados, _ninas, asistencia, riesgo in CELULAS:
             celula = self.env["project.project"].create({
                 "name": nombre,
+                "ong_codigo": codigo,
                 "user_id": usuarios[coordinador].id,
                 "ong_region": region,
                 "ong_pais_id": self.env.ref(pais).id,
                 "ong_meta_beneficiarios": meta,
+                "ong_asistencia": asistencia,
+                "ong_alumnos_riesgo": riesgo,
                 "label_tasks": "Actividades",
-                # Solo invitados: cada coordinación ve su célula; Mariana y Lucía, todas.
+                # Solo invitados: cada coordinación ve su núcleo; Mariana y Lucía, todos.
                 "privacy_visibility": "followers",
                 "type_ids": [fields.Command.set(etapas.ids)],
             })
@@ -271,15 +411,20 @@ class OngEscenario(models.AbstractModel):
 
     def _fondos(self, donantes):
         fondos, partidas = {}, {}
-        for clave, nombre, donante, moneda, monto, inicio, fin, estado, ods, restricciones, rubros in FONDOS:
+        for datos in FONDOS:
+            clave = datos["clave"]
             fondo = self.env["ong.fondo"].create({
-                "name": nombre, "donante_id": donantes[donante].id, "currency_id": self.env.ref(moneda).id,
-                "monto": monto, "fecha_inicio": inicio, "fecha_fin": fin, "ods": ods, "restricciones": restricciones,
+                "name": datos["nombre"], "codigo": datos["codigo"], "donante_id": donantes[datos["donante"]].id,
+                "currency_id": self.env.ref(datos["moneda"]).id, "monto": datos["monto"],
+                "fecha_inicio": datos["inicio"], "fecha_fin": datos["fin"], "ods": datos["ods"],
+                "restricciones": datos["restricciones"], "convenio": datos["convenio"], "origen": datos["origen"],
+                "frecuencia_informe": datos["frecuencia"], "idioma_informe": datos["idioma"],
+                "fecha_proximo_informe": datos["proximo_informe"], "restringido": datos.get("restringido", True),
                 # Se crean vigentes para poder asignar y pagar; los cerrados se cierran al final.
-                "estado": "borrador" if estado == "borrador" else "vigente",
+                "estado": "borrador" if datos["estado"] == "borrador" else "vigente",
             })
             fondos[clave] = self._xmlid(fondo, f"fondo_{clave}")
-            for orden, (rubro, presupuesto) in enumerate(rubros):
+            for orden, (rubro, presupuesto) in enumerate(datos["rubros"]):
                 partidas[(clave, rubro)] = self.env["ong.partida"].create(
                     {"fondo_id": fondo.id, "name": rubro, "monto": presupuesto, "sequence": orden}
                 )
@@ -342,7 +487,7 @@ class OngEscenario(models.AbstractModel):
                 self._fechar(con_autora.message_post(
                     body=Markup("<p>%s</p>") % (
                         "Francisco, el plazo para justificar este pago venció el 1 de noviembre. "
-                        "¿Puedes enviar las boletas de los docentes esta semana? La agencia nos pide la rendición trimestral."
+                        "¿Puedes enviar las boletas de los docentes esta semana? La agencia nos pide el informe semestral."
                     ),
                     message_type="comment", subtype_xmlid="mail.mt_note",
                 ), "2026-11-16")
@@ -353,7 +498,7 @@ class OngEscenario(models.AbstractModel):
 
     @api.model
     def nombrar_actividades(self):
-        """En las células, las tareas se llaman «Actividades» (el núcleo dice «Tasks»)."""
+        """En los núcleos, las tareas se llaman «Actividades» (Odoo dice «Tasks»)."""
         celulas = self.env["project.project"].search([("ong_meta_beneficiarios", ">", 0)])
         celulas.filtered(lambda c: c.label_tasks != "Actividades").write({"label_tasks": "Actividades"})
 
@@ -370,7 +515,7 @@ class OngEscenario(models.AbstractModel):
 
     def _actividades(self, asignaciones, partidas, celulas):
         etapas = celulas["_etapas"]
-        for fondo, celula, nombre, rubro, presupuesto, ejecutado, fecha, hecha in ACTIVIDADES:
+        for fondo, celula, nombre, rubro, presupuesto, ejecutado, fecha, hecha, resultado in ACTIVIDADES:
             asignacion = asignaciones[(fondo, celula)]
             self.env["project.task"].create({
                 "name": nombre,
@@ -379,6 +524,7 @@ class OngEscenario(models.AbstractModel):
                 "date_deadline": f"{fecha} 17:00:00",
                 "ong_asignacion_id": asignacion.id,
                 "ong_partida_id": partidas[(fondo, rubro)].id,
+                "ong_resultado": resultado,
                 "ong_monto_presupuestado": presupuesto,
                 "ong_monto_ejecutado": ejecutado,
                 "stage_id": etapas[2 if hecha else (1 if ejecutado else 0)].id,
@@ -389,7 +535,7 @@ class OngEscenario(models.AbstractModel):
         azar = random.Random(SEMILLA)
         rangos = ["06_08", "09_11", "12_14", "15_17"]
         valores = []
-        for clave, _nombre, _region, _pais, _coord, _meta, alcanzados, pct_ninas in CELULAS:
+        for clave, _nombre, _codigo, _region, _pais, _coord, _meta, alcanzados, pct_ninas, _asis, _riesgo in CELULAS:
             ninas = round(alcanzados * pct_ninas)
             for i in range(alcanzados):
                 valores.append({
@@ -399,3 +545,17 @@ class OngEscenario(models.AbstractModel):
                     "fecha_ingreso": date(2026, 3, 1) + timedelta(days=azar.randint(0, 240)),
                 })
         self.env["ong.beneficiario"].create(valores)
+
+    def _indicadores(self, fondos):
+        alumnos_por_nucleo = {datos[0]: datos[7] for datos in CELULAS}
+        valores = []
+        for clave, avance in AVANCE.items():
+            nucleos = {celula for fondo, celula, *_resto in ASIGNACIONES if fondo == clave}
+            alumnos = sum(alumnos_por_nucleo[celula] for celula in nucleos)
+            for orden, (resultado, nombre, meta, fuente, ajuste) in enumerate(INDICADORES):
+                objetivo = meta(alumnos, len(nucleos))
+                valores.append({
+                    "fondo_id": fondos[clave].id, "resultado": resultado, "name": nombre, "sequence": orden,
+                    "meta": objetivo, "logro": round(objetivo * avance * ajuste), "fuente": fuente,
+                })
+        self.env["ong.indicador"].create(valores)

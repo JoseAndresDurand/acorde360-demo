@@ -1,7 +1,7 @@
 {
-    "name": "ONG · Fondos",
-    "summary": "Fondos de donantes de cooperación internacional",
-    "version": "19.0.1.2.0",
+    "name": "ONG · Proyectos y financiadores",
+    "summary": "Proyectos financiados por cooperación, fundaciones, empresas, gobierno y socios",
+    "version": "19.0.1.3.0",
     "category": "Services",
     "author": "Jose Andres Durand",
     "license": "LGPL-3",

@@ -4,7 +4,7 @@ from odoo import api, fields, models
 # contar y rendir cuentas (cuántos, dónde, de qué edad, desde cuándo) y NADA que identifique a la
 # persona: sin nombre, sin fecha de nacimiento exacta, sin documento, sin foto y sin texto libre
 # (un campo de notas terminaría con nombres o diagnósticos). La identidad real, si hace falta,
-# vive en papel en la célula, enlazada solo por el código.
+# vive en papel en el núcleo, enlazada solo por el código.
 # El sexo sí se guarda: la cooperación internacional exige datos desagregados por sexo y edad para
 # saber si el programa llega por igual a niñas y niños. Se usa solo en conteos, nunca uno por uno.
 
@@ -17,7 +17,7 @@ class OngBeneficiario(models.Model):
 
     codigo = fields.Char(string="Código", required=True, readonly=True, copy=False, default="/", index=True)
     proyecto_id = fields.Many2one(
-        "project.project", string="Célula", required=True, index=True, ondelete="restrict"
+        "project.project", string="Núcleo", required=True, index=True, ondelete="restrict"
     )
     rango_edad = fields.Selection(
         [

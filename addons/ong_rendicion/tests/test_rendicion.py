@@ -12,7 +12,7 @@ class TestRendicion(TransactionCase):
         donante = cls.env["res.partner"].create({"name": "Donante Ficticio"})
         cls.fondo = cls.env["ong.fondo"].create({"name": "Fondo Rendible", "donante_id": donante.id, "monto": 1000.0})
         cls.fondo.action_activar()
-        celula = cls.env["project.project"].create({"name": "Célula Informe"})
+        celula = cls.env["project.project"].create({"name": "Núcleo Informe"})
         asignacion = cls.env["ong.asignacion"].create({"fondo_id": cls.fondo.id, "proyecto_id": celula.id, "monto": 600.0})
         # Comprensión y no `[{...}] * 3`: esa forma repite el MISMO diccionario tres veces,
         # create() le pone el código al primero y los otros dos heredan ese mismo código.
@@ -26,6 +26,11 @@ class TestRendicion(TransactionCase):
         pendiente.action_aprobar()
         pendiente.action_pagar()
         Pago.create({"asignacion_id": asignacion.id, "monto": 100, "fecha_programada": "2026-07-01"})
+        cls.env["ong.indicador"].create([
+            {"fondo_id": cls.fondo.id, "resultado": "r3", "name": "Familias en reuniones", "meta": 10, "logro": 4,
+             "fuente": "Registro de asistencia de familias"},
+            {"fondo_id": cls.fondo.id, "resultado": "r1", "name": "Horas de clase", "meta": 100, "logro": 90},
+        ])
 
     def test_totales(self):
         totales = self.fondo._rendicion_totales()
@@ -45,7 +50,7 @@ class TestRendicion(TransactionCase):
         )
         html = html.decode()
         self.assertIn("Fondo Rendible", html)
-        self.assertIn("Célula Informe", html)
+        self.assertIn("Núcleo Informe", html)
         # La justificación es texto del usuario: debe aparecer escapada, nunca como HTML.
         self.assertIn("&lt;b&gt;sin&lt;/b&gt;", html)
 
@@ -53,7 +58,7 @@ class TestRendicion(TransactionCase):
         # Mismo contexto que usa el controlador de descargas (web/controllers/report.py).
         informe = self.env.ref("ong_rendicion.action_report_rendicion_fondo")
         nombre = safe_eval(informe.print_report_name, {"object": self.fondo, "time": time})
-        self.assertRegex(nombre, r"^rendición-donante-\d{4}-\d{2}-\d{2}$")
+        self.assertRegex(nombre, r"^rendición-financiador-\d{4}-\d{2}-\d{2}$")
 
     def test_fecha_de_emision_en_hora_de_peru(self):
         # 2026-12-17 02:00 UTC es todavía 2026-12-16 a las 21:00 en Lima.
@@ -64,3 +69,12 @@ class TestRendicion(TransactionCase):
             fondo = self.fondo.with_context(tz="America/Lima")
             fondo.invalidate_recordset(["rendicion_fecha"])
             self.assertEqual(str(fondo.rendicion_fecha), "2026-12-16")
+
+    def test_marco_logico_en_orden_de_resultados(self):
+        grupos = self.fondo._rendicion_indicadores()
+        self.assertEqual([g[0] for g in grupos], ["R1 · Formación musical", "R3 · Familias que participan"])
+        self.assertEqual(grupos[1][1][0]["avance"], 40)
+        html = self.env["ir.actions.report"]._render_qweb_html(
+            "ong_rendicion.action_report_rendicion_fondo", self.fondo.ids
+        )[0].decode()
+        self.assertIn("Registro de asistencia de familias", html)

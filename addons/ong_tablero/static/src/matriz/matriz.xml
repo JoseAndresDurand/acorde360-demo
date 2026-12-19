@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="ong_tablero.Matriz">
+        <div class="o_ong_tablero o_ong_matriz o_action">
+            <main t-if="state.datos" class="o_ong_principal">
+                <t t-set="datos" t-value="state.datos"/>
+                <header class="o_ong_encabezado">
+                    <div>
+                        <h1>Núcleo × financiador</h1>
+                        <p>Cuánto aporta cada financiador a cada núcleo y de quién depende cada uno. Montos en USD.</p>
+                    </div>
+                    <div class="o_ong_filtros">
+                        <select class="form-select" aria-label="Proyectos" t-on-change="cambiarAlcance">
+                            <option value="vigentes" t-att-selected="!datos.incluir_cerrados">Proyectos vigentes</option>
+                            <option value="todos" t-att-selected="datos.incluir_cerrados">Vigentes y cerrados</option>
+                        </select>
+                        <button class="btn btn-light o_ong_pildora" t-on-click="abrirTablaDinamica"
+                                title="Tabla dinámica de Odoo: reagrupar o exportar a Excel">
+                            <i class="fa fa-table me-1" aria-hidden="true"/> Tabla dinámica
+                        </button>
+                    </div>
+                </header>
+
+                <section class="o_ong_cifras o_ong_cifras_3">
+                    <t t-foreach="datos.kpis" t-as="kpi" t-key="kpi.titulo">
+                        <div t-attf-class="o_ong_tarjeta o_ong_cifra o_ong_borde_#{kpi.color}">
+                            <div class="o_ong_cifra_cabecera">
+                                <span t-attf-class="o_ong_punto o_ong_bg_#{kpi.color}"><i t-attf-class="fa #{kpi.icono}" aria-hidden="true"/></span>
+                                <span t-out="kpi.titulo"/>
+                            </div>
+                            <div class="o_ong_cifra_valor" t-out="kpi.valor"/>
+                            <div t-attf-class="o_ong_cifra_detalle #{kpi.alerta ? 'o_ong_texto_alerta' : ''}" t-out="kpi.detalle"/>
+                        </div>
+                    </t>
+                </section>
+
+                <section class="o_ong_tarjeta">
+                    <div class="o_ong_matriz_cabecera">
+                        <div>
+                            <h2>Aporte por núcleo y financiador</h2>
+                            <p class="o_ong_ayuda">
+                                Cuanto más intenso el azul, mayor el aporte. Pulsa una celda para ver sus asignaciones.
+                            </p>
+                        </div>
+                        <div class="o_ong_leyenda">
+                            <t t-foreach="datos.tipos" t-as="tipo" t-key="tipo.nombre">
+                                <span class="o_ong_tipo">
+                                    <span t-attf-class="o_ong_muestra o_ong_muestra_#{tipo.color}"/>
+                                    <t t-out="tipo.nombre"/>
+                                </span>
+                            </t>
+                        </div>
+                    </div>
+
+                    <p t-if="!datos.filas.length" class="o_ong_ayuda my-4">
+                        Aún no hay asignaciones en proyectos vigentes.
+                    </p>
+                    <div t-else="" class="o_ong_matriz_marco">
+                        <table class="o_ong_mapa">
+                            <thead>
+                                <tr>
+                                    <th class="o_ong_mapa_nucleo">Núcleo</th>
+                                    <t t-foreach="datos.columnas" t-as="col" t-key="col.id">
+                                        <th t-attf-class="o_ong_mapa_financiador o_ong_linea_#{col.color}" role="button"
+                                            t-att-title="col.tipo" t-on-click="() => this.abrirFinanciador(col)">
+                                            <span class="o_ong_mapa_nombre" t-out="col.nombre"/>
+                                        </th>
+                                    </t>
+                                    <th class="o_ong_mapa_total">Total</th>
+                                    <th class="o_ong_mapa_dependencia" title="Qué parte del total del núcleo viene de su financiador principal">Dependencia</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="datos.filas" t-as="fila" t-key="fila.id">
+                                    <tr>
+                                        <th class="o_ong_mapa_nucleo" role="button" t-on-click="() => this.abrirNucleo(fila)">
+                                            <span class="fw-semibold" t-out="corto(fila.nombre)"/>
+                                            <small class="d-block text-muted">
+                                                <t t-if="fila.codigo"><t t-out="fila.codigo"/> · </t><t t-out="fila.lugar"/>
+                                            </small>
+                                        </th>
+                                        <t t-foreach="fila.celdas" t-as="celda" t-key="celda.donante_id">
+                                            <td t-if="celda.texto" class="o_ong_celda" role="button" t-att-style="estiloCelda(celda)"
+                                                t-on-click="() => this.abrirCelda(fila, datos.columnas[celda_index])"
+                                                t-out="celda.texto"/>
+                                            <td t-else="" class="o_ong_celda o_ong_celda_vacia">·</td>
+                                        </t>
+                                        <td class="o_ong_mapa_total" t-out="fila.total"/>
+                                        <td class="o_ong_mapa_dependencia" t-att-title="fila.principal">
+                                            <div class="o_ong_barra_texto">
+                                                <span t-attf-class="#{fila.riesgo ? 'o_ong_texto_alerta' : ''}"><t t-out="fila.dependencia"/> %</span>
+                                                <small class="text-muted">
+                                                    <t t-out="fila.fuentes"/> <t t-out="fila.fuentes === 1 ? 'fuente' : 'fuentes'"/>
+                                                </small>
+                                            </div>
+                                            <div class="o_ong_barra_fondo">
+                                                <div class="o_ong_barra_valor"
+                                                     t-attf-style="width: #{fila.dependencia}%; background: #{fila.riesgo ? '#FF521A' : '#00C59A'}"/>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <th class="o_ong_mapa_nucleo">Total</th>
+                                    <t t-foreach="datos.columnas" t-as="col" t-key="col.id">
+                                        <td>
+                                            <span class="d-block" t-out="col.total"/>
+                                            <small class="text-muted"><t t-out="col.pct"/> % del total</small>
+                                        </td>
+                                    </t>
+                                    <td class="o_ong_mapa_total" t-out="datos.total"/>
+                                    <td/>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                    <p class="o_ong_ayuda mt-3 mb-0">
+                        Cada asignación se convierte a USD con el tipo de cambio de su fecha. Un núcleo que recibe
+                        <t t-out="datos.umbral"/> % o más de un mismo financiador queda en naranja: si ese financiador
+                        no renueva, el núcleo pierde casi todo su presupuesto.
+                    </p>
+                </section>
+            </main>
+        </div>
+    </t>
+</templates>

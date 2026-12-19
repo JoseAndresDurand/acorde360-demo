@@ -40,9 +40,9 @@ export class OngTablero extends Component {
         return Math.max(1, ...this.state.datos.por_celula.map((fila) => fila.beneficiarios));
     }
 
-    // "Célula Río Claro" → "Río Claro": en tarjetas angostas el prefijo solo ocupa espacio.
+    // "Núcleo Río Claro" → "Río Claro": en tarjetas angostas el prefijo solo ocupa espacio.
     corto(nombre) {
-        return (nombre || "").replace(/^Célula\s+/, "");
+        return (nombre || "").replace(/^Núcleo\s+/, "");
     }
 
     colorSerie(indice) {
@@ -60,7 +60,11 @@ export class OngTablero extends Component {
         });
     }
 
-    abrirPagosVencidos() {
+    abrirAlerta(cifra) {
+        if (cifra.clave === "informes") {
+            this.action.doAction("ong_rendicion.ong_rendicion_action");
+            return;
+        }
         this.action.doAction("ong_pagos.ong_pago_action", {
             additionalContext: { search_default_justificacion_vencida: 1 },
         });

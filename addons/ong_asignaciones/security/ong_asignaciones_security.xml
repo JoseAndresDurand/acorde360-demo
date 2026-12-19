@@ -1,23 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <!-- Reglas de registro. El permiso de acceso (csv) dice QUÉ se puede hacer; la regla, SOBRE
-         CUÁLES registros. Las reglas de grupos distintos se suman (O): por eso cooperación y gestión
+         CUÁLES registros. Las reglas de grupos distintos se suman (O): por eso monitoreo y dirección
          central tienen su propia regla "todo", que amplía la de la coordinación. -->
     <record id="rule_ong_fondo_coordinador" model="ir.rule">
-        <field name="name">Fondos: solo los asignados a mis células</field>
+        <field name="name">Proyectos: solo los asignados a mis núcleos</field>
         <field name="model_id" ref="ong_fondos.model_ong_fondo"/>
         <field name="domain_force">[('asignacion_ids.proyecto_id.user_id', '=', user.id)]</field>
         <field name="groups" eval="[Command.set([ref('ong_fondos.group_ong_coordinador_celula')])]"/>
     </record>
     <record id="rule_ong_fondo_cooperacion" model="ir.rule">
-        <field name="name">Fondos: todos</field>
+        <field name="name">Proyectos: todos</field>
         <field name="model_id" ref="ong_fondos.model_ong_fondo"/>
         <field name="domain_force">[(1, '=', 1)]</field>
         <field name="groups" eval="[Command.set([ref('ong_fondos.group_ong_cooperacion')])]"/>
     </record>
 
     <record id="rule_ong_asignacion_coordinador" model="ir.rule">
-        <field name="name">Asignaciones: solo las de mis células</field>
+        <field name="name">Asignaciones: solo las de mis núcleos</field>
         <field name="model_id" ref="model_ong_asignacion"/>
         <field name="domain_force">[('proyecto_id.user_id', '=', user.id)]</field>
         <field name="groups" eval="[Command.set([ref('ong_fondos.group_ong_coordinador_celula')])]"/>

@@ -6,7 +6,7 @@ import { estadoLateral } from "./estado";
 
 /**
  * Barra lateral persistente: se agrega al WebClient (el "esqueleto" de Odoo), así aparece
- * en todas las pantallas y no solo en el tablero. Sin tocar el núcleo: extensión de
+ * en todas las pantallas y no solo en el tablero. Sin tocar el código de Odoo: extensión de
  * plantilla (lateral.xml) + registro del componente.
  */
 export class OngLateral extends Component {

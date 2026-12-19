@@ -1,7 +1,7 @@
 {
     "name": "ONG · Asignaciones",
-    "summary": "Asignación de fondos a células (proyectos) y saldo por fondo",
-    "version": "19.0.1.2.0",
+    "summary": "Reparto de cada proyecto entre los núcleos, saldo por asignar y matriz núcleo × financiador",
+    "version": "19.0.1.3.0",
     "category": "Services",
     "author": "Jose Andres Durand",
     "license": "LGPL-3",

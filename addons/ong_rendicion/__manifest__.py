@@ -1,7 +1,7 @@
 {
-    "name": "ONG · Rendición al donante",
-    "summary": "Informe PDF por fondo: asignado, pagado, justificado y beneficiarios por célula",
-    "version": "19.0.1.2.0",
+    "name": "ONG · Rendición al financiador",
+    "summary": "Informe PDF por proyecto: reparto por núcleo, ejecución por rubro, marco lógico y pagos justificados",
+    "version": "19.0.1.3.0",
     "category": "Services",
     "author": "Jose Andres Durand",
     "license": "LGPL-3",
