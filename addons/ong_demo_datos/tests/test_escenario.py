@@ -66,7 +66,8 @@ class TestEscenario(TransactionCase):
         self.assertEqual(admin.odoobot_state, "disabled")
 
     def test_nombre_de_la_organizacion(self):
-        self.assertEqual(self.env.ref("base.main_company").name, "Acorde360")
+        self.assertEqual(self.env.ref("base.main_company").name, "Odoo-Simulador")
+        self.assertNotIn("Acorde360", self.env.ref("ong_demo_datos.donante_amigos").name)
 
     def test_financiadores_de_cinco_tipos(self):
         tipos = set(self.env["ong.fondo"].search([]).mapped("donante_id.ong_tipo_financiador"))

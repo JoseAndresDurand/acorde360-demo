@@ -1,4 +1,4 @@
-# Genera el logotipo y el isotipo de la marca ficticia "Acorde360".
+# Genera el logotipo y el isotipo de la demo "Odoo-Simulador".
 # Uso: python3 scripts/generar_logo.py addons/ong_marca/static
 # Requiere Pillow y las fuentes Noto Serif (licencia OFL).
 import sys
@@ -8,6 +8,7 @@ from PIL import Image, ImageDraw, ImageFont
 AZ, VE, NA, AM, LI, TX = (0, 115, 214), (0, 197, 154), (255, 82, 26), (255, 192, 0), (190, 125, 230), (27, 27, 31)
 SERIF_B = "/usr/share/fonts/noto/NotoSerif-Bold.ttf"
 SERIF_R = "/usr/share/fonts/noto/NotoSerif-Regular.ttf"
+NOMBRE = ("Odoo-", "Simulador")  # fino + negrita
 S = 4  # se dibuja a 4x y se reduce: bordes suaves
 
 
@@ -19,16 +20,16 @@ def isotipo(d, x, y, r):
 
 
 def logo(destino, color_texto=TX):
-    W, H = 470 * S, 120 * S
-    im = Image.new("RGBA", (W, H), (255, 255, 255, 0))
-    d = ImageDraw.Draw(im)
-    isotipo(d, 6 * S, 8 * S, 26 * S)
     fr = ImageFont.truetype(SERIF_R, 62 * S)
     fb = ImageFont.truetype(SERIF_B, 62 * S)
     x = 130 * S
-    d.text((x, 6 * S), "Acorde", font=fr, fill=color_texto)
-    x += d.textlength("Acorde", font=fr)
-    d.text((x, 6 * S), "360", font=fb, fill=color_texto)
+    ancho_nombre = fr.getlength(NOMBRE[0]) + fb.getlength(NOMBRE[1])
+    W, H = round((x + ancho_nombre) / S + 10) * S, 120 * S
+    im = Image.new("RGBA", (W, H), (255, 255, 255, 0))
+    d = ImageDraw.Draw(im)
+    isotipo(d, 6 * S, 8 * S, 26 * S)
+    d.text((x, 6 * S), NOMBRE[0], font=fr, fill=color_texto)
+    d.text((x + fr.getlength(NOMBRE[0]), 6 * S), NOMBRE[1], font=fb, fill=color_texto)
     # píldoras de color bajo el nombre: la firma de la marca
     px, py = 132 * S, 100 * S
     for c, w in [(AZ, 40), (VE, 18), (NA, 40), (AM, 18), (LI, 40)]:

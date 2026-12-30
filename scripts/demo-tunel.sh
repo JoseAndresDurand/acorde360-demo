@@ -44,9 +44,10 @@ done
 
 cat <<MSG
 
-  Demo Acorde360 en línea:  $URL
+  Odoo-Simulador en línea:  $URL
+  El cliente entra con un clic: elige su rol en la portada, sin contraseña.
+  Acceso técnico: $URL/web/login?acceso=tecnico
   Usuario: admin   Contraseña: cat secrets/admin_password.txt
-  Dentro, cambia de rol con «Ver como» (Lucía, Francisco, Mariana).
 
   El enlace dura mientras este Codespace esté encendido. Para cerrarlo: pkill cloudflared
 MSG

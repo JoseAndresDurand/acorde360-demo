@@ -6,17 +6,17 @@
          en ambos casos (fuera de un bloque noupdate), así la base queda igual siempre. -->
     <!-- Nombre ficticio de la organización: reemplaza "My Company" en la barra superior. -->
     <function model="res.company" name="write"
-              eval="[[ref('base.main_company')], {'name': 'Acorde360'}]"/>
+              eval="[[ref('base.main_company')], {'name': 'Odoo-Simulador'}]"/>
     <!-- El administrador técnico no es una persona de la demo: queda fuera del selector «Ver como». -->
     <function model="res.users" name="write"
               eval="[[ref('base.user_admin')], {'name': 'Administración técnica', 'tz': 'America/Lima', 'tour_enabled': False, 'action_id': ref('ong_tablero.ong_tablero_action')}]"/>
-    <!-- Modo demo: activa el selector «Ver como» de la barra superior. -->
+    <!-- Modo demo: activa la portada con un botón por rol y el selector «Ver como». -->
     <function model="ir.config_parameter" name="set_param" eval="['ong_tablero.selector_roles', 'True']"/>
 
     <!-- noupdate: si en la demo editas estos registros, actualizar el módulo no los pisa. -->
     <data noupdate="1">
-        <!-- Las tres personas (ficticias) del selector «Ver como». Sin contraseña en el repo: se entra
-             como administrador y se cambia de rol con el selector, o se les pone contraseña a mano. -->
+        <!-- Las tres personas (ficticias) del selector «Ver como». Sin contraseña: se entra desde la
+             portada (/web/login) eligiendo el rol, y dentro se cambia con el selector. -->
         <record id="usuario_lucia" model="res.users">
             <field name="name">Lucía Paredes</field>
             <field name="login">lucia</field>
@@ -42,6 +42,7 @@
     <function model="ong.escenario" name="cargar"/>
     <function model="ong.escenario" name="marcar_canal_general_leido"/>
     <function model="ong.escenario" name="nombrar_actividades"/>
+    <function model="ong.escenario" name="renombrar_financiador_amigos"/>
 
     <!-- Ajustes de las personas de la demo, en cada actualización: selector, inicio en el tablero,
          sin tour y sin el chat de bienvenida de OdooBot (llenaría las notificaciones). -->

@@ -8,7 +8,7 @@ from odoo import api, fields, models
 
 _logger = logging.getLogger(__name__)
 
-# Escenario ficticio de Acorde360: una ONG genérica de formación musical para niñas, niños y jóvenes,
+# Escenario ficticio de Odoo-Simulador: una ONG genérica de formación musical para niñas, niños y jóvenes,
 # con núcleos en varias regiones. Todos los nombres (personas, núcleos, financiadores) son inventados;
 # los beneficiarios son solo conteos anónimos (código, núcleo, sexo, rango de edad). Lo genera este
 # código y no cientos de registros XML: así es determinista (semilla fija), legible y fácil de ajustar.
@@ -23,7 +23,7 @@ DONANTES = [
     ("donante_kallpa", "Fondo Comunitario Kallpa", "base.pe", "fundacion"),
     ("donante_altiplano", "Cementos del Altiplano S.A.", "base.pe", "empresa"),
     ("donante_municipio", "Municipalidad Provincial de Valle Alto", "base.pe", "gobierno"),
-    ("donante_amigos", "Amigos de Acorde360", "base.pe", "personas"),
+    ("donante_amigos", "Círculo de Amigos de la Música", "base.pe", "personas"),
 ]
 
 # Rubros genéricos: sirven para cualquier programa de formación musical.
@@ -297,6 +297,13 @@ def _fecha(texto):
 class OngEscenario(models.AbstractModel):
     _name = "ong.escenario"
     _description = "Escenario de demostración"
+
+    @api.model
+    def renombrar_financiador_amigos(self):
+        """Las bases creadas antes del cambio de marca conservan el nombre anterior: se corrige al actualizar."""
+        socio = self.env.ref("ong_demo_datos.donante_amigos", raise_if_not_found=False)
+        if socio and "Acorde360" in socio.name:
+            socio.name = "Círculo de Amigos de la Música"
 
     @api.model
     def cargar(self):

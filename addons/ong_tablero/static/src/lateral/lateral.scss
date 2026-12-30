@@ -81,7 +81,7 @@ $ong-colores: (
 }
 .o_ong_lateral_marca {
     padding: 0 6px 16px;
-    img { width: 168px; }
+    img { width: 204px; max-width: 100%; }
     .o_ong_isotipo { width: 40px; }
     p { margin: 8px 0 0; color: $ong-suave; font-size: 13px; line-height: 1.35; }
 }

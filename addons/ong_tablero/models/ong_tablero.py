@@ -282,24 +282,27 @@ class OngTablero(models.AbstractModel):
         usuarios = self.env["res.users"].search([("ong_ver_como", "=", True)], order="id")
         return usuarios.filtered(lambda u: not u._is_system())
 
+    def _modo_demo(self):
+        return bool(self.env["ir.config_parameter"].sudo().get_param("ong_tablero.selector_roles"))
+
     # sudo(): la lista del selector debe ser la misma para todos; la coordinación de un núcleo no
     # necesariamente puede leer a los demás usuarios. Solo se leen nombre y rol.
+    def _personas_demo(self):
+        """Personas que puede elegir un visitante, con su rol. Vacío si el modo demo está apagado."""
+        if not self._modo_demo():
+            return []
+        return [self.with_user(usuario)._usuario() for usuario in self.sudo()._ver_como_usuarios()]
+
     def _ver_como_permitido(self):
-        activo = self.env["ir.config_parameter"].sudo().get_param("ong_tablero.selector_roles")
         user = self.env.user
-        return bool(activo) and (user._is_system() or user in self.sudo()._ver_como_usuarios())
+        return self._modo_demo() and (user._is_system() or user in self.sudo()._ver_como_usuarios())
 
     @api.model
     def obtener_ver_como(self):
         """Personas del selector, con su rol. Vacío si el modo demo está apagado o el usuario no participa."""
         if not self._ver_como_permitido():
             return []
-        resultado = []
-        for usuario in self.sudo()._ver_como_usuarios():
-            datos = self.with_user(usuario)._usuario()
-            datos["actual"] = usuario == self.env.user
-            resultado.append(datos)
-        return resultado
+        return [dict(p, actual=p["id"] == self.env.user.id) for p in self._personas_demo()]
 
     def _pagos_por_mes(self, pagos, hoy):
         """Ventana de 12 meses: los 5 anteriores, el actual y los 6 siguientes.

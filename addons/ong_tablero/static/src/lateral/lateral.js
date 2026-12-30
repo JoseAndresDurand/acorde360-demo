@@ -17,6 +17,8 @@ export class OngLateral extends Component {
         this.orm = useService("orm");
         this.action = useService("action");
         this.lateral = useState(estadoLateral);
+        // Pestaña del navegador: «Odoo-Simulador - Inicio» en vez de solo «Inicio».
+        useService("title").setParts({ marca: "Odoo-Simulador" });
         this.state = useState({ nav: null, accionActual: null });
 
         onWillStart(async () => {

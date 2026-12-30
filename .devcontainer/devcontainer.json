@@ -2,7 +2,7 @@
 // Al crearse corre scripts/codespace-preparar.sh (contraseñas y túnel).
 // Luego, un solo comando: bash scripts/demo-tunel.sh
 {
-  "name": "Acorde360 · demo Odoo 19",
+  "name": "Odoo-Simulador · demo Odoo 19",
   "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
   "features": {
     "ghcr.io/devcontainers/features/docker-in-docker:2": {}

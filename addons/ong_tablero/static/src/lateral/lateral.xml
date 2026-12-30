@@ -11,8 +11,8 @@
         <aside t-attf-class="o_ong_lateral d-none d-lg-flex #{lateral.colapsada ? 'o_ong_colapsada' : ''}"
                aria-label="Navegación principal">
             <div class="o_ong_lateral_marca">
-                <img t-if="!lateral.colapsada" src="/ong_marca/static/img/logo.png" alt="Acorde360"/>
-                <img t-else="" src="/ong_marca/static/img/isotipo.png" alt="Acorde360" class="o_ong_isotipo"/>
+                <img t-if="!lateral.colapsada" src="/ong_marca/static/img/logo.png" alt="Odoo-Simulador"/>
+                <img t-else="" src="/ong_marca/static/img/isotipo.png" alt="Odoo-Simulador" class="o_ong_isotipo"/>
                 <p t-if="!lateral.colapsada">Marca el ritmo de tu gestión, sin fronteras.</p>
             </div>
             <t t-if="state.nav">

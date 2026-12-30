@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Página propia y liviana: usa el esqueleto web.layout, sin los recursos del sistema. -->
+    <template id="portada" name="Portada de la demo">
+        <t t-call="web.layout">
+            <t t-set="title">Odoo-Simulador</t>
+            <t t-set="x_icon" t-value="'/ong_marca/static/img/isotipo.png'"/>
+            <t t-set="html_data" t-value="{'lang': 'es'}"/>
+            <t t-set="body_classname" t-value="'ong_portada'"/>
+            <t t-set="head">
+                <meta name="viewport" content="width=device-width, initial-scale=1"/>
+                <meta name="robots" content="noindex, nofollow"/>
+                <link rel="stylesheet" href="/ong_tablero/static/portada/portada.css?v=1"/>
+            </t>
+            <main>
+                <header>
+                    <img src="/ong_marca/static/img/logo.png" alt="Odoo-Simulador"/>
+                    <p>Marca el ritmo de tu gestión, sin fronteras.</p>
+                </header>
+                <h1>¿Con qué rol quieres entrar?</h1>
+                <p class="intro">Cada rol ve solo lo que le corresponde. Podrás cambiarlo dentro con «Ver como».</p>
+                <form action="/ong/entrar" method="post">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <button t-foreach="personas" t-as="persona" type="submit" name="usuario_id"
+                            t-att-value="persona['id']">
+                        <strong t-out="persona['rol']"/>
+                        <span class="descripcion" t-out="persona['descripcion']"/>
+                        <span class="persona" t-out="persona['nombre']"/>
+                        <span class="entrar">Entrar <span aria-hidden="true">→</span></span>
+                    </button>
+                </form>
+                <footer>
+                    <span>Todos los datos son ficticios. No ingreses información real.</span>
+                    <a href="/web/login?acceso=tecnico">Acceso técnico</a>
+                </footer>
+            </main>
+        </t>
+    </template>
+</odoo>

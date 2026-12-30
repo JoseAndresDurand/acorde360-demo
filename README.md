@@ -1,4 +1,4 @@
-# Acorde360 · Gestión de proyectos financiados y núcleos para ONG en Odoo 19
+# Odoo-Simulador · Gestión de proyectos financiados y núcleos para ONG en Odoo 19
 
 > *Marca el ritmo de tu gestión, sin fronteras.*
 
@@ -7,7 +7,7 @@ del dinero que recibe. Ese dinero llega de financiadores (cooperación internaci
 empresas, gobierno y donantes individuales) y se distribuye a las sedes locales que ejecutan el trabajo,
 los **núcleos**. El ciclo va desde el convenio firmado hasta el informe que se devuelve al financiador.
 
-*Acorde360* es una organización **ficticia** de formación musical (orquestas y coros infantiles) creada
+*Odoo-Simulador* es una organización **ficticia** de formación musical (orquestas y coros infantiles) creada
 para esta demo; todos los datos son inventados. El repositorio forma parte de mi portafolio como
 consultor técnico-funcional de Odoo.
 
@@ -234,7 +234,8 @@ Lo que está preparado para crecer:
 
    Crea la base `acorde360` con el escenario (unos minutos la primera vez) y muestra un enlace público
    de Cloudflare.
-3. Entra con el usuario `admin` y la contraseña de `secrets/admin_password.txt`.
+3. Abre el enlace y elige un rol en la portada: no pide contraseña. Para administrar, usa «Acceso técnico»
+   con el usuario `admin` y la contraseña de `secrets/admin_password.txt`.
 
 > El enlace del túnel es público mientras el Codespace esté encendido: apágalo al terminar.
 
@@ -312,7 +313,7 @@ proyectos en USD, EUR y soles.
 | PRY-018 | Música para Crecer 2026-2027 | Fondo Comunitario Kallpa (fundación) | 180 000 S/ | Vigente |
 | PRY-027 | Ensamble Juvenil del Altiplano | Cementos del Altiplano S.A. (empresa) | 120 000 S/ | Vigente |
 | PRY-035 | Temporada de Conciertos Barriales | Municipalidad Provincial de Valle Alto (gobierno) | 64 000 S/ | Vigente · informe el 30-12 |
-| CAM-001 | Apadrina un Instrumento | Amigos de Acorde360 (personas) | 30 000 S/ | Vigente · libre disposición |
+| CAM-001 | Apadrina un Instrumento | Círculo de Amigos de la Música (personas) | 30 000 S/ | Vigente · libre disposición |
 | PRY-040 | Instrumentos para Todos 2027 | Fundación Aurora del Sur (fundación) | 45 000 EUR | Borrador |
 | PRY-012 | Coro Comunitario 2025 | Fundación Aurora del Sur (fundación) | 20 000 EUR | Cerrado |
 
