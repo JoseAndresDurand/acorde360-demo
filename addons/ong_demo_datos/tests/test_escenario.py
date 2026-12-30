@@ -79,10 +79,48 @@ class TestEscenario(TransactionCase):
         self.assertEqual(set(fondo.indicador_ids.mapped("resultado")), {"r1", "r2", "r3", "r4", "r5"})
 
     def test_hay_informes_por_vencer(self):
-        # Fechas fijas del escenario: el 23-12-2026 vence el informe anual de «Coros que Suenan».
+        # Fechas fijas del escenario: el 05-01-2027 vence el informe anual de «Coros que Suenan».
         fondo = self.env.ref("ong_demo_datos.fondo_coros")
-        self.assertEqual(fondo.fecha_proximo_informe, fields.Date.to_date("2026-12-23"))
+        self.assertEqual(fondo.fecha_proximo_informe, fields.Date.to_date("2027-01-05"))
         self.assertEqual(fondo.idioma_informe, "fr")
+
+    def test_proyectos_con_responsable_objetivo_y_calendario(self):
+        fondos = self.env["ong.fondo"].search([("codigo", "!=", False), ("estado", "in", ("vigente", "cerrado"))])
+        fondos = fondos.filtered(lambda f: f.get_external_id()[f.id].startswith("ong_demo_datos."))
+        self.assertEqual(len(fondos), 7)
+        for fondo in fondos:
+            self.assertTrue(fondo.responsable_id and fondo.objetivo and fondo.informe_ids, fondo.name)
+        crecer = self.env.ref("ong_demo_datos.fondo_crecer")
+        self.assertEqual(len(crecer.informe_ids), 4, "Un año con informe trimestral")
+        self.assertEqual(crecer.fecha_proximo_informe, fields.Date.to_date("2027-01-10"))
+
+    def test_completar_no_pisa_lo_editado(self):
+        fondo = self.env.ref("ong_demo_datos.fondo_orquestas")
+        informes = fondo.informe_ids
+        fondo.objetivo = "Objetivo editado en la demo"
+        self.env["ong.escenario"].completar_proyectos()
+        self.assertEqual(fondo.objetivo, "Objetivo editado en la demo")
+        self.assertEqual(fondo.informe_ids, informes, "No duplica el calendario")
+
+    def test_completar_no_deja_rastro_en_el_historial(self):
+        # Como en una base ya creada: sin calendario, la actualización lo arma sin escribir en el historial.
+        fondo = self.env.ref("ong_demo_datos.fondo_orquestas")
+        fondo.informe_ids.unlink()
+        fondo.fecha_proximo_informe = "2027-01-15"
+        self.env.cr.flush()
+        self.env.cr.precommit.run()
+        antes = fondo.message_ids
+        self.env["ong.escenario"].completar_proyectos()
+        self.env.cr.flush()
+        self.env.cr.precommit.run()
+        fondo.invalidate_recordset(["message_ids"])
+        self.assertEqual(fondo.fecha_proximo_informe, fields.Date.to_date("2027-03-15"))
+        self.assertEqual(fondo.message_ids, antes)
+
+    def test_ningun_pago_se_aprobo_despues_del_corte(self):
+        aprobados = self.env["ong.pago"].search([("estado", "=", "aprobado")])
+        self.assertTrue(aprobados)
+        self.assertLessEqual(max(aprobados.mapped("fecha_aprobacion")), fields.Date.to_date("2026-12-18"))
 
     def test_campana_de_libre_disposicion(self):
         fondo = self.env.ref("ong_demo_datos.fondo_apadrina")

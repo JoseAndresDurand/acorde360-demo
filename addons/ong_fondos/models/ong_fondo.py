@@ -1,6 +1,8 @@
 from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
 
+from .ong_informe import MESES_POR_FRECUENCIA, PLAZO_INFORME_DIAS
+
 
 class OngFondo(models.Model):
     """Proyecto financiado: el dinero que llega de un financiador con un convenio.
@@ -20,6 +22,14 @@ class OngFondo(models.Model):
     codigo = fields.Char(string="Código", copy=False, index=True, help="Código interno, por ejemplo PRY-024.")
     active = fields.Boolean(default=True)
     donante_id = fields.Many2one("res.partner", string="Financiador", required=True, tracking=True)
+    responsable_id = fields.Many2one(
+        "res.users",
+        string="Responsable",
+        tracking=True,
+        domain="[('share', '=', False)]",
+        help="Quien responde por el proyecto ante el financiador.",
+    )
+    objetivo = fields.Text(string="Objetivo", help="Qué cambia para los beneficiarios si el proyecto funciona.")
     convenio = fields.Char(string="N.º de convenio", tracking=True)
     origen = fields.Selection(
         [
@@ -67,12 +77,48 @@ class OngFondo(models.Model):
         string="Idioma del informe",
         default="es",
     )
-    fecha_proximo_informe = fields.Date(string="Próximo informe", tracking=True)
+    informe_ids = fields.One2many("ong.informe", "fondo_id", string="Informes al financiador")
+    # Con calendario, es la fecha límite del primer informe sin enviar. Sin calendario, se escribe a mano.
+    fecha_proximo_informe = fields.Date(
+        string="Próximo informe",
+        compute="_compute_fecha_proximo_informe",
+        store=True,
+        readonly=False,
+        tracking=True,
+    )
     dias_proximo_informe = fields.Integer(
         string="Días para el informe",
         compute="_compute_dias_proximo_informe",
         help="Positivo: días que faltan. Negativo: días de atraso.",
     )
+
+    avance_tiempo = fields.Float(
+        string="Tiempo transcurrido (%)",
+        compute="_compute_avance_tiempo",
+        help="Parte de la vigencia del convenio que ya pasó.",
+    )
+
+    @api.depends("fecha_inicio", "fecha_fin")
+    @api.depends_context("tz")
+    def _compute_avance_tiempo(self):
+        hoy = fields.Date.context_today(self)
+        for fondo in self:
+            inicio, fin = fondo.fecha_inicio, fondo.fecha_fin
+            if not inicio or not fin or fin < inicio:
+                fondo.avance_tiempo = 0
+                continue
+            # +1: el primer y el último día de vigencia también cuentan.
+            pasados, total = (hoy - inicio).days + 1, (fin - inicio).days + 1
+            fondo.avance_tiempo = round(max(0, min(100, 100 * pasados / total)))
+
+    @api.depends("informe_ids.fecha_limite", "informe_ids.fecha_envio")
+    def _compute_fecha_proximo_informe(self):
+        for fondo in self:
+            if fondo.informe_ids:
+                pendientes = fondo.informe_ids.filtered(lambda i: i.fecha_limite and not i.fecha_envio)
+                fondo.fecha_proximo_informe = min(pendientes.mapped("fecha_limite"), default=False)
+            else:
+                fondo.fecha_proximo_informe = fondo.fecha_proximo_informe
 
     @api.depends("fecha_proximo_informe")
     @api.depends_context("tz")
@@ -118,6 +164,44 @@ class OngFondo(models.Model):
     def action_activar(self):
         self._check_estado("borrador", self.env._("Solo un proyecto en borrador puede activarse."))
         self.write({"estado": "vigente"})
+        self._crear_calendario_informes()
+
+    def action_crear_calendario(self):
+        for fondo in self:
+            if fondo.informe_ids:
+                raise UserError(self.env._("El proyecto ya tiene un calendario de informes."))
+            if not fondo._puede_armar_calendario():
+                raise UserError(
+                    self.env._("Completa la vigencia y la frecuencia de informes para armar el calendario.")
+                )
+        self._crear_calendario_informes()
+
+    def _puede_armar_calendario(self):
+        self.ensure_one()
+        return bool(self.frecuencia_informe and self.fecha_inicio and self.fecha_fin)
+
+    def _crear_calendario_informes(self):
+        """Un informe por periodo, con la frecuencia que pide el financiador, hasta el fin de la vigencia."""
+        nombres = dict(self._fields["frecuencia_informe"].selection)
+        valores = []
+        for fondo in self:
+            if fondo.informe_ids or not fondo._puede_armar_calendario():
+                continue
+            meses = MESES_POR_FRECUENCIA[fondo.frecuencia_informe]
+            desde, numero = fondo.fecha_inicio, 1
+            while desde <= fondo.fecha_fin:
+                # Siempre desde el inicio: sumar mes a mes desde un día 31 lo iría corriendo al 28.
+                siguiente = fields.Date.add(fondo.fecha_inicio, months=meses * numero)
+                hasta = min(fields.Date.subtract(siguiente, days=1), fondo.fecha_fin)
+                valores.append({
+                    "fondo_id": fondo.id,
+                    "name": f"Informe {nombres[fondo.frecuencia_informe].lower()} {numero}",
+                    "fecha_desde": desde,
+                    "fecha_hasta": hasta,
+                    "fecha_limite": fields.Date.add(hasta, days=PLAZO_INFORME_DIAS),
+                })
+                desde, numero = siguiente, numero + 1
+        return self.env["ong.informe"].create(valores)
 
     def action_cerrar(self):
         self._check_estado("vigente", self.env._("Solo un proyecto vigente puede cerrarse."))

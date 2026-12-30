@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- numeric: Odoo 19 abrevia las fechas del año en curso y omite el año; aquí siempre se muestra. -->
+    <record id="ong_informe_view_list" model="ir.ui.view">
+        <field name="name">ong.informe.list</field>
+        <field name="model">ong.informe</field>
+        <field name="arch" type="xml">
+            <list create="false" delete="false" decoration-muted="situacion == 'enviado'">
+                <field name="fondo_id"/>
+                <field name="name"/>
+                <field name="donante_id"/>
+                <field name="responsable_id" widget="many2one_avatar_user" optional="hide"/>
+                <field name="fecha_hasta" string="Hasta" optional="show" options="{'numeric': True}"/>
+                <field name="fecha_limite" string="Límite" options="{'numeric': True}" decoration-danger="situacion == 'vencido'"/>
+                <field name="fecha_envio" options="{'numeric': True}"/>
+                <field name="situacion" widget="badge" decoration-success="situacion == 'enviado'"
+                       decoration-danger="situacion == 'vencido'" decoration-warning="situacion == 'proximo'"/>
+                <button name="action_marcar_enviado" type="object" string="Marcar enviado" icon="fa-check"
+                        class="btn-link" invisible="fecha_envio" groups="ong_fondos.group_ong_cooperacion"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="ong_informe_view_form" model="ir.ui.view">
+        <field name="name">ong.informe.form</field>
+        <field name="model">ong.informe</field>
+        <field name="arch" type="xml">
+            <form create="false">
+                <header>
+                    <button name="action_marcar_enviado" type="object" string="Marcar enviado" class="oe_highlight"
+                            invisible="fecha_envio" groups="ong_fondos.group_ong_cooperacion"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="fondo_id" readonly="1"/>
+                            <field name="donante_id"/>
+                            <field name="responsable_id" widget="many2one_avatar_user"/>
+                            <field name="situacion" widget="badge" decoration-success="situacion == 'enviado'"
+                                   decoration-danger="situacion == 'vencido'" decoration-warning="situacion == 'proximo'"/>
+                        </group>
+                        <group>
+                            <field name="fecha_desde" options="{'numeric': True}"/>
+                            <field name="fecha_hasta" options="{'numeric': True}"/>
+                            <field name="fecha_limite" options="{'numeric': True}"/>
+                            <field name="fecha_envio" options="{'numeric': True}"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="ong_informe_view_search" model="ir.ui.view">
+        <field name="name">ong.informe.search</field>
+        <field name="model">ong.informe</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="fondo_id"/>
+                <field name="donante_id"/>
+                <filter name="pendientes" string="Sin enviar" domain="[('fecha_envio', '=', False)]"/>
+                <filter name="vencidos" string="Vencidos"
+                        domain="[('fecha_envio', '=', False), ('fecha_limite', '&lt;', 'today')]"/>
+                <group>
+                    <filter name="por_proyecto" string="Proyecto" context="{'group_by': 'fondo_id'}"/>
+                    <filter name="por_mes" string="Mes" context="{'group_by': 'fecha_limite:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="ong_informe_action" model="ir.actions.act_window">
+        <field name="name">Calendario de informes</field>
+        <field name="res_model">ong.informe</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_pendientes': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Ningún informe pendiente</p>
+            <p>El calendario de cada proyecto se arma al activarlo, con la frecuencia que pide el financiador.</p>
+        </field>
+    </record>
+</odoo>

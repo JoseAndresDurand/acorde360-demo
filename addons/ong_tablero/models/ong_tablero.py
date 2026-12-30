@@ -204,6 +204,7 @@ class OngTablero(models.AbstractModel):
         ]),
         ("Rendición", "6", "fa-file-pdf-o", "azul", [
             ("Informe al financiador", "ong_rendicion.ong_rendicion_action", "ong_fondos.group_ong_cooperacion"),
+            ("Calendario de informes", "ong_fondos.ong_informe_action", "ong_fondos.group_ong_cooperacion"),
         ]),
     ]
     HERRAMIENTAS = [

@@ -39,7 +39,6 @@ FONDOS = [
         "donante": "donante_boreal", "moneda": "base.USD", "monto": 100000,
         "inicio": "2026-03-01", "fin": "2027-02-28", "estado": "vigente", "ods": "ODS 4 · ODS 10",
         "convenio": "CONV-2026-003", "origen": "renovacion", "frecuencia": "semestral", "idioma": "en",
-        "proximo_informe": "2027-01-15",
         "restricciones": "Solo para formación musical, instrumentos, bienestar de las familias y gestión. "
                          "Informe semestral en inglés con evidencias de cada pago.",
         "rubros": [(FORMACION, 40000), (INSTRUMENTOS, 30000), (FAMILIAS, 15000), (LOGISTICA, 8000), (GESTION, 7000)],
@@ -49,7 +48,6 @@ FONDOS = [
         "donante": "donante_meridien", "moneda": "base.EUR", "monto": 60000,
         "inicio": "2026-01-01", "fin": "2026-12-31", "estado": "vigente", "ods": "ODS 4 · ODS 5",
         "convenio": "CONV-2025-014", "origen": "postulacion", "frecuencia": "anual", "idioma": "fr",
-        "proximo_informe": "2026-12-23",
         "restricciones": "Al menos la mitad de las plazas y de las becas para niñas. Informe final en francés.",
         "rubros": [("Instrumentos y partituras", 20000), ("Talleres de canto", 18000), ("Becas para niñas", 15000),
                    (GESTION, 7000)],
@@ -59,7 +57,6 @@ FONDOS = [
         "donante": "donante_kallpa", "moneda": "base.PEN", "monto": 180000,
         "inicio": "2026-04-01", "fin": "2027-03-31", "estado": "vigente", "ods": "ODS 3 · ODS 4",
         "convenio": "CONV-2026-009", "origen": "solicitud", "frecuencia": "trimestral", "idioma": "es",
-        "proximo_informe": "2027-01-10",
         "restricciones": "Clases de iniciación musical y escuela de familias. Rendición trimestral con actas.",
         "rubros": [(FORMACION, 110000), (INSTRUMENTOS, 40000), (FAMILIAS, 20000), (GESTION, 10000)],
     },
@@ -68,7 +65,6 @@ FONDOS = [
         "donante": "donante_altiplano", "moneda": "base.PEN", "monto": 120000,
         "inicio": "2026-04-01", "fin": "2027-03-31", "estado": "vigente", "ods": "ODS 4 · ODS 8",
         "convenio": "CONV-2026-011", "origen": "solicitud", "frecuencia": "anual", "idioma": "es",
-        "proximo_informe": "2027-03-31",
         "restricciones": "Convenio de responsabilidad social: ensambles juveniles de vientos, percusión y cuerdas.",
         "rubros": [(FORMACION, 70000), (INSTRUMENTOS, 30000), (LOGISTICA, 12000), (GESTION, 8000)],
     },
@@ -77,7 +73,6 @@ FONDOS = [
         "donante": "donante_municipio", "moneda": "base.PEN", "monto": 64000,
         "inicio": "2026-05-01", "fin": "2027-04-30", "estado": "vigente", "ods": "ODS 11",
         "convenio": "CONV-2026-017", "origen": "postulacion", "frecuencia": "semestral", "idioma": "es",
-        "proximo_informe": "2026-12-30",
         "restricciones": "Conciertos gratuitos en espacios públicos del distrito. Informe semestral con fotos.",
         "rubros": [(LOGISTICA, 44000), (FORMACION, 14000), (GESTION, 6000)],
     },
@@ -86,7 +81,7 @@ FONDOS = [
         "donante": "donante_amigos", "moneda": "base.PEN", "monto": 30000,
         "inicio": "2026-01-01", "fin": "2026-12-31", "estado": "vigente", "ods": "ODS 4",
         "convenio": False, "origen": "campana", "frecuencia": "anual", "idioma": "es",
-        "proximo_informe": "2027-01-31", "restringido": False,
+        "restringido": False,
         "restricciones": "Campaña de donaciones individuales: la ONG decide en qué instrumentos se usa.",
         "rubros": [(INSTRUMENTOS, 30000)],
     },
@@ -95,7 +90,6 @@ FONDOS = [
         "donante": "donante_aurora", "moneda": "base.EUR", "monto": 45000,
         "inicio": "2027-01-01", "fin": "2027-12-31", "estado": "borrador", "ods": "ODS 4",
         "convenio": False, "origen": "postulacion", "frecuencia": "anual", "idioma": "es",
-        "proximo_informe": False,
         "restricciones": "Compra y mantenimiento de instrumentos. No cubre sueldos.",
         "rubros": [],
     },
@@ -104,7 +98,6 @@ FONDOS = [
         "donante": "donante_aurora", "moneda": "base.EUR", "monto": 20000,
         "inicio": "2025-01-01", "fin": "2025-12-31", "estado": "cerrado", "ods": "ODS 4 · ODS 11",
         "convenio": "CONV-2024-021", "origen": "postulacion", "frecuencia": "anual", "idioma": "es",
-        "proximo_informe": False,
         "restricciones": "Coros comunitarios y concierto de fin de año.",
         "rubros": [("Coros y ensambles", 12000), ("Conciertos comunitarios", 8000)],
     },
@@ -171,7 +164,7 @@ PAGOS = [
     (None, "orquestas", "las_lomas", 10000, "2027-03-01", "programado", None, None, None, None, None),
     (None, "coros", "rio_claro", 6000, "2026-02-01", "justificado", "2026-02-02", "2026-02-27", "2026-03-03",
      "Coro de niñas: partituras, cuadernos de solfeo y refrigerio.", None),
-    (None, "coros", "rio_claro", 6000, "2026-12-20", "aprobado", None, None, None, None, None),
+    (None, "coros", "rio_claro", 6000, "2027-01-05", "aprobado", None, None, None, None, None),
     (None, "coros", "pampa_verde", 9000, "2026-02-01", "justificado", "2026-02-03", "2026-03-01", "2026-03-04",
      "Compra de un teclado y 40 atriles para el coro.", None),
     ("pago_pampa_observado", "coros", "pampa_verde", 9000, "2026-11-19", "observado", "2026-11-20", "2026-12-05", None,
@@ -210,7 +203,7 @@ PAGOS = [
     (None, "temporada", "mirador", 10000, "2026-12-10", "pagado", "2026-12-11", None, None, None, None),
     (None, "apadrina", "puerto_esperanza", 6000, "2026-03-01", "justificado", "2026-03-02", "2026-03-30", "2026-04-01",
      "Compra de 8 violines y 2 violonchelos para alumnos nuevos.", None),
-    (None, "apadrina", "puerto_esperanza", 6000, "2026-12-28", "aprobado", None, None, None, None, None),
+    (None, "apadrina", "puerto_esperanza", 6000, "2027-01-08", "aprobado", None, None, None, None, None),
     (None, "apadrina", "pampa_florida", 5000, "2026-03-01", "justificado", "2026-03-02", "2026-04-28", "2026-04-30",
      "Mantenimiento de instrumentos y cuerdas de repuesto.", None),
     (None, "apadrina", "pampa_florida", 5000, "2027-01-20", "programado", None, None, None, None, None),
@@ -286,6 +279,34 @@ INDICADORES = [
 ]
 AVANCE = {"orquestas": 0.86, "coros": 0.93, "crecer": 0.78, "ensamble": 0.9, "temporada": 0.95, "coro_2025": 1.05}
 
+# Quién responde por cada proyecto ante el financiador, qué cambia si funciona y qué informes ya se enviaron
+# (en orden). El calendario se arma solo, con la vigencia y la frecuencia del convenio.
+GESTION_PROYECTOS = {
+    "orquestas": ("usuario_lucia", "Que 279 niñas, niños y jóvenes de tres núcleos andinos aprendan música en una "
+                  "orquesta estable, con familias que acompañan el proceso.", ["2026-09-10"]),
+    "coros": ("usuario_mariana", "Que más niñas de comunidades bilingües canten, permanezcan en la escuela y "
+              "accedan a una beca.", []),
+    "crecer": ("usuario_mariana", "Que niñas y niños de cuatro núcleos inicien su formación musical con docentes "
+               "estables durante todo el año escolar.", ["2026-07-14", "2026-10-13"]),
+    "ensamble": ("usuario_lucia", "Que jóvenes de dos núcleos formen ensambles de vientos, percusión y cuerdas, y "
+                 "toquen en público al menos cuatro veces al año.", []),
+    "temporada": ("usuario_mariana", "Que los barrios tengan conciertos gratuitos en sus plazas, tocados por los "
+                  "alumnos de la zona.", ["2026-11-12"]),
+    "apadrina": ("usuario_lucia", "Que cada alumno nuevo tenga un instrumento en buen estado desde el primer mes.", []),
+    "instrumentos": ("usuario_lucia", "Renovar los instrumentos de los núcleos y asegurar un año de mantenimiento.", []),
+    "coro_2025": ("usuario_mariana", "Que dos comunidades cuenten con un coro abierto y un concierto de fin de año.",
+                  ["2026-01-12"]),
+}
+# Plazos que el financiador fijó distintos a los 15 días habituales: (proyecto, número de informe) → fecha.
+PLAZOS_INFORME = {("coros", 1): "2027-01-05", ("crecer", 3): "2027-01-10"}
+# Pagos aprobados que en la primera versión del escenario quedaban en el pasado: (proyecto, núcleo) → (antes, ahora).
+PAGOS_REPROGRAMADOS = {
+    ("coros", "rio_claro"): ("2026-12-20", "2027-01-05"),
+    ("apadrina", "puerto_esperanza"): ("2026-12-28", "2027-01-08"),
+}
+# Los pagos de enero ya se aprobaron: nunca con una fecha posterior a esta.
+ULTIMA_APROBACION = "2026-12-18"
+
 # Tipos de cambio ficticios, por cada sol (moneda de la empresa): 1 USD = 3,70 S/ y 1 EUR = 4,08 S/.
 TASAS = {"base.USD": 0.27, "base.EUR": 0.245}
 
@@ -304,6 +325,48 @@ class OngEscenario(models.AbstractModel):
         socio = self.env.ref("ong_demo_datos.donante_amigos", raise_if_not_found=False)
         if socio and "Acorde360" in socio.name:
             socio.name = "Círculo de Amigos de la Música"
+
+    @api.model
+    def completar_proyectos(self):
+        """Responsable, objetivo y calendario de informes de cada proyecto, también en bases ya creadas.
+
+        Corre en cada actualización y solo completa lo vacío: no pisa lo que alguien haya editado.
+        """
+        self = self.with_context(tracking_disable=True, mail_create_nolog=True, mail_notrack=True)
+        for clave, (responsable, objetivo, enviados) in GESTION_PROYECTOS.items():
+            fondo = self.env.ref(f"ong_demo_datos.fondo_{clave}", raise_if_not_found=False)
+            if not fondo:
+                continue
+            if not fondo.responsable_id:
+                fondo.responsable_id = self._ref(responsable)
+            if not fondo.objetivo:
+                fondo.objetivo = objetivo
+            if fondo.estado == "borrador" or fondo.informe_ids:
+                continue
+            informes = fondo._crear_calendario_informes()
+            for numero, informe in enumerate(informes, start=1):
+                if (clave, numero) in PLAZOS_INFORME:
+                    informe.fecha_limite = PLAZOS_INFORME[(clave, numero)]
+                if numero <= len(enviados):
+                    informe.fecha_envio = enviados[numero - 1]
+        # «Próximo informe» se recalcula al guardar: se guarda aquí, con el historial desactivado. Si no,
+        # quedaría para después y aparecería en el historial un cambio a nombre de OdooBot.
+        self.env.flush_all()
+
+    @api.model
+    def corregir_fechas_de_pagos(self):
+        """Bases ya creadas: pagos aprobados que quedaron en el pasado o con una aprobación futura."""
+        self = self.with_context(tracking_disable=True, mail_notrack=True)
+        Pago = self.env["ong.pago"]
+        for (fondo, celula), (antes, ahora) in PAGOS_REPROGRAMADOS.items():
+            asignacion = self.env.ref(f"ong_demo_datos.asignacion_{fondo}_{celula}", raise_if_not_found=False)
+            if asignacion:
+                Pago.search([
+                    ("asignacion_id", "=", asignacion.id), ("estado", "=", "aprobado"), ("fecha_programada", "=", antes),
+                ]).write({"fecha_programada": ahora})
+        Pago.search([
+            ("estado", "=", "aprobado"), ("fecha_aprobacion", ">", fields.Date.context_today(self)),
+        ]).write({"fecha_aprobacion": ULTIMA_APROBACION})
 
     @api.model
     def cargar(self):
@@ -426,7 +489,7 @@ class OngEscenario(models.AbstractModel):
                 "fecha_inicio": datos["inicio"], "fecha_fin": datos["fin"], "ods": datos["ods"],
                 "restricciones": datos["restricciones"], "convenio": datos["convenio"], "origen": datos["origen"],
                 "frecuencia_informe": datos["frecuencia"], "idioma_informe": datos["idioma"],
-                "fecha_proximo_informe": datos["proximo_informe"], "restringido": datos.get("restringido", True),
+                "restringido": datos.get("restringido", True),
                 # Se crean vigentes para poder asignar y pagar; los cerrados se cierran al final.
                 "estado": "borrador" if datos["estado"] == "borrador" else "vigente",
             })
@@ -460,7 +523,10 @@ class OngEscenario(models.AbstractModel):
                 "observacion": observacion or False,
             }
             if estado != "programado":
-                valores.update({"fecha_aprobacion": _fecha(programado) - timedelta(days=5), "aprobado_por_id": lucia.id})
+                valores.update({
+                    "fecha_aprobacion": min(_fecha(programado) - timedelta(days=5), _fecha(ULTIMA_APROBACION)),
+                    "aprobado_por_id": lucia.id,
+                })
             pago = self.env["ong.pago"].create(valores)
             if clave:
                 self._xmlid(pago, clave)

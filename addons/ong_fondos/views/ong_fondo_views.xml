@@ -7,19 +7,52 @@
             <!-- Rojo: el próximo informe al financiador vence en 15 días o menos (o ya venció). -->
             <list decoration-muted="estado == 'cerrado'" decoration-info="estado == 'borrador'">
                 <field name="codigo"/>
-                <field name="name"/>
+                <field name="name" string="Proyecto"/>
                 <field name="donante_id"/>
+                <field name="responsable_id" widget="many2one_avatar_user" optional="show"/>
                 <field name="monto"/>
                 <field name="currency_id" optional="hide"/>
-                <field name="fecha_inicio" optional="hide"/>
-                <field name="fecha_fin"/>
-                <field name="fecha_proximo_informe" optional="show"
+                <field name="fecha_inicio" string="Inicio" optional="hide" options="{'numeric': True}"/>
+                <field name="fecha_fin" string="Fin" options="{'numeric': True}"/>
+                <field name="fecha_proximo_informe" string="Informe" optional="show" options="{'numeric': True}"
                        decoration-danger="estado == 'vigente' and dias_proximo_informe &lt;= 15"/>
                 <field name="dias_proximo_informe" column_invisible="True"/>
                 <field name="estado" widget="badge"
                        decoration-success="estado == 'vigente'"
                        decoration-info="estado == 'borrador'"/>
             </list>
+        </field>
+    </record>
+
+    <!-- Tarjetas: cada proyecto de un vistazo. ong_pagos agrega el avance y las alertas en «avance». -->
+    <record id="ong_fondo_view_kanban" model="ir.ui.view">
+        <field name="name">ong.fondo.kanban</field>
+        <field name="model">ong.fondo</field>
+        <field name="arch" type="xml">
+            <kanban class="o_ong_proyectos">
+                <field name="currency_id"/>
+                <field name="dias_proximo_informe"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <field name="codigo" class="o_ong_codigo"/>
+                            <field name="estado" widget="badge" decoration-success="estado == 'vigente'"
+                                   decoration-info="estado == 'borrador'"/>
+                        </div>
+                        <field name="name" class="o_ong_proyecto_nombre"/>
+                        <field name="donante_id" class="o_ong_suave"/>
+                        <field name="monto" class="o_ong_proyecto_monto"/>
+                        <div name="avance"/>
+                        <footer class="o_ong_proyecto_pie">
+                            <span t-if="record.fecha_proximo_informe.raw_value and record.estado.raw_value === 'vigente'"
+                                  t-att-class="record.dias_proximo_informe.raw_value &lt; 0 ? 'text-danger fw-bold' : 'o_ong_suave'">
+                                Informe: <field name="fecha_proximo_informe" options="{'numeric': True}"/>
+                            </span>
+                            <field name="responsable_id" widget="many2one_avatar_user" class="ms-auto"/>
+                        </footer>
+                    </t>
+                </templates>
+            </kanban>
         </field>
     </record>
 
@@ -45,24 +78,43 @@
                         <field name="codigo" placeholder="PRY-024" class="text-muted"/>
                         <h1><field name="name" placeholder="p. ej. Orquestas Escolares 2027"/></h1>
                     </div>
+                    <div name="alertas"/>
+                    <!-- Cifras clave arriba; distribución y pagos agregan las suyas en «cifras» y «ritmo». -->
+                    <div name="cifras" class="o_ong_kpis">
+                        <div class="o_ong_kpi">
+                            <span class="o_ong_kpi_titulo">Monto del convenio</span>
+                            <field name="monto" readonly="1" class="o_ong_kpi_valor"/>
+                            <span class="o_ong_suave"><field name="tipo_cambio" invisible="not tipo_cambio"/></span>
+                        </div>
+                    </div>
+                    <div name="ritmo" class="o_ong_ritmo"
+                         invisible="estado == 'borrador' or not fecha_inicio or not fecha_fin">
+                        <div class="o_ong_ritmo_fila">
+                            <span>Tiempo transcurrido</span>
+                            <field name="avance_tiempo" widget="progressbar" readonly="1" class="o_ong_ritmo_tiempo"/>
+                        </div>
+                    </div>
+                    <group name="objetivo">
+                        <field name="objetivo" placeholder="Qué cambia para los beneficiarios si el proyecto funciona"/>
+                    </group>
                     <group>
-                        <group string="Financiamiento" name="financiamiento">
+                        <group string="Convenio" name="financiamiento">
                             <field name="donante_id"/>
+                            <field name="responsable_id" widget="many2one_avatar_user"/>
                             <field name="convenio" placeholder="CONV-2026-003"/>
                             <field name="origen"/>
                             <field name="monto"/>
                             <field name="currency_id"/>
-                            <field name="tipo_cambio" invisible="not tipo_cambio"/>
                             <field name="restringido"/>
                         </group>
                         <group string="Vigencia e informes" name="vigencia">
-                            <field name="fecha_inicio"/>
-                            <field name="fecha_fin"/>
+                            <field name="fecha_inicio" options="{'numeric': True}"/>
+                            <field name="fecha_fin" options="{'numeric': True}"/>
                             <field name="frecuencia_informe"/>
                             <field name="idioma_informe"/>
                             <label for="fecha_proximo_informe"/>
                             <div class="o_row">
-                                <field name="fecha_proximo_informe"/>
+                                <field name="fecha_proximo_informe" options="{'numeric': True}" readonly="informe_ids"/>
                                 <span class="badge text-bg-danger"
                                       invisible="not fecha_proximo_informe or estado != 'vigente' or dias_proximo_informe &gt;= 0">vencido</span>
                                 <span class="badge text-bg-warning"
@@ -77,6 +129,27 @@
                         <page string="Condiciones del financiador" name="restricciones">
                             <field name="restricciones"
                                    placeholder="Rubros permitidos, plazos de rendición, idioma, porcentaje mínimo de niñas…"/>
+                        </page>
+                        <page string="Informes" name="informes">
+                            <p class="o_ong_suave" invisible="informe_ids">
+                                Al activar el proyecto, el calendario se arma con la vigencia y la frecuencia que pide el financiador.
+                            </p>
+                            <button name="action_crear_calendario" type="object" string="Armar el calendario"
+                                    class="btn-secondary mb-2" invisible="informe_ids or estado != 'vigente'"
+                                    groups="ong_fondos.group_ong_gestion_central"/>
+                            <field name="informe_ids">
+                                <list editable="bottom" decoration-muted="situacion == 'enviado'">
+                                    <field name="name"/>
+                                    <field name="fecha_desde" options="{'numeric': True}"/>
+                                    <field name="fecha_hasta" options="{'numeric': True}"/>
+                                    <field name="fecha_limite" string="Límite" options="{'numeric': True}"/>
+                                    <field name="fecha_envio" options="{'numeric': True}"/>
+                                    <field name="situacion" widget="badge" decoration-success="situacion == 'enviado'"
+                                           decoration-danger="situacion == 'vencido'" decoration-warning="situacion == 'proximo'"/>
+                                    <button name="action_marcar_enviado" type="object" string="Marcar enviado" icon="fa-check"
+                                            class="btn-link" invisible="fecha_envio" groups="ong_fondos.group_ong_cooperacion"/>
+                                </list>
+                            </field>
                         </page>
                     </notebook>
                 </sheet>
@@ -94,12 +167,16 @@
                 <field name="donante_id"/>
                 <field name="convenio"/>
                 <filter name="vigentes" string="Vigentes" domain="[('estado', '=', 'vigente')]"/>
+                <filter name="mis_proyectos" string="A mi cargo" domain="[('responsable_id', '=', uid)]"/>
+                <filter name="informe_vencido" string="Informe vencido"
+                        domain="[('estado', '=', 'vigente'), ('fecha_proximo_informe', '&lt;', 'today')]"/>
                 <filter name="restringidos" string="Fondos restringidos" domain="[('restringido', '=', True)]"/>
                 <separator/>
                 <filter name="archivados" string="Archivados" domain="[('active', '=', False)]"/>
                 <group>
                     <filter name="por_donante" string="Financiador" context="{'group_by': 'donante_id'}"/>
                     <filter name="por_estado" string="Estado" context="{'group_by': 'estado'}"/>
+                    <filter name="por_responsable" string="Responsable" context="{'group_by': 'responsable_id'}"/>
                     <filter name="por_origen" string="¿Cómo nace?" context="{'group_by': 'origen'}"/>
                 </group>
             </search>
@@ -109,7 +186,7 @@
     <record id="ong_fondo_action" model="ir.actions.act_window">
         <field name="name">Proyectos</field>
         <field name="res_model">ong.fondo</field>
-        <field name="view_mode">list,form</field>
+        <field name="view_mode">kanban,list,form</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">Registra el primer proyecto de un financiador</p>
             <p>Cada proyecto es el origen del dinero que luego se asigna a los núcleos.</p>

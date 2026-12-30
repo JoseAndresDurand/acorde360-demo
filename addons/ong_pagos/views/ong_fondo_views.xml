@@ -1,17 +1,92 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- En el proyecto: la caja (pagado, comprometido, disponible) junto al monto. -->
+    <!-- En la ficha: las alertas, la caja, el ritmo del gasto y los pagos del proyecto. -->
     <record id="ong_fondo_view_form_caja" model="ir.ui.view">
         <field name="name">ong.fondo.form.caja</field>
         <field name="model">ong.fondo</field>
         <field name="inherit_id" ref="ong_fondos.ong_fondo_view_form"/>
         <field name="arch" type="xml">
-            <xpath expr="//group[@name='vigencia']" position="after">
-                <group string="Caja del proyecto" name="caja">
-                    <field name="monto_pagado"/>
-                    <field name="monto_comprometido"/>
-                    <field name="monto_disponible" decoration-bf="1"/>
-                </group>
+            <xpath expr="//div[@name='alertas']" position="inside">
+                <field name="salud" invisible="1"/>
+                <div class="o_ong_aviso o_ong_aviso_alerta" role="status" invisible="salud != 'alerta'">
+                    <i class="fa fa-exclamation-circle" aria-hidden="true"/>
+                    <field name="alertas"/>
+                </div>
+                <div class="o_ong_aviso o_ong_aviso_atencion" role="status" invisible="salud != 'atencion'">
+                    <i class="fa fa-clock-o" aria-hidden="true"/>
+                    <field name="alertas"/>
+                </div>
+            </xpath>
+            <xpath expr="//div[@name='cifras']" position="inside">
+                <div class="o_ong_kpi">
+                    <span class="o_ong_kpi_titulo">Pagado a núcleos</span>
+                    <field name="monto_pagado" class="o_ong_kpi_valor"/>
+                    <span class="o_ong_suave">Aprobado por pagar <field name="monto_comprometido"/></span>
+                </div>
+                <div class="o_ong_kpi">
+                    <span class="o_ong_kpi_titulo">Disponible</span>
+                    <field name="monto_disponible" class="o_ong_kpi_valor"/>
+                    <span class="o_ong_suave">Sin pagar ni comprometer</span>
+                </div>
+            </xpath>
+            <xpath expr="//div[@name='ritmo']" position="inside">
+                <div class="o_ong_ritmo_fila">
+                    <span>Dinero pagado</span>
+                    <field name="avance_pagado" widget="progressbar" readonly="1"/>
+                </div>
+            </xpath>
+            <xpath expr="//page[@name='restricciones']" position="before">
+                <page string="Pagos" name="pagos">
+                    <field name="pago_ids">
+                        <list create="false" delete="false">
+                            <field name="fecha_programada" string="Fecha" options="{'numeric': True}"/>
+                            <field name="proyecto_id"/>
+                            <field name="monto" sum="Total"/>
+                            <field name="fecha_pago" string="Pagado el" options="{'numeric': True}"/>
+                            <field name="fecha_limite_justificacion" string="Justificar" options="{'numeric': True}"
+                                   decoration-danger="plazo_vencido"/>
+                            <field name="estado" widget="badge" decoration-success="estado == 'justificado'"
+                                   decoration-danger="plazo_vencido" decoration-info="estado == 'aprobado'"/>
+                            <field name="plazo_vencido" column_invisible="True"/>
+                            <field name="currency_id" column_invisible="True"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- En las tarjetas: tiempo contra dinero, y la alerta en palabras (no solo con color). -->
+    <record id="ong_fondo_view_kanban_avance" model="ir.ui.view">
+        <field name="name">ong.fondo.kanban.avance</field>
+        <field name="model">ong.fondo</field>
+        <field name="inherit_id" ref="ong_fondos.ong_fondo_view_kanban"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='currency_id']" position="after">
+                <field name="avance_tiempo"/>
+                <field name="avance_pagado"/>
+                <field name="salud"/>
+            </xpath>
+            <xpath expr="//div[@name='avance']" position="inside">
+                <t t-if="record.estado.raw_value !== 'borrador'">
+                    <div class="o_ong_barra_fila">
+                        <span>Tiempo</span>
+                        <span class="o_ong_barra">
+                            <span class="o_ong_barra_tiempo" t-attf-style="width: {{record.avance_tiempo.raw_value}}%"/>
+                        </span>
+                        <span><t t-out="record.avance_tiempo.raw_value"/> %</span>
+                    </div>
+                    <div class="o_ong_barra_fila">
+                        <span>Pagado</span>
+                        <span class="o_ong_barra">
+                            <span class="o_ong_barra_dinero" t-attf-style="width: {{record.avance_pagado.raw_value}}%"/>
+                        </span>
+                        <span><t t-out="record.avance_pagado.raw_value"/> %</span>
+                    </div>
+                </t>
+                <div t-if="record.alertas.raw_value" t-attf-class="o_ong_tarjeta_aviso o_ong_tarjeta_{{record.salud.raw_value}}">
+                    <field name="alertas"/>
+                </div>
             </xpath>
         </field>
     </record>

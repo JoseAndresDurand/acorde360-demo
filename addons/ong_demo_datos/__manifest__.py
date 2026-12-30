@@ -1,7 +1,7 @@
 {
     "name": "ONG · Escenario de demostración",
     "summary": "Escenario ficticio de una ONG de formación musical: 7 financiadores, 8 proyectos en 3 monedas, 12 núcleos, marco lógico, pagos y beneficiarios",
-    "version": "19.0.2.0.0",
+    "version": "19.0.2.1.0",
     "category": "Services",
     "author": "Jose Andres Durand",
     "license": "LGPL-3",

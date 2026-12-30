@@ -12,6 +12,8 @@
         <menuitem id="ong_menu_celulas" name="3 · Núcleos" sequence="30"/>
         <menuitem id="ong_menu_pagos_paso" name="4 · Pagos y justificaciones" sequence="40"/>
         <menuitem id="ong_menu_impacto" name="5 · Impacto" sequence="50"/>
-        <menuitem id="ong_menu_rendicion" name="6 · Rendición" sequence="60"/>
+        <menuitem id="ong_menu_rendicion" name="6 · Rendición" sequence="60">
+            <menuitem id="ong_informe_menu" action="ong_informe_action" sequence="20" groups="group_ong_cooperacion"/>
+        </menuitem>
     </menuitem>
 </odoo>

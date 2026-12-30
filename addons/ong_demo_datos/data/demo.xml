@@ -43,6 +43,8 @@
     <function model="ong.escenario" name="marcar_canal_general_leido"/>
     <function model="ong.escenario" name="nombrar_actividades"/>
     <function model="ong.escenario" name="renombrar_financiador_amigos"/>
+    <function model="ong.escenario" name="completar_proyectos"/>
+    <function model="ong.escenario" name="corregir_fechas_de_pagos"/>
 
     <!-- Ajustes de las personas de la demo, en cada actualización: selector, inicio en el tablero,
          sin tour y sin el chat de bienvenida de OdooBot (llenaría las notificaciones). -->

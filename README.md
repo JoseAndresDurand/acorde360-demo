@@ -309,10 +309,10 @@ proyectos en USD, EUR y soles.
 | Código | Proyecto | Financiador (tipo) | Monto | Estado |
 |---|---|---|---|---|
 | PRY-024 | Orquestas Escolares Andinas 2026-2027 | Agencia Boreal de Cooperación (cooperación) | 100 000 USD | Vigente |
-| PRY-031 | Coros que Suenan 2026 | Fonds Méridien pour l'Enfance (fundación) | 60 000 EUR | Vigente · informe el 23-12 |
+| PRY-031 | Coros que Suenan 2026 | Fonds Méridien pour l'Enfance (fundación) | 60 000 EUR | Vigente · informe el 05-01 |
 | PRY-018 | Música para Crecer 2026-2027 | Fondo Comunitario Kallpa (fundación) | 180 000 S/ | Vigente |
 | PRY-027 | Ensamble Juvenil del Altiplano | Cementos del Altiplano S.A. (empresa) | 120 000 S/ | Vigente |
-| PRY-035 | Temporada de Conciertos Barriales | Municipalidad Provincial de Valle Alto (gobierno) | 64 000 S/ | Vigente · informe el 30-12 |
+| PRY-035 | Temporada de Conciertos Barriales | Municipalidad Provincial de Valle Alto (gobierno) | 64 000 S/ | Vigente · próximo informe el 15-05 |
 | CAM-001 | Apadrina un Instrumento | Círculo de Amigos de la Música (personas) | 30 000 S/ | Vigente · libre disposición |
 | PRY-040 | Instrumentos para Todos 2027 | Fundación Aurora del Sur (fundación) | 45 000 EUR | Borrador |
 | PRY-012 | Coro Comunitario 2025 | Fundación Aurora del Sur (fundación) | 20 000 EUR | Cerrado |

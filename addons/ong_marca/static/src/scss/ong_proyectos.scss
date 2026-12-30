@@ -1,0 +1,108 @@
+// Proyectos: ficha y tarjetas. El color se reserva para el avance (azul) y las alertas (rojo y ámbar).
+$ong-texto: #1B1F27;
+$ong-texto-suave: #5B6472;
+$ong-borde: #DDE2EA;
+$ong-rojo-texto: #A32A05;
+$ong-ambar-texto: #7A5400;
+
+.o_ong_suave { color: $ong-texto-suave; }
+
+// --- Ficha ---
+.o_ong_kpis {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 1px;
+    margin: 20px 0;
+    border: 1px solid $ong-borde;
+    border-radius: 12px;
+    background: $ong-borde;
+    overflow: hidden;
+}
+.o_ong_kpi {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 16px 18px;
+    background: #FFFFFF;
+    color: $ong-texto;
+
+    .o_field_widget { width: auto; margin: 0; }
+    .o_ong_kpi_titulo { color: $ong-texto-suave; font-weight: 600; }
+    .o_ong_kpi_valor { font-size: 24px; font-weight: 700; line-height: 1.3; font-variant-numeric: tabular-nums; }
+    .o_ong_suave { min-height: 20px; font-size: 13px; }
+}
+.o_ong_ritmo { display: grid; gap: 10px; margin-bottom: 24px; }
+.o_ong_ritmo_fila {
+    display: grid;
+    grid-template-columns: 170px minmax(0, 1fr);
+    align-items: center;
+
+    .o_field_widget { width: 100%; margin: 0; }
+    // Mismas barras que en las tarjetas: gris el tiempo, azul el dinero.
+    .o_progressbar .o_progress {
+        flex: 1 1 auto;
+        max-width: 420px;
+        height: 10px;
+        border: 0;
+        border-radius: 5px;
+        background: #E9EDF3;
+    }
+    .o_ong_ritmo_tiempo .o_progress > div { background: #8A94A3 !important; }
+}
+.o_ong_aviso {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 12px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-weight: 600;
+
+    .o_field_widget { width: auto; margin: 0; }
+}
+.o_ong_aviso_alerta { background: #FDECE7; color: $ong-rojo-texto; }
+.o_ong_aviso_atencion { background: #FFF6DB; color: $ong-ambar-texto; }
+
+// --- Tarjetas ---
+.o_ong_proyectos .o_kanban_renderer { --KanbanRecord-width: 340px; }
+.o_ong_proyectos .o_kanban_record {
+    padding: 18px 20px;
+    border-radius: 12px;
+    font-size: 14px;
+}
+.o_ong_codigo { color: $ong-texto-suave; font-weight: 600; }
+.o_ong_proyecto_nombre { color: $ong-texto; font-size: 17px; font-weight: 700; line-height: 1.3; }
+.o_ong_proyecto_monto { margin: 10px 0 8px; font-size: 21px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.o_ong_barra_fila {
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr) 46px;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+    color: $ong-texto-suave;
+
+    > :last-child { text-align: right; font-variant-numeric: tabular-nums; }
+}
+.o_ong_barra {
+    height: 8px;
+    border-radius: 4px;
+    background: #E9EDF3;
+    overflow: hidden;
+
+    > span { display: block; height: 100%; }
+}
+.o_ong_barra_tiempo { background: #8A94A3; }
+.o_ong_barra_dinero { background: $ong-azul; }
+.o_ong_tarjeta_aviso { margin-top: 8px; font-weight: 600; }
+.o_ong_tarjeta_alerta { color: $ong-rojo-texto; }
+.o_ong_tarjeta_atencion { color: $ong-ambar-texto; }
+.o_ong_proyecto_pie { display: flex; align-items: center; margin-top: auto; padding-top: 12px; }
+
+// En pantallas anchas Odoo pone el historial al costado y le quita un tercio a la ficha: aquí va debajo.
+.o_form_view.o_xxl_form_view:has(.o_ong_kpis) .o_form_renderer {
+    flex-direction: column;
+    height: auto !important;
+
+    .o_form_sheet_bg { flex: 0 0 auto; width: 100%; max-width: none; overflow: visible; }
+    .o-mail-Form-chatter.o-aside { flex: 0 0 auto; width: 100%; max-width: none; height: auto; border-left: 0; }
+}

@@ -17,6 +17,7 @@
         ],
         "web.assets_backend": [
             "ong_marca/static/src/scss/ong_marca_backend.scss",
+            "ong_marca/static/src/scss/ong_proyectos.scss",
         ],
     },
     "installable": True,

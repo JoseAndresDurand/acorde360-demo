@@ -16,6 +16,19 @@
         <field name="groups" eval="[Command.set([ref('ong_fondos.group_ong_cooperacion')])]"/>
     </record>
 
+    <record id="rule_ong_informe_coordinador" model="ir.rule">
+        <field name="name">Informes: solo los de proyectos asignados a mis núcleos</field>
+        <field name="model_id" ref="ong_fondos.model_ong_informe"/>
+        <field name="domain_force">[('fondo_id.asignacion_ids.proyecto_id.user_id', '=', user.id)]</field>
+        <field name="groups" eval="[Command.set([ref('ong_fondos.group_ong_coordinador_celula')])]"/>
+    </record>
+    <record id="rule_ong_informe_cooperacion" model="ir.rule">
+        <field name="name">Informes: todos</field>
+        <field name="model_id" ref="ong_fondos.model_ong_informe"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[Command.set([ref('ong_fondos.group_ong_cooperacion')])]"/>
+    </record>
+
     <record id="rule_ong_asignacion_coordinador" model="ir.rule">
         <field name="name">Asignaciones: solo las de mis núcleos</field>
         <field name="model_id" ref="model_ong_asignacion"/>

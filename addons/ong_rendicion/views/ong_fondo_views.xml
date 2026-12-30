@@ -27,7 +27,7 @@
                 <field name="currency_id" column_invisible="True"/>
                 <field name="frecuencia_informe"/>
                 <field name="idioma_informe" optional="show"/>
-                <field name="fecha_proximo_informe"
+                <field name="fecha_proximo_informe" options="{'numeric': True}"
                        decoration-danger="estado == 'vigente' and dias_proximo_informe &lt;= 15"
                        decoration-bf="estado == 'vigente' and dias_proximo_informe &lt;= 15"/>
                 <field name="dias_proximo_informe" column_invisible="True"/>

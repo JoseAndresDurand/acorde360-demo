@@ -66,6 +66,27 @@ class TestRoles(TransactionCase):
         with self.assertRaises(AccessError):
             self.fondo_ajeno.with_user(self.cooperacion).write({"monto": 2000})
 
+    def test_salud_del_proyecto_segun_el_rol(self):
+        fondo = self.fondo_propio
+        self.assertEqual((fondo.salud, fondo.avance_pagado), ("bien", 0))
+        # Convenio terminado y nada pagado: atención por el desfase.
+        fondo.write({"fecha_inicio": "2025-01-01", "fecha_fin": "2025-12-31"})
+        self.assertEqual(fondo.with_user(self.cooperacion).salud, "atencion")
+        self.assertEqual(fondo.with_user(self.coordinador).salud, "bien", "El núcleo no decide el ritmo de los pagos")
+        # Un informe vencido es alerta para quien rinde, no para la coordinación de un núcleo.
+        fondo.fecha_proximo_informe = "2026-01-15"
+        self.assertEqual(fondo.with_user(self.cooperacion).salud, "alerta")
+        self.assertIn("Informe", fondo.with_user(self.cooperacion).alertas)
+        self.assertEqual(fondo.with_user(self.coordinador).salud, "bien")
+
+    def test_informes_solo_de_mis_proyectos(self):
+        Informe = self.env["ong.informe"]
+        for fondo in (self.fondo_propio, self.fondo_ajeno):
+            Informe.create({"name": "Anual", "fondo_id": fondo.id, "fecha_limite": "2027-01-15"})
+        visibles = Informe.with_user(self.coordinador).search([])
+        self.assertEqual(visibles.fondo_id, self.fondo_propio)
+        self.assertIn(self.fondo_ajeno, Informe.with_user(self.cooperacion).search([]).fondo_id)
+
     def test_botones_solo_para_quien_puede_escribir(self):
         # La vista oculta «Enviar justificación» y bloquea el texto a quien solo lee.
         self.assertTrue(self.pago_propio.with_user(self.coordinador).puede_editar)

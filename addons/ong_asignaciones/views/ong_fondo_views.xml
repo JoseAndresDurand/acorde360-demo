@@ -6,18 +6,21 @@
         <field name="model">ong.fondo</field>
         <field name="inherit_id" ref="ong_fondos.ong_fondo_view_form"/>
         <field name="arch" type="xml">
-            <xpath expr="//field[@name='monto']" position="after">
-                <field name="monto_asignado"/>
-                <field name="saldo" decoration-danger="saldo &lt; 0" decoration-bf="1"/>
+            <xpath expr="//div[@name='cifras']" position="inside">
+                <div class="o_ong_kpi">
+                    <span class="o_ong_kpi_titulo">Asignado a núcleos</span>
+                    <field name="monto_asignado" class="o_ong_kpi_valor"/>
+                    <span class="o_ong_suave">Falta asignar <field name="saldo"/></span>
+                </div>
             </xpath>
             <xpath expr="//page[@name='restricciones']" position="before">
                 <page string="Reparto por núcleo" name="asignaciones" groups="ong_fondos.group_ong_cooperacion">
                     <field name="asignacion_ids" readonly="estado != 'vigente'">
                         <list editable="bottom">
-                            <field name="fecha"/>
+                            <field name="fecha" options="{'numeric': True}"/>
                             <field name="proyecto_id"/>
                             <field name="concepto"/>
-                            <field name="monto" sum="Total asignado"/>
+                            <field name="monto" string="Monto" sum="Total asignado"/>
                             <field name="currency_id" column_invisible="True"/>
                         </list>
                     </field>
@@ -32,7 +35,7 @@
         <field name="inherit_id" ref="ong_fondos.ong_fondo_view_list"/>
         <field name="arch" type="xml">
             <xpath expr="//field[@name='monto']" position="after">
-                <field name="saldo"/>
+                <field name="saldo" string="Por asignar" optional="show"/>
             </xpath>
         </field>
     </record>
