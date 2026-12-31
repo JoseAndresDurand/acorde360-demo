@@ -21,17 +21,17 @@
         <field name="arch" type="xml">
             <list create="false" decoration-muted="estado == 'cerrado'">
                 <field name="codigo"/>
-                <field name="name"/>
+                <field name="name" string="Proyecto"/>
                 <field name="donante_id"/>
                 <field name="monto"/>
                 <field name="currency_id" column_invisible="True"/>
-                <field name="frecuencia_informe"/>
-                <field name="idioma_informe" optional="show"/>
-                <field name="fecha_proximo_informe" options="{'numeric': True}"
+                <field name="frecuencia_informe" string="Informe"/>
+                <field name="idioma_informe" string="Idioma" optional="show"/>
+                <field name="fecha_proximo_informe" string="Límite" options="{'numeric': True}"
                        decoration-danger="estado == 'vigente' and dias_proximo_informe &lt;= 15"
                        decoration-bf="estado == 'vigente' and dias_proximo_informe &lt;= 15"/>
                 <field name="dias_proximo_informe" column_invisible="True"/>
-                <field name="fecha_fin" optional="hide"/>
+                <field name="fecha_fin" optional="hide" options="{'numeric': True}"/>
                 <field name="estado" widget="badge" decoration-success="estado == 'vigente'"/>
                 <button name="action_rendicion_pdf" type="object" string="Informe PDF" icon="fa-file-pdf-o"
                         class="btn-link" invisible="estado == 'borrador'"/>

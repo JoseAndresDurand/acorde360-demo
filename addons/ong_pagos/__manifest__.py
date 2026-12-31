@@ -1,7 +1,7 @@
 {
     "name": "ONG · Cronograma de pagos",
     "summary": "Pagos a núcleos por cuotas: programado → aprobado → pagado → justificado, con alertas",
-    "version": "19.0.2.2.0",
+    "version": "19.0.2.3.0",
     "category": "Services",
     "author": "Jose Andres Durand",
     "license": "LGPL-3",

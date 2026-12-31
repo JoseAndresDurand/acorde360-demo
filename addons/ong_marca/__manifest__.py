@@ -1,7 +1,7 @@
 {
     "name": "ONG · Marca",
     "summary": "Identidad visual de la demo: colores, logotipo, ícono de la app y formato de informes",
-    "version": "19.0.1.0.0",
+    "version": "19.0.1.1.0",
     "category": "Hidden",
     "author": "Jose Andres Durand",
     "license": "LGPL-3",

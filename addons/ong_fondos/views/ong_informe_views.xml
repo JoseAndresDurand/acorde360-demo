@@ -12,8 +12,8 @@
                 <field name="responsable_id" widget="many2one_avatar_user" optional="hide"/>
                 <field name="fecha_hasta" string="Hasta" optional="show" options="{'numeric': True}"/>
                 <field name="fecha_limite" string="Límite" options="{'numeric': True}" decoration-danger="situacion == 'vencido'"/>
-                <field name="fecha_envio" options="{'numeric': True}"/>
-                <field name="situacion" widget="badge" decoration-success="situacion == 'enviado'"
+                <field name="fecha_envio" optional="hide" options="{'numeric': True}"/>
+                <field name="situacion" widget="badge" width="100px" decoration-success="situacion == 'enviado'"
                        decoration-danger="situacion == 'vencido'" decoration-warning="situacion == 'proximo'"/>
                 <button name="action_marcar_enviado" type="object" string="Marcar enviado" icon="fa-check"
                         class="btn-link" invisible="fecha_envio" groups="ong_fondos.group_ong_cooperacion"/>

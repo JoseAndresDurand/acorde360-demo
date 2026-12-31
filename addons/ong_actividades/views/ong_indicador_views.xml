@@ -4,13 +4,13 @@
         <field name="name">ong.indicador.list</field>
         <field name="model">ong.indicador</field>
         <field name="arch" type="xml">
-            <list expand="1" decoration-danger="avance &lt; 70" decoration-success="avance &gt;= 100">
+            <list expand="1">
                 <field name="sequence" widget="handle"/>
                 <field name="fondo_id" optional="hide"/>
                 <field name="resultado"/>
                 <field name="name"/>
                 <field name="meta"/>
-                <field name="logro"/>
+                <field name="logro" decoration-danger="avance &lt; 70" decoration-success="avance &gt;= 100"/>
                 <field name="avance" widget="progressbar" options="{'overflow_class': 'bg-success'}"/>
                 <field name="fuente" optional="show"/>
             </list>
@@ -78,12 +78,12 @@
             <xpath expr="//page[@name='restricciones']" position="before">
                 <page string="Marco lógico" name="marco_logico">
                     <field name="indicador_ids">
-                        <list editable="bottom" decoration-danger="avance &lt; 70">
+                        <list editable="bottom">
                             <field name="sequence" widget="handle"/>
                             <field name="resultado"/>
                             <field name="name"/>
                             <field name="meta"/>
-                            <field name="logro"/>
+                            <field name="logro" decoration-danger="avance &lt; 70" decoration-success="avance &gt;= 100"/>
                             <field name="avance" widget="progressbar" options="{'overflow_class': 'bg-success'}"/>
                             <field name="fuente"/>
                         </list>

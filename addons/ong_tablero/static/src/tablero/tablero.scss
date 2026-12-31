@@ -22,7 +22,6 @@ $ong-colores: (
 
     @each $nombre, $color in $ong-colores {
         .o_ong_bg_#{$nombre} { background: rgba($color, 0.14); color: darken($color, 12%); }
-        .o_ong_borde_#{$nombre} { border-top: 5px solid $color; }
     }
     // El amarillo sobre fondo claro necesita un tono más oscuro para leerse bien.
     .o_ong_bg_amarillo { color: #9A6B00; }
@@ -55,16 +54,18 @@ $ong-colores: (
         h1 { margin: 0 0 4px; font-size: 28px; font-weight: 700; }
         p { margin: 0; color: $ong-suave; font-size: 16px; }
     }
-    .o_ong_pildora { border-radius: 999px; padding-left: 22px; padding-right: 22px; }
+    .o_ong_pildora { flex: 0 0 auto; padding: 9px 20px; border-radius: 999px; font-weight: 600; white-space: nowrap; }
 
     .o_ong_tarjeta {
+        display: flex;
+        flex-direction: column;
         min-width: 0;
-        padding: 20px 22px;
-        border-radius: 16px;
+        padding: 18px 20px;
+        border: 1px solid $ong-linea;
+        border-radius: 12px;
         background: #FFFFFF;
-        box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06);
 
-        h2 { margin: 0 0 4px; font-size: 17px; font-weight: 700; }
+        h2 { margin: 0 0 4px; font-size: 16px; font-weight: 700; }
     }
     .o_ong_ayuda { margin: 0 0 12px; color: $ong-suave; font-size: 14px; }
 
@@ -75,8 +76,11 @@ $ong-colores: (
         margin-bottom: 18px;
     }
     .o_ong_cifras_5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-    .o_ong_cifra_cabecera { display: flex; align-items: center; gap: 10px; color: $ong-suave; font-weight: 600; }
-    .o_ong_cifra_valor { margin: 12px 0 4px; font-size: 27px; font-weight: 700; letter-spacing: -0.01em; }
+    .o_ong_cifra_cabecera { display: flex; align-items: center; gap: 10px; min-height: 42px; color: $ong-suave; font-size: 14px; font-weight: 600; line-height: 1.35; }
+    // Un solo tono para las cifras; el rojizo aparece únicamente cuando algo necesita atención.
+    .o_ong_cifra .o_ong_punto { background: rgba(#0073D6, 0.1); color: #0058A6; }
+    .o_ong_cifra_alerta .o_ong_punto { background: rgba(#FF521A, 0.14); color: #C2380A; }
+    .o_ong_cifra_valor { margin: 10px 0 4px; font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }
     .o_ong_cifra_detalle { color: $ong-suave; font-size: 14px; }
     .o_ong_alerta { color: #C2380A; font-weight: 600; cursor: pointer; &:hover { text-decoration: underline; } }
 
@@ -88,7 +92,13 @@ $ong-colores: (
 
     }
     .o_ong_fila_1 { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1.35fr); }
-    .o_ong_grafico { position: relative; height: 250px; }
+    // El gráfico ocupa el alto libre de la tarjeta. El lienzo va absoluto para no estirarla al redibujarse.
+    .o_ong_grafico {
+        position: relative;
+        flex: 1 1 250px;
+        min-height: 250px;
+        canvas { position: absolute; inset: 0; }
+    }
 
     .o_ong_dona { position: relative; height: 190px; margin-top: 10px; }
     .o_ong_dona_centro {
@@ -125,13 +135,13 @@ $ong-colores: (
         font-weight: 600;
         white-space: nowrap;
     }
-    .o_ong_estado_programado { background: rgba(#BE7DE6, 0.18); color: #7A3FA6; }
-    .o_ong_estado_aprobado { background: rgba(#0073D6, 0.12); color: #0058A6; }
+    .o_ong_estado_programado { background: #ECEFF3; color: #3B4250; }
+    .o_ong_estado_aprobado { background: #E0EFFB; color: #00508F; }
 
     .o_ong_barra { margin-bottom: 14px; }
     .o_ong_barra_texto { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 14px; }
-    .o_ong_barra_fondo { height: 12px; border-radius: 999px; background: $ong-fondo; overflow: hidden; }
-    .o_ong_barra_valor { height: 100%; border-radius: 999px; }
+    .o_ong_barra_fondo { height: 8px; border-radius: 999px; background: $ong-fondo; overflow: hidden; }
+    .o_ong_barra_valor { height: 100%; border-radius: 999px; background: #0073D6; }
 
     .o_ong_pendientes {
         margin: 0;
@@ -154,5 +164,14 @@ $ong-colores: (
         .o_ong_cifras { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         .o_ong_fila,
         .o_ong_fila_1 { grid-template-columns: minmax(0, 1fr); }
+    }
+    // Celular: el título va arriba y sus botones debajo; las cifras se ajustan al ancho de su tarjeta.
+    @media (max-width: 767.98px) {
+        .o_ong_encabezado { flex-direction: column; align-items: flex-start; }
+        .o_ong_encabezado .o_ong_filtros { justify-content: flex-start; }
+        .o_ong_cifras { gap: 12px; }
+        .o_ong_cifra { padding: 16px 14px; }
+        .o_ong_cifra_cabecera { flex-direction: column; align-items: flex-start; }
+        .o_ong_cifra_valor { font-size: 19px; }
     }
 }

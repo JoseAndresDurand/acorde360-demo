@@ -4,20 +4,21 @@
         <field name="name">ong.pago.list</field>
         <field name="model">ong.pago</field>
         <field name="arch" type="xml">
-            <!-- Rojo: en manos del núcleo y con el plazo de justificación vencido. -->
-            <list expand="1" decoration-danger="plazo_vencido" decoration-muted="estado == 'justificado'">
-                <field name="fecha_programada"/>
+            <!-- Rojo en la fecha y la etiqueta: en manos del núcleo y con el plazo de justificación vencido. -->
+            <list expand="1" decoration-muted="estado == 'justificado'">
+                <field name="fecha_programada" string="Fecha" options="{'numeric': True}"/>
                 <field name="proyecto_id"/>
                 <field name="fondo_id" optional="show"/>
                 <field name="monto"/>
                 <field name="currency_id" column_invisible="True"/>
-                <field name="fecha_pago" optional="show"/>
-                <field name="fecha_limite_justificacion" optional="show"/>
+                <field name="fecha_pago" string="Pagado el" optional="show" options="{'numeric': True}"/>
+                <field name="fecha_limite_justificacion" string="Justificar" optional="show" options="{'numeric': True}"
+                       decoration-danger="plazo_vencido"/>
                 <field name="plazo_vencido" column_invisible="True"/>
-                <field name="estado" widget="badge"
-                       decoration-info="estado == 'programado'"
-                       decoration-warning="estado in ('aprobado', 'observado')"
-                       decoration-primary="estado in ('pagado', 'enviado')"
+                <field name="estado" widget="badge" width="100px"
+                       decoration-danger="plazo_vencido"
+                       decoration-warning="estado == 'observado'"
+                       decoration-info="estado in ('aprobado', 'enviado')"
                        decoration-success="estado == 'justificado'"/>
                 <field name="activity_ids" string="Actividades" widget="list_activity" optional="show"/>
             </list>
@@ -64,7 +65,7 @@
                         <group>
                             <field name="monto" readonly="estado != 'programado'"/>
                             <field name="currency_id"/>
-                            <field name="fecha_programada" readonly="estado != 'programado'"/>
+                            <field name="fecha_programada" options="{'numeric': True}" readonly="estado != 'programado'"/>
                             <field name="aprobado_por_id" invisible="not aprobado_por_id"/>
                             <field name="plazo_vencido" invisible="1"/>
                             <field name="puede_editar" invisible="1"/>
@@ -116,7 +117,7 @@
                                     <span class="badge text-bg-light">Quedan <t t-out="record.dias_plazo.raw_value"/> días</span>
                                 </t>
                                 <t t-else="">
-                                    <field name="fecha_programada"/>
+                                    <field name="fecha_programada" options="{'numeric': True}"/>
                                 </t>
                             </span>
                             <field name="activity_ids" widget="kanban_activity"/>

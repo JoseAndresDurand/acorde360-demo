@@ -39,6 +39,15 @@ class TestPortada(HttpCase):
         self.assertTrue(self._destino(self._entrar(self.direccion.id)).endswith("/odoo"))
         self.assertEqual(self.url_open("/odoo", allow_redirects=False).status_code, 200)
 
+    def test_portada_con_la_sesion_abierta(self):
+        self._entrar(self.direccion.id)
+        pagina = self.url_open("/web/login").text
+        self.assertIn("/ong/entrar", pagina)
+        self.assertNotIn('name="password"', pagina)
+        self.assertTrue(self._destino(self._entrar(self.direccion.id)).endswith("/odoo"))
+        respuesta = self.url_open("/web/login?redirect=/odoo", allow_redirects=False)
+        self.assertTrue(self._destino(respuesta).endswith("/odoo"))
+
     def test_no_se_entra_como_otro_usuario(self):
         csrf = self._csrf()
         for valor in (self.admin.id, self.fuera.id, "", "abc", "-1"):

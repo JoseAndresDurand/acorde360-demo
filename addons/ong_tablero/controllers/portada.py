@@ -22,7 +22,10 @@ class OngPortada(Home):
     @http.route()
     def web_login(self, *args, **kw):
         ensure_db()
-        es_visita = request.httprequest.method == "GET" and not request.session.uid
+        # Con la sesión abierta también se muestra: quien vuelve a abrir el enlace elige rol otra vez, en vez
+        # de ver el formulario con contraseña. Si además hay un destino (redirect), Odoo lo lleva directo.
+        va_a_destino = request.session.uid and kw.get("redirect")
+        es_visita = request.httprequest.method == "GET" and not va_a_destino
         if es_visita and "acceso" not in kw and "error" not in kw:
             # /web/login es auth="none": se asigna el usuario público para poder mostrar la página.
             request.env["ir.http"]._auth_method_public()

@@ -7,7 +7,7 @@
                 <header class="o_ong_encabezado">
                     <div>
                         <h1>Núcleo × financiador</h1>
-                        <p>Cuánto aporta cada financiador a cada núcleo y de quién depende cada uno. Montos en USD.</p>
+                        <p>De quién depende cada núcleo. Montos en USD.</p>
                     </div>
                     <div class="o_ong_filtros">
                         <select class="form-select" aria-label="Proyectos" t-on-change="cambiarAlcance">
@@ -23,7 +23,7 @@
 
                 <section class="o_ong_cifras o_ong_cifras_3">
                     <t t-foreach="datos.kpis" t-as="kpi" t-key="kpi.titulo">
-                        <div t-attf-class="o_ong_tarjeta o_ong_cifra o_ong_borde_#{kpi.color}">
+                        <div t-attf-class="o_ong_tarjeta o_ong_cifra #{kpi.alerta ? 'o_ong_cifra_alerta' : ''}">
                             <div class="o_ong_cifra_cabecera">
                                 <span t-attf-class="o_ong_punto o_ong_bg_#{kpi.color}"><i t-attf-class="fa #{kpi.icono}" aria-hidden="true"/></span>
                                 <span t-out="kpi.titulo"/>

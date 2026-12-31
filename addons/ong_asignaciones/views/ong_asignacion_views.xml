@@ -5,12 +5,12 @@
         <field name="model">ong.asignacion</field>
         <field name="arch" type="xml">
             <list expand="1">
-                <field name="fecha"/>
+                <field name="fecha" options="{'numeric': True}"/>
                 <field name="fondo_id"/>
                 <field name="proyecto_id"/>
                 <field name="concepto"/>
-                <field name="monto"/>
-                <field name="currency_id" optional="show"/>
+                <field name="monto" string="Asignado"/>
+                <field name="currency_id" optional="hide"/>
                 <field name="monto_usd" optional="hide"/>
             </list>
         </field>
@@ -32,7 +32,7 @@
                         <group>
                             <field name="monto"/>
                             <field name="currency_id"/>
-                            <field name="fecha"/>
+                            <field name="fecha" options="{'numeric': True}"/>
                         </group>
                     </group>
                 </sheet>

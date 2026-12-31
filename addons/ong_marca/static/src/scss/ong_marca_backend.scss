@@ -33,3 +33,25 @@
 .o_tag {
     border-radius: 999px;
 }
+
+// Etiquetas de estado: fondo claro y texto oscuro. Se leen igual de bien y no compiten con los datos.
+$ong-etiquetas: (
+    success: (#DDF6EF, #00604C),
+    info: (#E0EFFB, #00508F),
+    primary: (#E0EFFB, #00508F),
+    warning: (#FFF1C7, #6B4A00),
+    danger: (#FDE3DB, #9A2703),
+    light: (#ECEFF3, #3B4250),
+    300: (#ECEFF3, #3B4250),
+);
+.o_field_badge .badge,
+.o_kanban_record .badge {
+    border: 0;
+    font-weight: 600;
+    @each $nombre, $par in $ong-etiquetas {
+        &.text-bg-#{$nombre} { background-color: nth($par, 1) !important; color: nth($par, 2) !important; }
+    }
+}
+
+// Tarjetas con la misma esquina en toda la aplicación.
+.o_kanban_renderer .o_kanban_record { border-radius: 12px; }

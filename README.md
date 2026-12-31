@@ -301,9 +301,9 @@ Cada recorrido se sigue paso a paso con el escenario incluido. La barra lateral 
 celular se usa el menú normal de Odoo.
 
 <details>
-<summary><strong>Escenario incluido</strong> (todo ficticio): 8 proyectos, 7 financiadores, 12 núcleos</summary>
+<summary><strong>Escenario incluido</strong> (todo ficticio): 11 proyectos, 7 financiadores, 25 núcleos</summary>
 
-Una ONG genérica de formación musical con 12 núcleos en Perú y Bolivia, 7 financiadores de 5 tipos y 8
+Una ONG genérica de formación musical con 25 núcleos en Perú y Bolivia, 7 financiadores de 5 tipos y 11
 proyectos en USD, EUR y soles.
 
 | Código | Proyecto | Financiador (tipo) | Monto | Estado |
@@ -314,13 +314,16 @@ proyectos en USD, EUR y soles.
 | PRY-027 | Ensamble Juvenil del Altiplano | Cementos del Altiplano S.A. (empresa) | 120 000 S/ | Vigente |
 | PRY-035 | Temporada de Conciertos Barriales | Municipalidad Provincial de Valle Alto (gobierno) | 64 000 S/ | Vigente · próximo informe el 15-05 |
 | CAM-001 | Apadrina un Instrumento | Círculo de Amigos de la Música (personas) | 30 000 S/ | Vigente · libre disposición |
+| PRY-028 | Semilleros Musicales 2026-2027 | Fundación Aurora del Sur (fundación) | 75 000 EUR | Vigente |
+| PRY-033 | Voces de la Amazonía 2026-2027 | Agencia Boreal de Cooperación (cooperación) | 72 000 USD | Vigente |
+| PRY-037 | Música en los Barrios 2026-2027 | Cementos del Altiplano S.A. (empresa) | 210 000 S/ | Vigente |
 | PRY-040 | Instrumentos para Todos 2027 | Fundación Aurora del Sur (fundación) | 45 000 EUR | Borrador |
 | PRY-012 | Coro Comunitario 2025 | Fundación Aurora del Sur (fundación) | 20 000 EUR | Cerrado |
 
 - *Orquestas Escolares Andinas* reparte 35 000 USD a *Núcleo Río Claro*, 30 000 a *Valle Alto* y 20 000
   a *Las Lomas*, y le quedan 15 000 por asignar.
 - Hay pagos en todos los estados, y uno de *Núcleo Río Claro* tiene la justificación vencida.
-- Unos 970 beneficiarios anónimos. Cada núcleo registra su asistencia promedio y sus alumnos en riesgo
+- Unos 1900 beneficiarios anónimos. Cada núcleo registra su asistencia promedio y sus alumnos en riesgo
   de deserción como cifras del núcleo, nunca por alumno.
 - Cada proyecto vigente o cerrado trae su marco lógico: R1 Formación musical, R2 Desarrollo
   socioemocional, R3 Familias, R4 Presentaciones y comunidad, R5 Gestión del núcleo.

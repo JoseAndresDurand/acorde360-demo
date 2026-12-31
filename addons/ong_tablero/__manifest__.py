@@ -1,7 +1,7 @@
 {
     "name": "ONG · Tablero",
     "summary": "Tablero de inicio: cifras de los proyectos, matriz núcleo × financiador, pagos, justificaciones y beneficiarios",
-    "version": "19.0.1.5.0",
+    "version": "19.0.1.6.0",
     "category": "Services",
     "author": "Jose Andres Durand",
     "license": "LGPL-3",

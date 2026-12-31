@@ -9,7 +9,7 @@
                 <field name="proyecto_id"/>
                 <field name="sexo"/>
                 <field name="rango_edad"/>
-                <field name="fecha_ingreso"/>
+                <field name="fecha_ingreso" options="{'numeric': True}"/>
             </list>
         </field>
     </record>
@@ -31,7 +31,7 @@
                             <field name="rango_edad"/>
                         </group>
                         <group>
-                            <field name="fecha_ingreso"/>
+                            <field name="fecha_ingreso" options="{'numeric': True}"/>
                             <field name="active" widget="boolean_toggle" string="Activo"/>
                         </group>
                     </group>

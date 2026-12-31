@@ -12,16 +12,17 @@
                             <t t-if="datos.principal">Proyecto principal: <strong t-out="datos.principal.nombre"/>.</t>
                         </p>
                     </div>
-                    <button t-if="datos.principal and datos.puede_rendir" type="button" class="btn btn-primary btn-lg o_ong_pildora"
+                    <button t-if="datos.principal and datos.puede_rendir" type="button" class="btn btn-primary o_ong_pildora"
+                            t-attf-title="Informe PDF de #{datos.principal.nombre}"
                             t-on-click="descargarRendicion">
-                        <i class="fa fa-file-pdf-o me-2" aria-hidden="true"/>Descargar rendición al financiador
+                        <i class="fa fa-file-pdf-o me-2" aria-hidden="true"/>Descargar rendición
                     </button>
                 </header>
 
                 <!-- Cifras clave -->
                 <section t-attf-class="o_ong_cifras o_ong_cifras_#{datos.cifras.length}">
                     <t t-foreach="datos.cifras" t-as="cifra" t-key="cifra.clave">
-                        <div t-attf-class="o_ong_tarjeta o_ong_cifra o_ong_borde_#{cifra.color}">
+                        <div t-attf-class="o_ong_tarjeta o_ong_cifra #{cifra.alerta ? 'o_ong_cifra_alerta' : ''}">
                             <div class="o_ong_cifra_cabecera">
                                 <span t-attf-class="o_ong_punto o_ong_bg_#{cifra.color}">
                                     <i t-attf-class="fa #{cifra.icono}" aria-hidden="true"/>
@@ -42,11 +43,12 @@
                 <section class="o_ong_fila o_ong_fila_1">
                     <div class="o_ong_tarjeta o_ong_ancho">
                         <h2>Pagos a núcleos, mes a mes</h2>
-                        <p class="o_ong_ayuda">Azul: lo ya pagado. Naranja: lo que toca pagar en los próximos meses. Todo en <t t-out="datos.moneda"/>.</p>
+                        <p class="o_ong_ayuda">Azul: lo ya pagado. Celeste: lo que toca pagar. Todo en <t t-out="datos.moneda"/>.</p>
                         <div class="o_ong_grafico"><canvas t-ref="lienzoMeses"/></div>
                     </div>
                     <div class="o_ong_tarjeta">
-                        <h2>¿A dónde va el proyecto principal?</h2>
+                        <h2>Proyecto principal</h2>
+                        <p class="o_ong_ayuda">Cómo se reparte entre los núcleos.</p>
                         <div class="o_ong_dona">
                             <canvas t-ref="lienzoDistribucion"/>
                             <div class="o_ong_dona_centro">
@@ -88,8 +90,8 @@
                 <section class="o_ong_fila">
                     <div class="o_ong_tarjeta">
                         <h2>Beneficiarios por núcleo</h2>
-                        <p class="o_ong_ayuda">Cifras anónimas: solo conteos, sin datos personales.</p>
-                        <t t-foreach="datos.por_celula" t-as="fila" t-key="fila.id">
+                        <p class="o_ong_ayuda"><t t-if="datos.por_celula.length > 10">Los 10 con más alumnos. </t>Solo conteos, sin datos personales.</p>
+                        <t t-foreach="primeros('beneficiarios')" t-as="fila" t-key="fila.id">
                             <div class="o_ong_barra">
                                 <div class="o_ong_barra_texto">
                                     <span t-out="corto(fila.celula)"/>
@@ -97,14 +99,17 @@
                                 </div>
                                 <div class="o_ong_barra_fondo">
                                     <div class="o_ong_barra_valor"
-                                         t-attf-style="width: #{100 * fila.beneficiarios / maxBeneficiarios}%; background: #{colorSerie(fila_index)}"/>
+                                         t-attf-style="width: #{100 * fila.beneficiarios / maxBeneficiarios}%"/>
                                 </div>
                             </div>
                         </t>
+                        <button t-if="datos.por_celula.length > 10" class="btn btn-link p-0 text-start" t-on-click="abrirImpacto">
+                            Ver los <t t-out="datos.por_celula.length"/> núcleos
+                        </button>
                     </div>
                     <div class="o_ong_tarjeta o_ong_ancho">
-                        <h2>Asignado, pagado y justificado por núcleo (USD)</h2>
-                        <p class="o_ong_ayuda">Si la barra amarilla es más baja que la verde, el núcleo tiene gastos por justificar.</p>
+                        <h2>Avance por núcleo (USD)</h2>
+                        <p class="o_ong_ayuda"><t t-if="datos.por_celula.length > 10">Los 10 con mayor asignación. </t>Si la barra amarilla es más baja que la verde, el núcleo tiene gastos por justificar.</p>
                         <div class="o_ong_grafico"><canvas t-ref="lienzoCelulas"/></div>
                     </div>
                     <div class="o_ong_tarjeta">

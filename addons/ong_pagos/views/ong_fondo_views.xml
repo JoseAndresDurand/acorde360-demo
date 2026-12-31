@@ -45,8 +45,10 @@
                             <field name="fecha_pago" string="Pagado el" options="{'numeric': True}"/>
                             <field name="fecha_limite_justificacion" string="Justificar" options="{'numeric': True}"
                                    decoration-danger="plazo_vencido"/>
-                            <field name="estado" widget="badge" decoration-success="estado == 'justificado'"
-                                   decoration-danger="plazo_vencido" decoration-info="estado == 'aprobado'"/>
+                            <field name="estado" widget="badge" decoration-danger="plazo_vencido"
+                                   decoration-warning="estado == 'observado'"
+                                   decoration-info="estado in ('aprobado', 'enviado')"
+                                   decoration-success="estado == 'justificado'"/>
                             <field name="plazo_vencido" column_invisible="True"/>
                             <field name="currency_id" column_invisible="True"/>
                         </list>
@@ -69,17 +71,17 @@
             </xpath>
             <xpath expr="//div[@name='avance']" position="inside">
                 <t t-if="record.estado.raw_value !== 'borrador'">
-                    <div class="o_ong_barra_fila">
+                    <div class="o_ong_avance_fila">
                         <span>Tiempo</span>
-                        <span class="o_ong_barra">
-                            <span class="o_ong_barra_tiempo" t-attf-style="width: {{record.avance_tiempo.raw_value}}%"/>
+                        <span class="o_ong_avance">
+                            <span class="o_ong_avance_tiempo" t-attf-style="width: {{record.avance_tiempo.raw_value}}%"/>
                         </span>
                         <span><t t-out="record.avance_tiempo.raw_value"/> %</span>
                     </div>
-                    <div class="o_ong_barra_fila">
+                    <div class="o_ong_avance_fila">
                         <span>Pagado</span>
-                        <span class="o_ong_barra">
-                            <span class="o_ong_barra_dinero" t-attf-style="width: {{record.avance_pagado.raw_value}}%"/>
+                        <span class="o_ong_avance">
+                            <span class="o_ong_avance_dinero" t-attf-style="width: {{record.avance_pagado.raw_value}}%"/>
                         </span>
                         <span><t t-out="record.avance_pagado.raw_value"/> %</span>
                     </div>

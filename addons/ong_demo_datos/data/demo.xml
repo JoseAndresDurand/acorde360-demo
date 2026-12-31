@@ -40,6 +40,8 @@
     <!-- El resto del escenario (7 financiadores, 8 proyectos en USD, EUR y S/, 12 núcleos, marco lógico,
          actividades, pagos y ~970 beneficiarios anónimos) lo genera models/ong_escenario.py, una sola vez. -->
     <function model="ong.escenario" name="cargar"/>
+    <!-- 13 núcleos y 3 proyectos más (25 y 11 en total). También se suman en bases ya instaladas. -->
+    <function model="ong.escenario" name="ampliar_nucleos"/>
     <function model="ong.escenario" name="marcar_canal_general_leido"/>
     <function model="ong.escenario" name="nombrar_actividades"/>
     <function model="ong.escenario" name="renombrar_financiador_amigos"/>

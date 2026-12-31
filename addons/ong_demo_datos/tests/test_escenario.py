@@ -40,9 +40,9 @@ class TestEscenario(TransactionCase):
         for pago in self.env["ong.pago"].search([("estado", "in", ("enviado", "observado", "justificado"))]):
             self.assertTrue(pago._evidencias(), f"Sin evidencia: {pago.display_name}")
 
-    def test_doce_nucleos_con_codigo_y_coordinacion(self):
+    def test_veinticinco_nucleos_con_codigo_y_coordinacion(self):
         celulas = self.env["project.project"].search([("name", "=like", "Núcleo %")])
-        self.assertEqual(len(celulas), 12)
+        self.assertEqual(len(celulas), 25)
         self.assertTrue(all(celulas.mapped("ong_codigo")))
         self.assertTrue(all(0 < a <= 100 for a in celulas.mapped("ong_asistencia")))
         self.assertEqual(self.env.ref("ong_demo_datos.celula_rio_claro").user_id, self.env.ref("ong_demo_datos.usuario_francisco"))
@@ -87,7 +87,7 @@ class TestEscenario(TransactionCase):
     def test_proyectos_con_responsable_objetivo_y_calendario(self):
         fondos = self.env["ong.fondo"].search([("codigo", "!=", False), ("estado", "in", ("vigente", "cerrado"))])
         fondos = fondos.filtered(lambda f: f.get_external_id()[f.id].startswith("ong_demo_datos."))
-        self.assertEqual(len(fondos), 7)
+        self.assertEqual(len(fondos), 10)
         for fondo in fondos:
             self.assertTrue(fondo.responsable_id and fondo.objetivo and fondo.informe_ids, fondo.name)
         crecer = self.env.ref("ong_demo_datos.fondo_crecer")
@@ -121,6 +121,26 @@ class TestEscenario(TransactionCase):
         aprobados = self.env["ong.pago"].search([("estado", "=", "aprobado")])
         self.assertTrue(aprobados)
         self.assertLessEqual(max(aprobados.mapped("fecha_aprobacion")), fields.Date.to_date("2026-12-18"))
+
+    def test_ampliar_no_duplica(self):
+        Celula, Pago = self.env["project.project"], self.env["ong.pago"]
+        antes = (Celula.search_count([]), Pago.search_count([]))
+        self.env["ong.escenario"].ampliar_nucleos()
+        self.assertEqual((Celula.search_count([]), Pago.search_count([])), antes)
+
+    def test_ampliacion_comparte_etapas_y_no_gasta_mas_de_lo_pagado(self):
+        rio_claro = self.env.ref("ong_demo_datos.celula_rio_claro")
+        self.assertEqual(self.env.ref("ong_demo_datos.celula_selva_alta").type_ids, rio_claro.type_ids)
+        for clave in ("semilleros", "amazonia", "barrios"):
+            for asignacion in self.env.ref(f"ong_demo_datos.fondo_{clave}").asignacion_ids:
+                tareas = self.env["project.task"].search([("ong_asignacion_id", "=", asignacion.id)])
+                self.assertTrue(tareas, asignacion.display_name)
+                self.assertLessEqual(sum(tareas.mapped("ong_monto_ejecutado")), asignacion.monto_pagado)
+
+    def test_francisco_solo_ve_su_nucleo(self):
+        francisco = self.env.ref("ong_demo_datos.usuario_francisco")
+        celulas = self.env["project.project"].with_user(francisco).search([("ong_codigo", "!=", False)])
+        self.assertEqual(celulas, self.env.ref("ong_demo_datos.celula_rio_claro"))
 
     def test_campana_de_libre_disposicion(self):
         fondo = self.env.ref("ong_demo_datos.fondo_apadrina")

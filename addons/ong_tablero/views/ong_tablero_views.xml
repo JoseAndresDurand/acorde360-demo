@@ -27,4 +27,20 @@
     <record id="ong_asignaciones.ong_matriz_menu" model="ir.ui.menu">
         <field name="action" ref="ong_matriz_action"/>
     </record>
+
+    <!-- Tarjeta de núcleo: dónde está y a cuántos atiende. Aquí, porque este módulo reúne a los demás. -->
+    <record id="project_view_kanban_ong_nucleo" model="ir.ui.view">
+        <field name="name">project.project.kanban.ong.nucleo</field>
+        <field name="model">project.project</field>
+        <field name="inherit_id" ref="project.view_project_kanban"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[hasclass('o_project_kanban_body')]" position="before">
+                <div class="o_ong_suave mt-1" t-if="record.ong_codigo.raw_value">
+                    <field name="ong_codigo"/>
+                    <t t-if="record.ong_region.raw_value"> · <field name="ong_region"/></t>
+                    <span groups="ong_fondos.group_ong_coordinador_celula"> · <field name="ong_beneficiario_count"/> alumnos</span>
+                </div>
+            </xpath>
+        </field>
+    </record>
 </odoo>

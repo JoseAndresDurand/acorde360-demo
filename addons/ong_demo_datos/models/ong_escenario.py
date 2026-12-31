@@ -296,6 +296,13 @@ GESTION_PROYECTOS = {
     "instrumentos": ("usuario_lucia", "Renovar los instrumentos de los núcleos y asegurar un año de mantenimiento.", []),
     "coro_2025": ("usuario_mariana", "Que dos comunidades cuenten con un coro abierto y un concierto de fin de año.",
                   ["2026-01-12"]),
+    # Proyectos de ong_escenario_ampliacion.py.
+    "semilleros": ("usuario_mariana", "Que niñas y niños de cinco núcleos rurales tengan su primer año de música con "
+                   "docentes e instrumentos propios.", ["2026-10-12"]),
+    "amazonia": ("usuario_lucia", "Que cuatro núcleos amazónicos formen coros estables que canten en sus propias "
+                 "comunidades.", []),
+    "barrios": ("usuario_mariana", "Que cinco barrios tengan clases de música gratuitas todo el año y un concierto "
+                "abierto por semestre.", ["2026-06-12", "2026-09-14", "2026-12-11"]),
 }
 # Plazos que el financiador fijó distintos a los 15 días habituales: (proyecto, número de informe) → fecha.
 PLAZOS_INFORME = {("coros", 1): "2027-01-05", ("crecer", 3): "2027-01-10"}
@@ -385,15 +392,15 @@ class OngEscenario(models.AbstractModel):
             return
         self = self.with_context(tracking_disable=True, mail_create_nolog=True, mail_notrack=True)
         self._empresa_y_monedas()
-        coordinacion = self._coordinacion()
+        coordinacion = self._coordinacion(COORDINACION)
         donantes = self._donantes()
-        celulas = self._celulas(coordinacion)
-        fondos, partidas = self._fondos(donantes)
-        asignaciones = self._asignaciones(fondos, celulas)
-        self._pagos(asignaciones)
-        self._actividades(asignaciones, partidas, celulas)
-        self._beneficiarios(celulas)
-        self._indicadores(fondos)
+        celulas = self._celulas(coordinacion, CELULAS)
+        fondos, partidas = self._fondos(donantes, FONDOS)
+        asignaciones = self._asignaciones(fondos, celulas, ASIGNACIONES)
+        self._pagos(asignaciones, PAGOS)
+        self._actividades(asignaciones, partidas, celulas, ACTIVIDADES)
+        self._beneficiarios(celulas, CELULAS, SEMILLA)
+        self._indicadores(fondos, CELULAS, ASIGNACIONES, AVANCE)
         for datos in FONDOS:
             if datos["estado"] == "cerrado":
                 fondos[datos["clave"]].write({"estado": "cerrado"})
@@ -425,7 +432,7 @@ class OngEscenario(models.AbstractModel):
             if not Tasa.search_count([("currency_id", "=", moneda.id), ("company_id", "=", empresa.id)]):
                 Tasa.create({"currency_id": moneda.id, "company_id": empresa.id, "name": "2025-01-01", "rate": tasa})
 
-    def _coordinacion(self):
+    def _coordinacion(self, datos):
         grupos = [self.env.ref("base.group_user").id, self.env.ref("ong_fondos.group_ong_coordinador_celula").id,
                   self.env.ref("project.group_project_user").id]
         usuarios = {
@@ -433,7 +440,7 @@ class OngEscenario(models.AbstractModel):
             "usuario_mariana": self._ref("usuario_mariana"),
             "usuario_lucia": self._ref("usuario_lucia"),
         }
-        for clave, nombre, login in COORDINACION:
+        for clave, nombre, login in datos:
             usuario = self.env["res.users"].create({
                 "name": nombre, "login": login, "tz": "America/Lima",
                 "group_ids": [fields.Command.set(grupos)],
@@ -451,15 +458,21 @@ class OngEscenario(models.AbstractModel):
             donantes[clave] = self._xmlid(socio, clave)
         return donantes
 
-    def _celulas(self, usuarios):
-        etapas = self.env["project.task.type"].create([
-            {"name": "Por hacer", "sequence": 1},
-            {"name": "En curso", "sequence": 2},
-            {"name": "Hecho", "sequence": 3, "fold": True},
-        ])
+    def _etapas(self):
+        """Etapas de las actividades, compartidas por todos los núcleos: por hacer, en curso y hecho."""
+        Etapa = self.env["project.task.type"]
+        base = self.env.ref("ong_demo_datos.celula_rio_claro", raise_if_not_found=False)
+        etapas = Etapa
+        for orden, nombre in enumerate(("Por hacer", "En curso", "Hecho"), start=1):
+            existente = base.type_ids.filtered(lambda e, n=nombre: e.name == n)[:1] if base else Etapa
+            etapas += existente or Etapa.create({"name": nombre, "sequence": orden, "fold": orden == 3})
+        return etapas
+
+    def _celulas(self, usuarios, datos):
+        etapas = self._etapas()
         celulas = {}
         seguidores_comunes = usuarios["usuario_mariana"].partner_id | usuarios["usuario_lucia"].partner_id
-        for clave, nombre, codigo, region, pais, coordinador, meta, _alcanzados, _ninas, asistencia, riesgo in CELULAS:
+        for clave, nombre, codigo, region, pais, coordinador, meta, _alcanzados, _ninas, asistencia, riesgo in datos:
             celula = self.env["project.project"].create({
                 "name": nombre,
                 "ong_codigo": codigo,
@@ -479,9 +492,9 @@ class OngEscenario(models.AbstractModel):
         celulas["_etapas"] = etapas
         return celulas
 
-    def _fondos(self, donantes):
+    def _fondos(self, donantes, lista):
         fondos, partidas = {}, {}
-        for datos in FONDOS:
+        for datos in lista:
             clave = datos["clave"]
             fondo = self.env["ong.fondo"].create({
                 "name": datos["nombre"], "codigo": datos["codigo"], "donante_id": donantes[datos["donante"]].id,
@@ -500,9 +513,9 @@ class OngEscenario(models.AbstractModel):
                 )
         return fondos, partidas
 
-    def _asignaciones(self, fondos, celulas):
+    def _asignaciones(self, fondos, celulas, datos):
         asignaciones = {}
-        for fondo, celula, monto, fecha, concepto in ASIGNACIONES:
+        for fondo, celula, monto, fecha, concepto in datos:
             asignacion = self.env["ong.asignacion"].create({
                 "fondo_id": fondos[fondo].id, "proyecto_id": celulas[celula].id,
                 "monto": monto, "fecha": fecha, "concepto": concepto,
@@ -510,11 +523,11 @@ class OngEscenario(models.AbstractModel):
             asignaciones[(fondo, celula)] = self._xmlid(asignacion, f"asignacion_{fondo}_{celula}")
         return asignaciones
 
-    def _pagos(self, asignaciones):
+    def _pagos(self, asignaciones, datos):
         lucia = self._ref("usuario_lucia")
         hoy = fields.Date.context_today(self)
         Adjunto = self.env["ir.attachment"]
-        for clave, fondo, celula, monto, programado, estado, pagado, enviado, justificado, texto, observacion in PAGOS:
+        for clave, fondo, celula, monto, programado, estado, pagado, enviado, justificado, texto, observacion in datos:
             asignacion = asignaciones[(fondo, celula)]
             valores = {
                 "asignacion_id": asignacion.id, "monto": monto, "fecha_programada": programado, "estado": estado,
@@ -586,9 +599,9 @@ class OngEscenario(models.AbstractModel):
         for miembro in general.channel_member_ids.filtered(lambda m: m.partner_id.user_ids):
             miembro._mark_as_read(ultimo)
 
-    def _actividades(self, asignaciones, partidas, celulas):
+    def _actividades(self, asignaciones, partidas, celulas, datos):
         etapas = celulas["_etapas"]
-        for fondo, celula, nombre, rubro, presupuesto, ejecutado, fecha, hecha, resultado in ACTIVIDADES:
+        for fondo, celula, nombre, rubro, presupuesto, ejecutado, fecha, hecha, resultado in datos:
             asignacion = asignaciones[(fondo, celula)]
             self.env["project.task"].create({
                 "name": nombre,
@@ -604,11 +617,11 @@ class OngEscenario(models.AbstractModel):
                 "state": "1_done" if hecha else "01_in_progress",
             })
 
-    def _beneficiarios(self, celulas):
-        azar = random.Random(SEMILLA)
+    def _beneficiarios(self, celulas, datos, semilla):
+        azar = random.Random(semilla)
         rangos = ["06_08", "09_11", "12_14", "15_17"]
         valores = []
-        for clave, _nombre, _codigo, _region, _pais, _coord, _meta, alcanzados, pct_ninas, _asis, _riesgo in CELULAS:
+        for clave, _nombre, _codigo, _region, _pais, _coord, _meta, alcanzados, pct_ninas, _asis, _riesgo in datos:
             ninas = round(alcanzados * pct_ninas)
             for i in range(alcanzados):
                 valores.append({
@@ -619,11 +632,11 @@ class OngEscenario(models.AbstractModel):
                 })
         self.env["ong.beneficiario"].create(valores)
 
-    def _indicadores(self, fondos):
-        alumnos_por_nucleo = {datos[0]: datos[7] for datos in CELULAS}
+    def _indicadores(self, fondos, nucleos_datos, asignaciones, avances):
+        alumnos_por_nucleo = {datos[0]: datos[7] for datos in nucleos_datos}
         valores = []
-        for clave, avance in AVANCE.items():
-            nucleos = {celula for fondo, celula, *_resto in ASIGNACIONES if fondo == clave}
+        for clave, avance in avances.items():
+            nucleos = {celula for fondo, celula, *_resto in asignaciones if fondo == clave}
             alumnos = sum(alumnos_por_nucleo[celula] for celula in nucleos)
             for orden, (resultado, nombre, meta, fuente, ajuste) in enumerate(INDICADORES):
                 objetivo = meta(alumnos, len(nucleos))

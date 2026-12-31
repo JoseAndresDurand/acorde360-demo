@@ -73,7 +73,7 @@ $ong-ambar-texto: #7A5400;
 .o_ong_codigo { color: $ong-texto-suave; font-weight: 600; }
 .o_ong_proyecto_nombre { color: $ong-texto; font-size: 17px; font-weight: 700; line-height: 1.3; }
 .o_ong_proyecto_monto { margin: 10px 0 8px; font-size: 21px; font-weight: 700; font-variant-numeric: tabular-nums; }
-.o_ong_barra_fila {
+.o_ong_avance_fila {
     display: grid;
     grid-template-columns: 56px minmax(0, 1fr) 46px;
     align-items: center;
@@ -83,7 +83,7 @@ $ong-ambar-texto: #7A5400;
 
     > :last-child { text-align: right; font-variant-numeric: tabular-nums; }
 }
-.o_ong_barra {
+.o_ong_avance {
     height: 8px;
     border-radius: 4px;
     background: #E9EDF3;
@@ -91,8 +91,8 @@ $ong-ambar-texto: #7A5400;
 
     > span { display: block; height: 100%; }
 }
-.o_ong_barra_tiempo { background: #8A94A3; }
-.o_ong_barra_dinero { background: $ong-azul; }
+.o_ong_avance_tiempo { background: #8A94A3; }
+.o_ong_avance_dinero { background: $ong-azul; }
 .o_ong_tarjeta_aviso { margin-top: 8px; font-weight: 600; }
 .o_ong_tarjeta_alerta { color: $ong-rojo-texto; }
 .o_ong_tarjeta_atencion { color: $ong-ambar-texto; }

@@ -17,15 +17,14 @@
                     <page string="Cronograma de pagos" name="pagos">
                         <field name="pago_ids" context="{'default_asignacion_id': id}">
                             <list>
-                                <field name="fecha_programada"/>
+                                <field name="fecha_programada" string="Fecha" options="{'numeric': True}"/>
                                 <field name="monto" sum="Total programado"/>
                                 <field name="currency_id" column_invisible="True"/>
-                                <field name="fecha_pago"/>
-                                <field name="fecha_limite_justificacion"/>
+                                <field name="fecha_pago" string="Pagado el" options="{'numeric': True}"/>
+                                <field name="fecha_limite_justificacion" string="Justificar" options="{'numeric': True}"/>
                                 <field name="estado" widget="badge"
-                                       decoration-info="estado == 'programado'"
-                                       decoration-warning="estado == 'aprobado'"
-                                       decoration-primary="estado == 'pagado'"
+                                       decoration-warning="estado == 'observado'"
+                                       decoration-info="estado in ('aprobado', 'enviado')"
                                        decoration-success="estado == 'justificado'"/>
                             </list>
                         </field>

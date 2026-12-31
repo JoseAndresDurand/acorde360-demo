@@ -41,7 +41,7 @@ class OngPago(models.Model):
             ("programado", "Programado"),
             ("aprobado", "Aprobado"),
             ("pagado", "Pagado"),
-            ("enviado", "Justificación enviada"),
+            ("enviado", "En revisión"),
             ("observado", "Observado"),
             ("justificado", "Justificado"),
         ],

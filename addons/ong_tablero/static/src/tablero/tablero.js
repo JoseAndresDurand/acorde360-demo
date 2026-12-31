@@ -10,11 +10,13 @@ const COLORES = {
     naranja: "#FF521A",
     amarillo: "#FFC000",
     lila: "#BE7DE6",
+    celeste: "#9CCBF2",
     gris: "#D9DEE5",
     // Lo asignado a núcleos que la coordinación no ve: neutro, pero distinto de «Por asignar».
     grisOscuro: "#8A96A8",
 };
-const SERIE = [COLORES.azul, COLORES.verde, COLORES.naranja, COLORES.amarillo, COLORES.lila];
+// Naranja al final: en la interfaz, los tonos rojizos se reservan para las alertas.
+const SERIE = [COLORES.azul, COLORES.verde, COLORES.amarillo, COLORES.lila, COLORES.naranja];
 
 export class OngTablero extends Component {
     static template = "ong_tablero.Tablero";
@@ -45,6 +47,16 @@ export class OngTablero extends Component {
     // "Núcleo Río Claro" → "Río Claro": en tarjetas angostas el prefijo solo ocupa espacio.
     corto(nombre) {
         return (nombre || "").replace(/^Núcleo\s+/, "");
+    }
+
+    // Con más de 10 núcleos, el inicio muestra solo los 10 principales; Impacto los muestra a todos.
+    primeros(clave) {
+        const filas = this.state.datos.por_celula;
+        return filas.length > 10 ? [...filas].sort((a, b) => b[clave] - a[clave]).slice(0, 10) : filas;
+    }
+
+    abrirImpacto() {
+        this.action.doAction("ong_tablero.ong_impacto_action");
     }
 
     colorSerie(indice) {
@@ -107,7 +119,7 @@ export class OngTablero extends Component {
                         {
                             label: "Por pagar (cronograma)",
                             data: datos.pagos_por_mes.programado,
-                            backgroundColor: "rgba(255, 82, 26, 0.75)",
+                            backgroundColor: COLORES.celeste,
                         },
                     ],
                 },
@@ -143,17 +155,18 @@ export class OngTablero extends Component {
             })
         );
 
+        const porAsignado = this.primeros("asignado");
         this.graficos.push(
             new Chart(this.lienzoCelulas.el, {
                 type: "bar",
                 data: {
-                    labels: datos.por_celula.map((fila) => this.corto(fila.celula)),
+                    labels: porAsignado.map((fila) => this.corto(fila.celula)),
                     datasets: [
-                        { label: "Asignado", data: datos.por_celula.map((f) => f.asignado), backgroundColor: COLORES.azul },
-                        { label: "Pagado", data: datos.por_celula.map((f) => f.pagado), backgroundColor: COLORES.verde },
+                        { label: "Asignado", data: porAsignado.map((f) => f.asignado), backgroundColor: COLORES.azul },
+                        { label: "Pagado", data: porAsignado.map((f) => f.pagado), backgroundColor: COLORES.verde },
                         {
                             label: "Justificado",
-                            data: datos.por_celula.map((f) => f.justificado),
+                            data: porAsignado.map((f) => f.justificado),
                             backgroundColor: COLORES.amarillo,
                         },
                     ],
@@ -168,7 +181,7 @@ export class OngTablero extends Component {
         return {
             maintainAspectRatio: false,
             interaction: { mode: "index", intersect: false },
-            plugins: { legend: { position: "top", align: "end", labels: { usePointStyle: true, boxWidth: 8 } } },
+            plugins: { legend: { position: "top", align: "end", labels: { usePointStyle: true, boxWidth: 8, boxHeight: 8 } } },
             scales: {
                 x: { grid: { display: false } },
                 y: { beginAtZero: true, ticks: { callback: (valor) => miles.format(valor) }, grid: { color: "#EEF1F4" } },

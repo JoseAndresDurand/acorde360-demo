@@ -10,8 +10,8 @@ const COLORES = {
     amarillo: "#FFC000",
     lila: "#BE7DE6",
     gris: "#D9DEE5",
+    grisOscuro: "#5B6472",
 };
-const SERIE = [COLORES.azul, COLORES.verde, COLORES.naranja, COLORES.amarillo, COLORES.lila];
 
 /**
  * Impacto: la "rentabilidad social", global y por núcleo. El servidor calcula todo con los
@@ -26,6 +26,8 @@ export class OngImpacto extends Component {
         this.action = useService("action");
         this.state = useState({ datos: null, cargando: false });
         this.filtros = { fondo_id: false, celula_id: false, anio: false };
+        // En el celular no caben los 25 nombres: ese gráfico muestra solo 10.
+        this.celular = window.innerWidth < 768;
         this.graficos = [];
         this.lienzos = {
             alcance: useRef("alcance"),
@@ -85,12 +87,23 @@ export class OngImpacto extends Component {
         // En los gráficos horizontales (indexAxis "y") el eje de valores es x y el de categorías, y.
         const horizontal = extra.horizontal;
         const valores = { beginAtZero: true, ticks: { callback: (v) => compacto.format(v) }, grid: { color: "#EEF1F4" } };
-        const categorias = { grid: { display: false } };
+        // Todos los nombres visibles; los largos se acortan en el eje y salen completos al pasar el cursor.
+        const categorias = {
+            grid: { display: false },
+            ticks: {
+                autoSkip: false,
+                callback(indice) {
+                    const nombre = String(this.getLabelForValue(indice));
+                    const maximo = this.chart.width < 420 ? 17 : 32;
+                    return nombre.length > maximo ? nombre.slice(0, maximo - 1).trimEnd() + "…" : nombre;
+                },
+            },
+        };
         return {
             maintainAspectRatio: false,
             indexAxis: horizontal ? "y" : "x",
             interaction: { mode: "index", intersect: false },
-            plugins: { legend: { position: "top", align: "end", labels: { usePointStyle: true, boxWidth: 8 } } },
+            plugins: { legend: { position: "top", align: "end", labels: { usePointStyle: true, boxWidth: 8, boxHeight: 8 } } },
             scales: {
                 x: { ...(horizontal ? valores : categorias), ...(extra.x || {}) },
                 y: { ...(horizontal ? categorias : valores), ...(extra.y || {}) },
@@ -103,6 +116,15 @@ export class OngImpacto extends Component {
         if (lienzo) {
             this.graficos.push(new window.Chart(lienzo, configuracion));
         }
+    }
+
+    // Posiciones de los 10 valores más altos: con muchos núcleos, un gráfico con todos no se lee.
+    // La tabla del final sí los muestra a todos.
+    primeros(valores) {
+        return valores
+            .map((_, i) => i)
+            .sort((a, b) => valores[b] - valores[a])
+            .slice(0, 10);
     }
 
     dibujar() {
@@ -118,14 +140,16 @@ export class OngImpacto extends Component {
         const celulas = g.celulas.map((c) => this.corto(c));
         const barras = { bar: { borderRadius: 6, maxBarThickness: 30 } };
 
+        const alcanzados = g.ninas.map((ninas, i) => ninas + g.ninos[i]);
+        const porAlcance = this.celular ? this.primeros(alcanzados) : alcanzados.map((_, i) => i);
         this.nuevo("alcance", {
             type: "bar",
             data: {
-                labels: celulas,
+                labels: porAlcance.map((i) => celulas[i]),
                 datasets: [
-                    { label: "Niñas", data: g.ninas, backgroundColor: COLORES.naranja, stack: "b" },
-                    { label: "Niños", data: g.ninos, backgroundColor: COLORES.azul, stack: "b" },
-                    { label: "Meta", data: g.meta, type: "line", borderColor: COLORES.lila, backgroundColor: COLORES.lila, borderDash: [6, 4], pointRadius: 4 },
+                    { label: "Niñas", data: porAlcance.map((i) => g.ninas[i]), backgroundColor: COLORES.lila, stack: "b" },
+                    { label: "Niños", data: porAlcance.map((i) => g.ninos[i]), backgroundColor: COLORES.azul, stack: "b" },
+                    { label: "Meta", data: porAlcance.map((i) => g.meta[i]), type: "line", borderColor: COLORES.grisOscuro, backgroundColor: COLORES.grisOscuro, borderDash: [6, 4], pointRadius: 4 },
                 ],
             },
             options: { ...this.ejes({ x: { stacked: true }, y: { stacked: true } }), datasets: barras },
@@ -135,15 +159,19 @@ export class OngImpacto extends Component {
             data: {
                 labels: g.edades,
                 datasets: [
-                    { label: "Niñas", data: g.edades_ninas, backgroundColor: COLORES.naranja },
+                    { label: "Niñas", data: g.edades_ninas, backgroundColor: COLORES.lila },
                     { label: "Niños", data: g.edades_ninos, backgroundColor: COLORES.azul },
                 ],
             },
             options: { ...this.ejes(), datasets: barras },
         });
+        const porCosto = this.primeros(g.costo);
         this.nuevo("costo", {
             type: "bar",
-            data: { labels: celulas, datasets: [{ label: "USD por niña o niño", data: g.costo, backgroundColor: COLORES.verde }] },
+            data: {
+                labels: porCosto.map((i) => celulas[i]),
+                datasets: [{ label: "USD por niña o niño", data: porCosto.map((i) => g.costo[i]), backgroundColor: COLORES.verde }],
+            },
             options: { ...this.ejes({ horizontal: true }), datasets: barras },
         });
         this.nuevo("ejecucion", {
@@ -160,13 +188,19 @@ export class OngImpacto extends Component {
                 datasets: { bar: { borderRadius: 6, maxBarThickness: 18 } },
             },
         });
+        // Barras y no dona: con siete financiadores los colores se repetían y la leyenda no cabía.
+        const donantes = g.donantes
+            .map((nombre, i) => ({ nombre, monto: g.donantes_montos[i] }))
+            .sort((a, b) => b.monto - a.monto);
+        const ejesDonantes = this.ejes({ horizontal: true });
+        ejesDonantes.plugins.legend = { display: false };
         this.nuevo("donantes", {
-            type: "doughnut",
+            type: "bar",
             data: {
-                labels: g.donantes,
-                datasets: [{ data: g.donantes_montos, backgroundColor: g.donantes.map((_, i) => SERIE[i % SERIE.length]), borderWidth: 3, borderColor: "#FFFFFF" }],
+                labels: donantes.map((d) => d.nombre),
+                datasets: [{ label: "Aporte (USD)", data: donantes.map((d) => d.monto), backgroundColor: COLORES.azul }],
             },
-            options: { cutout: "62%", maintainAspectRatio: false, plugins: { legend: { position: "bottom", labels: { usePointStyle: true, boxWidth: 8 } } } },
+            options: { ...ejesDonantes, datasets: { bar: { borderRadius: 6, maxBarThickness: 18 } } },
         });
         this.nuevo("justificacion", {
             type: "bar",
@@ -179,13 +213,14 @@ export class OngImpacto extends Component {
             },
             options: { ...this.ejes(), datasets: barras },
         });
+        const porPendientes = this.primeros(g.actividades_pendientes);
         this.nuevo("actividades", {
             type: "bar",
             data: {
-                labels: celulas,
+                labels: porPendientes.map((i) => celulas[i]),
                 datasets: [
-                    { label: "Hechas", data: g.actividades_hechas, backgroundColor: COLORES.verde },
-                    { label: "Pendientes", data: g.actividades_pendientes, backgroundColor: COLORES.amarillo },
+                    { label: "Hechas", data: porPendientes.map((i) => g.actividades_hechas[i]), backgroundColor: COLORES.verde },
+                    { label: "Pendientes", data: porPendientes.map((i) => g.actividades_pendientes[i]), backgroundColor: COLORES.amarillo },
                 ],
             },
             options: { ...this.ejes({ x: { stacked: true }, y: { stacked: true } }), datasets: barras },
